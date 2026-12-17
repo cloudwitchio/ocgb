@@ -258,7 +258,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
   if (!open) return null;
 
-  const sortedRoster = [...members].sort((a, b) => a.name.localeCompare(b.name));
+  const sortedRoster = [...members]
+    .filter((m) => !m.id.startsWith('sb-') && !claimedIds.has(m.id))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   const handleSelectRosterMember = (id: string) => {
     setLinkedMemberId(id);
@@ -427,19 +429,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         ? '— 신규 회원 직접 입력 —'
                         : '— New Member (Enter Manually) —'}
                     </option>
-                    {sortedRoster.map((m) => {
-                      const isClaimed = claimedIds.has(m.id);
-                      return (
-                        <option key={m.id} value={m.id} disabled={isClaimed}>
-                          {m.name} (HCP {m.handicap.toFixed(1)})
-                          {isClaimed
-                            ? lang === 'kr'
-                              ? ' — 이미 가입됨'
-                              : ' — Already Registered'
-                            : ''}
-                        </option>
-                      );
-                    })}
+                    {sortedRoster.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name} (HCP {m.handicap.toFixed(1)})
+                      </option>
+                    ))}
                   </select>
                 </div>
               )}
