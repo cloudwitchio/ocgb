@@ -24,7 +24,6 @@ import {
 import {
   HeroCloudBottomLeft,
   HeroCloudTopLeft,
-  HeroCloudTopRight,
   TeamCardCloudWatermark,
 } from './KoreanAccents';
 import { assetUrl } from '../utils/assetUrl';
@@ -92,7 +91,6 @@ export const HomePage: React.FC<HomePageProps> = ({
         />
 
         <HeroCloudTopLeft className="pointer-events-none hidden md:block absolute top-4 left-0 w-44 opacity-85" />
-        <HeroCloudTopRight className="pointer-events-none hidden md:block absolute top-2 right-12 w-56 lg:w-64 drop-shadow-sm" />
         <HeroCloudBottomLeft className="pointer-events-none hidden sm:block absolute -bottom-1 left-0 w-56 lg:w-64" />
 
         <div className="relative max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-12 lg:py-14">
