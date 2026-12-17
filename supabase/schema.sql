@@ -9,7 +9,7 @@ create table if not exists public.ocgb_profiles (
   member_id text unique,
   email text not null,
   full_name text not null,
-  team_id text not null default 'white-tigers',
+  team_id text not null default '',
   profile_photo_url text not null default '',
   handicap numeric(4,1) not null default 12.0,
   ghin_number text not null default '',

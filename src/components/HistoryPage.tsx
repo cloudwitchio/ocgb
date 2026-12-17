@@ -139,7 +139,8 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
               <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
                 {term.members.map((officer) => {
                   const linked = findLinkedMember(officer.name);
-                  const team = teamMap.get(linked?.teamId ?? officer.teamId);
+                  const effectiveTeamId = linked ? linked.teamId : officer.teamId;
+                  const team = effectiveTeamId ? teamMap.get(effectiveTeamId) : undefined;
                   const displayPhoto = linked?.profilePhoto || officer.photoUrl;
                   return (
                     <div

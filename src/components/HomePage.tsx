@@ -306,7 +306,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </thead>
                 <tbody className="divide-y divide-[#ede6d7]">
                   {topFivePlayers.map((player) => {
-                    const team = teamMap.get(player.teamId);
+                    const team = player.teamId ? teamMap.get(player.teamId) : undefined;
                     return (
                       <tr
                         key={player.id}
@@ -328,7 +328,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           {player.name}
                         </td>
                         <td className="py-2 pr-1">
-                          {team && (
+                          {team ? (
                             <div className="flex items-center gap-1.5 whitespace-nowrap">
                               <img
                                 src={team.emblem}
@@ -339,6 +339,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 {lang === 'kr' ? team.koreanName : team.name}
                               </span>
                             </div>
+                          ) : (
+                            <span className="text-[11px] font-bold text-[#8a6a2a] whitespace-nowrap">
+                              {lang === 'kr' ? '팀 미정' : 'TBD'}
+                            </span>
                           )}
                         </td>
                         <td className="py-2 text-center text-[12.5px] font-semibold text-[#233b57]">

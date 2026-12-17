@@ -74,7 +74,7 @@ export interface Member {
   rank: number;
   name: string;
   koreanName: string;
-  teamId: TeamId;
+  teamId: TeamId | null;
   titleEn: string;
   titleKr: string;
   joinedYear: number;
@@ -167,7 +167,7 @@ export interface LeadershipMember {
   roleKr: string;
   name: string;
   koreanName: string;
-  teamId: TeamId;
+  teamId: TeamId | null;
   photoUrl: string;
   quoteEn: string;
   quoteKr: string;
@@ -270,8 +270,8 @@ interface StaticBundle {
   donations?: Donation[];
 }
 
-const STATIC_STORE_KEY = 'ocgb_static_store_v10';
-const STATIC_USER_KEY = 'ocgb_static_user_id_v10';
+const STATIC_STORE_KEY = 'ocgb_static_store_v11';
+const STATIC_USER_KEY = 'ocgb_static_user_id_v11';
 
 let backendModePromise: Promise<'backend' | 'static'> | null = null;
 let staticStoreCache: StaticBundle | null = null;
@@ -471,11 +471,11 @@ function resolveSupabaseMember(authUser: SupabaseUser, store: StaticBundle): Mem
   }
 
   const displayName = metaName || email.split('@')[0] || 'OCGB Member';
-  const teamId = (
-    ['white-tigers', 'blue-dragons', 'red-phoenix', 'black-tortoises'].includes(String(meta.team_id))
-      ? String(meta.team_id)
-      : 'white-tigers'
-  ) as TeamId;
+  const teamId: TeamId | null = ['white-tigers', 'blue-dragons', 'red-phoenix', 'black-tortoises'].includes(
+    String(meta.team_id),
+  )
+    ? (String(meta.team_id) as TeamId)
+    : null;
   const hcp = metaHandicap ?? 14.0;
 
   return normalizeMember({
@@ -666,8 +666,13 @@ async function mergeCloudProfiles(baseMembers: Member[]): Promise<Member[]> {
   const localOverrides = loadLocalMemberOverrides();
   for (const ov of Object.values(localOverrides)) {
     const idx = list.findIndex((m) => m.id === ov.id);
-    if (idx !== -1) list[idx] = normalizeMember({ ...list[idx], ...ov });
-    else list.push(normalizeMember(ov));
+    if (idx !== -1) {
+      // Keep canonical unassigned (null) teamId for captain candidates
+      const canonicalTeamId = list[idx].teamId === null ? null : (ov.teamId ?? list[idx].teamId);
+      list[idx] = normalizeMember({ ...list[idx], ...ov, teamId: canonicalTeamId });
+    } else {
+      list.push(normalizeMember(ov));
+    }
   }
 
   if (!isSupabaseConfigured) return list;
@@ -687,11 +692,11 @@ async function mergeCloudProfiles(baseMembers: Member[]): Promise<Member[]> {
         if (idx !== -1) {
           list[idx] = applyCloudProfileToMember(list[idx], p);
         } else {
-          const teamId = (
-            ['white-tigers', 'blue-dragons', 'red-phoenix', 'black-tortoises'].includes(p.team_id)
-              ? p.team_id
-              : 'white-tigers'
-          ) as TeamId;
+          const teamId: TeamId | null = ['white-tigers', 'blue-dragons', 'red-phoenix', 'black-tortoises'].includes(
+            p.team_id,
+          )
+            ? (p.team_id as TeamId)
+            : null;
           const hcp = Number.isFinite(Number(p.handicap)) ? Number(p.handicap) : 14.0;
           const gNum = p.ghin_number?.trim() ?? '';
           const gExp = p.ghin_expire_date?.trim() || '2027-12-31';
@@ -776,7 +781,7 @@ function buildProfileUpsertPayload(userId: string, m: Member): CloudProfileRow {
     member_id: m.id.startsWith('sb-') ? null : m.id,
     email: m.email,
     full_name: m.name,
-    team_id: m.teamId,
+    team_id: m.teamId ?? '',
     profile_photo_url: m.profilePhoto,
     handicap: m.handicap,
     ghin_number: m.ghin.number,
@@ -891,7 +896,7 @@ export const api = {
     koreanName: string;
     email: string;
     password: string;
-    teamId: TeamId;
+    teamId: TeamId | null;
     handicap: number;
     linkedMemberId?: string;
   }): Promise<{ authenticated: boolean; needsEmailConfirm?: boolean; user: Member | null }> => {
@@ -913,7 +918,7 @@ export const api = {
           data: {
             full_name: cleanName,
             member_id: payload.linkedMemberId || '',
-            team_id: payload.teamId,
+            team_id: payload.teamId ?? '',
             handicap: payload.handicap,
             role: 'member',
           },

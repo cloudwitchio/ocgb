@@ -61,7 +61,7 @@ interface SessionUser {
   role: string;
   name: string;
   koreanName: string;
-  teamId: string;
+  teamId: string | null;
   profilePhoto: string;
   handicap: number;
   titleEn: string;
@@ -95,7 +95,7 @@ function getSessionUser(req: express.Request): SessionUser | null {
     role: String(row.role),
     name: String(row.name),
     koreanName: String(row.korean_name),
-    teamId: String(row.team_id),
+    teamId: row.team_id ? String(row.team_id) : null,
     profilePhoto: String(row.profile_photo),
     handicap: Number(row.handicap),
     titleEn: String(row.title_en ?? ''),
@@ -147,7 +147,7 @@ function formatMemberRow(m: Record<string, unknown>) {
     rank: Number(m.rank),
     name: String(m.name),
     koreanName: String(m.korean_name),
-    teamId: String(m.team_id),
+    teamId: m.team_id ? String(m.team_id) : null,
     titleEn: String(m.title_en ?? ''),
     titleKr: String(m.title_kr ?? ''),
     joinedYear: Number(m.joined_year),
@@ -395,7 +395,7 @@ app.post('/api/auth/logout', (req, res) => {
 app.get('/api/teams', (_req, res) => {
   const rows = db.prepare('SELECT * FROM teams ORDER BY rank ASC').all() as Record<string, unknown>[];
   const counts = db
-    .prepare('SELECT team_id, COUNT(*) as c FROM members GROUP BY team_id')
+    .prepare('SELECT team_id, COUNT(*) as c FROM members WHERE team_id IS NOT NULL GROUP BY team_id')
     .all() as { team_id: string; c: number }[];
   const countMap = new Map(counts.map((r) => [r.team_id, Number(r.c)]));
 
@@ -1125,7 +1125,7 @@ app.get('/api/history', (_req, res) => {
       roleKr: String(l.role_kr),
       name: String(l.name),
       koreanName: String(l.korean_name),
-      teamId: String(l.team_id),
+      teamId: l.team_id ? String(l.team_id) : null,
       photoUrl: String(l.photo_url),
       quoteEn: String(l.quote_en),
       quoteKr: String(l.quote_kr),

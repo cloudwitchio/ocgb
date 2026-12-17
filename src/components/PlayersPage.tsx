@@ -91,7 +91,7 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
   onNotify,
 }) => {
   const tr = TRANSLATIONS[lang];
-  const [teamFilter, setTeamFilter] = useState<TeamId | 'all'>('all');
+  const [teamFilter, setTeamFilter] = useState<TeamId | 'all' | 'unassigned'>('all');
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<'captain_hcp' | 'handicap' | 'rank' | 'name'>('captain_hcp');
   const [csvModalOpen, setCsvModalOpen] = useState(false);
@@ -103,8 +103,13 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
     'black-tortoises': 4,
   };
 
+  const unassignedCount = useMemo(
+    () => members.filter((m) => !m.teamId).length,
+    [members],
+  );
+
   const isTeamCaptain = (p: Member) => {
-    const team = teamMap.get(p.teamId);
+    const team = p.teamId ? teamMap.get(p.teamId) : undefined;
     return (
       p.titleEn.toUpperCase().includes('CAPTAIN') ||
       (team ? team.captain.toLowerCase() === p.name.toLowerCase() : false)
@@ -113,7 +118,9 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
 
   const list = useMemo(() => {
     const filtered = members.filter((p) => {
-      const okTeam = teamFilter === 'all' || p.teamId === teamFilter;
+      const okTeam =
+        teamFilter === 'all' ||
+        (teamFilter === 'unassigned' ? !p.teamId : p.teamId === teamFilter);
       const q = search.trim().toLowerCase();
       const okSearch =
         !q ||
@@ -128,8 +135,9 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
     return [...filtered].sort((a, b) => {
       if (sortBy === 'captain_hcp') {
         if (teamFilter === 'all') {
-          const tDiff = (teamOrder[a.teamId] ?? 9) - (teamOrder[b.teamId] ?? 9);
-          if (tDiff !== 0) return tDiff;
+          const aOrder = a.teamId ? (teamOrder[a.teamId] ?? 9) : 0;
+          const bOrder = b.teamId ? (teamOrder[b.teamId] ?? 9) : 0;
+          if (aOrder !== bOrder) return aOrder - bOrder;
         }
         const aCap = isTeamCaptain(a) ? 0 : 1;
         const bCap = isTeamCaptain(b) ? 0 : 1;
@@ -233,6 +241,21 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
           >
             {lang === 'kr' ? `전체 (${members.length}명)` : `All Members (${members.length})`}
           </button>
+          {unassignedCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setTeamFilter('unassigned')}
+              className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition-colors ${
+                teamFilter === 'unassigned'
+                  ? 'bg-[#9b1c22] text-white'
+                  : 'bg-[#fffaf0] border border-[#d6b779] text-[#8a6016] hover:border-[#9b1c22]'
+              }`}
+            >
+              {lang === 'kr'
+                ? `★ 캡틴 후보 · 팀 미정 (${unassignedCount}명)`
+                : `★ Captain Pool · TBD (${unassignedCount})`}
+            </button>
+          )}
           {teams.map((t) => (
             <button
               key={t.id}
@@ -262,7 +285,7 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {list.map((player) => {
-            const team = teamMap.get(player.teamId);
+            const team = player.teamId ? teamMap.get(player.teamId) : undefined;
             const isMe = currentUser?.id === player.id;
             return (
               <button
@@ -304,7 +327,13 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
                       {player.name}
                     </h3>
                     <p className="font-kr text-xs font-bold text-[#5a6d82]">
-                      {team ? (lang === 'kr' ? `${team.name} (${team.koreanName})` : team.name) : ''}
+                      {team
+                        ? lang === 'kr'
+                          ? `${team.name} (${team.koreanName})`
+                          : team.name
+                        : lang === 'kr'
+                          ? '소속 팀 미정 (추첨 대기)'
+                          : 'Team TBD (Live Draw)'}
                     </p>
                     <p className="mt-0.5 text-[11px] font-bold text-[#35506d]">
                       GHIN #{player.ghin.number || '—'} &middot; Exp {player.ghin.expireDate || '—'}
@@ -357,7 +386,7 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
         <MemberWitbModal
           lang={lang}
           member={selectedMember}
-          team={teamMap.get(selectedMember.teamId)}
+          team={selectedMember.teamId ? teamMap.get(selectedMember.teamId) : undefined}
           canEdit={currentUser?.id === selectedMember.id || currentUser?.role === 'admin'}
           onClose={() => onSelectMember(null)}
           onSaved={(updated, customMsg) => {
@@ -562,7 +591,13 @@ export const MemberWitbModal: React.FC<MemberWitbModalProps> = ({
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#f1d9a4]">
                 <span>#{member.rank} OCGB</span>
                 <span>&bull;</span>
-                <span>{team ? `${team.name} (${team.koreanName})` : member.teamId}</span>
+                <span>
+                  {team
+                    ? `${team.name} (${team.koreanName})`
+                    : lang === 'kr'
+                      ? '소속 팀 미정 (추첨 대기)'
+                      : 'Team TBD (Live Draw)'}
+                </span>
                 <span>&bull;</span>
                 <span>
                   {tr.players.memberSince} {member.joinedYear}

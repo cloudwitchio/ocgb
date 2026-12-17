@@ -179,7 +179,7 @@ type TeamId = 'white-tigers' | 'blue-dragons' | 'red-phoenix' | 'black-tortoises
 interface OfficialRosterMember {
   name: string;
   koreanName: string;
-  teamId: TeamId;
+  teamId: TeamId | null;
   handicap: number;
   isCaptain?: boolean;
   isAdmin?: boolean;
@@ -187,13 +187,18 @@ interface OfficialRosterMember {
 }
 
 /**
- * Official OCGB (Oc Golfbang) 4-Team Roster — 48 Active Members (12 per team)
- * Team assignments & Captains from official team sheet;
+ * Official OCGB (Oc Golfbang) 4-Team Roster — 48 Active Members
+ * 4 Official Captain Nominees have teamId: null until the live 4-Captain Draw assigns them.
  * Handicap Indexes updated from latest USGA/SCGA GHIN club roster.
  */
 const OFFICIAL_48_ROSTER: OfficialRosterMember[] = [
-  // ============ TEAM A: WHITE TIGERS (백호) — 12 Members ============
-  { name: 'Ilam Park', koreanName: '박일암', teamId: 'white-tigers', handicap: 8.1, isCaptain: true, isAdmin: true, rosterType: 'Counting' },
+  // ============ 2027 OFFICIAL CAPTAIN POOL (4 Captains · Team TBD) ============
+  { name: 'Ilam Park', koreanName: '박일암', teamId: null, handicap: 8.1, isCaptain: true, isAdmin: true, rosterType: 'Counting' },
+  { name: 'Eric Lee', koreanName: '이에릭', teamId: null, handicap: 9.0, isCaptain: true, rosterType: 'Counting' },
+  { name: 'Jonathan Cho', koreanName: '조조나단', teamId: null, handicap: 10.5, isCaptain: true, rosterType: 'Counting' },
+  { name: 'Kiho Choi', koreanName: '최기호', teamId: null, handicap: 13.7, isCaptain: true, rosterType: 'Counting' },
+
+  // ============ TEAM A: WHITE TIGERS (백호) — 11 Members (+1 Captain TBD) ============
   { name: 'Patrick Kim', koreanName: '김동환', teamId: 'white-tigers', handicap: 1.6, rosterType: 'Counting' },
   { name: 'Jong Choi', koreanName: '최종 (John Choi)', teamId: 'white-tigers', handicap: 4.9, rosterType: 'Non-counting' },
   { name: 'Jeeseong Chung', koreanName: '정지성', teamId: 'white-tigers', handicap: 6.0, rosterType: 'Counting' },
@@ -206,8 +211,7 @@ const OFFICIAL_48_ROSTER: OfficialRosterMember[] = [
   { name: 'Paul Ha', koreanName: '하폴', teamId: 'white-tigers', handicap: 12.4, rosterType: 'Non-counting' },
   { name: 'Michael Choi', koreanName: '최마이클', teamId: 'white-tigers', handicap: 16.5, rosterType: 'Counting' },
 
-  // ============ TEAM B: BLUE DRAGONS (청룡) — 12 Members ============
-  { name: 'Eric Lee', koreanName: '이에릭', teamId: 'blue-dragons', handicap: 9.0, isCaptain: true, rosterType: 'Counting' },
+  // ============ TEAM B: BLUE DRAGONS (청룡) — 11 Members (+1 Captain TBD) ============
   { name: 'Steve Yang', koreanName: '양스티브', teamId: 'blue-dragons', handicap: 0.2, isAdmin: true, rosterType: 'Counting' },
   { name: 'Jehyung Kim', koreanName: '김제형', teamId: 'blue-dragons', handicap: 5.7, rosterType: 'Counting' },
   { name: 'Dylan Kwon', koreanName: '권딜런', teamId: 'blue-dragons', handicap: 6.3, rosterType: 'Non-counting' },
@@ -220,8 +224,7 @@ const OFFICIAL_48_ROSTER: OfficialRosterMember[] = [
   { name: 'DJ Deukjae Oh', koreanName: '오득재', teamId: 'blue-dragons', handicap: 12.9, rosterType: 'Non-counting' },
   { name: 'Steve Kang', koreanName: '강스티브', teamId: 'blue-dragons', handicap: 18.0, rosterType: 'Counting' },
 
-  // ============ TEAM C: RED PHOENIX (주작) — 12 Members ============
-  { name: 'Jonathan Cho', koreanName: '조조나단', teamId: 'red-phoenix', handicap: 10.5, isCaptain: true, rosterType: 'Counting' },
+  // ============ TEAM C: RED PHOENIX (주작) — 11 Members (+1 Captain TBD) ============
   { name: 'Sukjoo Hong', koreanName: '홍석주', teamId: 'red-phoenix', handicap: 2.0, isAdmin: true, rosterType: 'Counting' },
   { name: 'John Park', koreanName: '박존', teamId: 'red-phoenix', handicap: 2.6, rosterType: 'Counting' },
   { name: 'EJ Jeon', koreanName: '전응진', teamId: 'red-phoenix', handicap: 4.1, rosterType: 'Counting' },
@@ -234,8 +237,7 @@ const OFFICIAL_48_ROSTER: OfficialRosterMember[] = [
   { name: 'Dong Hoon Lee', koreanName: '이동훈', teamId: 'red-phoenix', handicap: 12.7, rosterType: 'Counting' },
   { name: 'Hyun Kyu Lim', koreanName: '임현규', teamId: 'red-phoenix', handicap: 13.6, rosterType: 'Counting' },
 
-  // ============ TEAM D: BLACK TORTOISES (현무) — 12 Members ============
-  { name: 'Kiho Choi', koreanName: '최기호', teamId: 'black-tortoises', handicap: 13.7, isCaptain: true, rosterType: 'Counting' },
+  // ============ TEAM D: BLACK TORTOISES (현무) — 11 Members (+1 Captain TBD) ============
   { name: 'Paul Kim', koreanName: '김폴', teamId: 'black-tortoises', handicap: 2.8, isAdmin: true, rosterType: 'Counting' },
   { name: 'JJ Kang', koreanName: '강제이제이', teamId: 'black-tortoises', handicap: 3.1, rosterType: 'Counting' },
   { name: 'Sungjin Song', koreanName: '송성진', teamId: 'black-tortoises', handicap: 6.9, rosterType: 'Counting' },
@@ -347,7 +349,8 @@ export function seedDatabase() {
       .slice(0, 2)
       .toUpperCase();
 
-    const palette = teamPalette[m.teamId];
+    const unassignedPalette = { primary: '#9b7427', shirt: '#0e2847', bgTop: '#f5ecd8', bgBot: '#fbf7ec' };
+    const palette = m.teamId ? teamPalette[m.teamId] : unassignedPalette;
     const photo = makeMemberPortrait(
       initials,
       palette.primary,
@@ -387,13 +390,13 @@ export function seedDatabase() {
     };
 
     const titleEn = m.isCaptain
-      ? 'Captain Candidate · Live Draw'
-      : m.rosterType === 'Non-counting'
+      ? 'Captain Candidate · Team TBD'
+      : m.rosterType === 'Non-counting' && m.teamId
         ? `${teamLabelEn[m.teamId]} · Non-counting`
         : '';
     const titleKr = m.isCaptain
-      ? '2027 캡틴 후보 · 추첨 대기'
-      : m.rosterType === 'Non-counting'
+      ? '2027 캡틴 후보 · 팀 미정'
+      : m.rosterType === 'Non-counting' && m.teamId
         ? `${teamLabelKr[m.teamId]} · 예비(Non-counting)`
         : '';
 
@@ -624,9 +627,9 @@ export function seedDatabase() {
   const insertGalComment = db.prepare(
     'INSERT INTO gallery_comments (id, photo_id, member_id, author_name, content) VALUES (?, ?, ?, ?, ?)',
   );
-  insertGalComment.run('gc-1', 'gal-1', 'eric-lee', 'Eric Lee', 'Great evening everyone! Team B Blue Dragons are ready for Pelican Hill.');
-  insertGalComment.run('gc-2', 'gal-1', 'ilam-park', 'Ilam Park', '최고의 날씨와 완벽한 시상식이었습니다. 백호 팀 모두 수고하셨습니다!');
-  insertGalComment.run('gc-3', 'gal-2', 'kiho-choi', 'Kiho Choi', '오션뷰가 정말 예술이네요. 현무 팀도 이번 토요일 파이팅입니다!');
+  insertGalComment.run('gc-1', 'gal-1', 'eric-lee', 'Eric Lee', 'Great evening everyone! Looking forward to the 2027 season opener at Talega!');
+  insertGalComment.run('gc-2', 'gal-1', 'ilam-park', 'Ilam Park', '최고의 날씨와 완벽한 시상식이었습니다. OCGB 멤버 모두 수고하셨습니다!');
+  insertGalComment.run('gc-3', 'gal-2', 'kiho-choi', 'Kiho Choi', '오션뷰가 정말 예술이네요. 2027 시즌도 모두 파이팅입니다!');
 
   // Seed History: 역대 운영진 (1기 ~ 7기, 2018 ~ 2027+)
   const insertLeader = db.prepare(`
@@ -793,8 +796,8 @@ export function seedDatabase() {
     // 3기 (2021~2022)
     [
       'ldr-3-1', 3, '3rd Executive Board', '제3기 운영진', '2021–2022', 1,
-      'President', '회장', 'Eric Lee', 'Eric Lee', 'blue-dragons',
-      makeMemberPortrait('EL', '#1b5a96', '#1b5a96', '#d6e9f9', '#edf5fc', '#ecc1a1', 1, false, true),
+      'President', '회장', 'Eric Lee', 'Eric Lee', null,
+      makeMemberPortrait('EL', '#9b7427', '#0e2847', '#f5ecd8', '#fbf7ec', '#ecc1a1', 1, false, true),
       'Kept OCGB thriving with passion, consistency, and unforgettable OC rounds.',
       '열정과 꾸준함으로 OCGB의 전성기를 열어갔습니다.',
       'Led the 3rd Executive Board across 2021–2022, expanding regular monthly tournaments.',
@@ -945,7 +948,7 @@ export function seedDatabase() {
       'post-notice-1', 'notice',
       '[공지] 2027 시즌 개막전 Talega Golf Club 안내 (1/16 토 오전 11:40)',
       '안녕하세요, OCGB(OC골프방) 2027 시즌 운영진입니다.\n\n드디어 2027 시즌 첫 대회가 2027년 1월 16일(토) 오전 11시 40분 Talega Golf Club (San Clemente)에서 열립니다.\n\n• 체크인 & 워밍업: 오전 11:00\n• 첫 티오프: 오전 11:40 정각\n• 드레스 코드: 각 팀 공식 로고 폴로셔츠 권장\n• 2027 시즌 후원해 주신 Jay Kim, Kiho Choi, Steven Yang, Heeyoung Na 회원님께 진심으로 감사드립니다!\n\nSchedule 탭에서 RSVP를 꼭 체크해 주시기 바랍니다!',
-      'ilam-park', 'Ilam Park', 'white-tigers', null, null, '/assets/pelican-hill-card.jpg', 1, 0, 84, '2027-01-05T15:00:00.000Z',
+      'ilam-park', 'Ilam Park', null, null, null, '/assets/pelican-hill-card.jpg', 1, 0, 84, '2027-01-05T15:00:00.000Z',
     ],
     [
       'post-review-1', 'round_review',
@@ -984,7 +987,7 @@ export function seedDatabase() {
   const insertBoardComment = db.prepare(
     'INSERT INTO board_comments (id, post_id, member_id, author_name, content) VALUES (?, ?, ?, ?, ?)',
   );
-  insertBoardComment.run('bc-1', 'post-notice-1', 'eric-lee', 'Eric Lee', '청룡(B팀) 전원 참석 완료했습니다! 펠리컨 힐에서 뵙겠습니다.');
+  insertBoardComment.run('bc-1', 'post-notice-1', 'eric-lee', 'Eric Lee', '2027 시즌 개막전 너무 기대됩니다! 탈레가에서 뵙겠습니다.');
   insertBoardComment.run('bc-2', 'post-gear-1', 'kiho-choi', 'Kiho Choi', '토요일 아침 퍼팅그린에서 꼭 시타해 보고 싶습니다!');
 
   console.log(`[OCGB Seed] Seeding complete (${OFFICIAL_48_ROSTER.length} real Oc Golfbang members across 4 teams ready).`);

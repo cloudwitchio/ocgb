@@ -212,7 +212,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
             </thead>
             <tbody className="divide-y divide-[#ede6d7]">
               {filteredPlayers.map((player) => {
-                const team = teamMap.get(player.teamId);
+                const team = player.teamId ? teamMap.get(player.teamId) : undefined;
                 return (
                   <tr
                     key={player.id}
@@ -243,10 +243,14 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
                       </div>
                     </td>
                     <td className="py-2.5">
-                      {team && (
+                      {team ? (
                         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#233b56]">
                           <img src={team.emblem} alt="" className="w-5 h-5 object-contain" />
                           <span>{lang === 'kr' ? team.koreanName : team.name}</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#f5efe2] text-[#7a5b20] text-[11px] font-bold">
+                          {lang === 'kr' ? '팀 미정' : 'Team TBD'}
                         </span>
                       )}
                     </td>

@@ -31,7 +31,7 @@ async function main() {
     unknown
   >[];
   const memberCounts = db
-    .prepare('SELECT team_id, COUNT(*) as c FROM members GROUP BY team_id')
+    .prepare('SELECT team_id, COUNT(*) as c FROM members WHERE team_id IS NOT NULL GROUP BY team_id')
     .all() as { team_id: string; c: number }[];
   const countMap = new Map(memberCounts.map((r) => [r.team_id, Number(r.c)]));
 
@@ -85,7 +85,7 @@ async function main() {
       rank: Number(m.rank),
       name: String(m.name),
       koreanName: String(m.korean_name),
-      teamId: String(m.team_id),
+      teamId: m.team_id ? String(m.team_id) : null,
       titleEn: String(m.title_en ?? ''),
       titleKr: String(m.title_kr ?? ''),
       joinedYear: Number(m.joined_year),
@@ -218,7 +218,7 @@ async function main() {
     roleKr: String(l.role_kr),
     name: String(l.name),
     koreanName: String(l.korean_name),
-    teamId: String(l.team_id),
+    teamId: l.team_id ? String(l.team_id) : null,
     photoUrl: String(l.photo_url),
     quoteEn: String(l.quote_en),
     quoteKr: String(l.quote_kr),
