@@ -239,9 +239,6 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
                         />
                         <div>
                           <div className="font-bold text-sm text-[#0e2847]">{player.name}</div>
-                          <div className="font-kr text-[11px] text-[#5a6c82]">
-                            {player.koreanName}
-                          </div>
                         </div>
                       </div>
                     </td>

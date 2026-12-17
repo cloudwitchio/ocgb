@@ -158,7 +158,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     className="w-6 h-6 rounded-full object-cover border border-[#0e2847]/20"
                   />
                   <span className="text-xs font-bold text-[#0e2847] max-w-[70px] sm:max-w-[95px] truncate">
-                    {lang === 'kr' ? currentUser.koreanName : currentUser.name}
+                    {currentUser.name}
                   </span>
                 </button>
                 <button
@@ -234,7 +234,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   />
                   <div>
                     <div className="text-sm font-extrabold text-[#0e2847]">
-                      {currentUser.name} ({currentUser.koreanName})
+                      {currentUser.name}
                     </div>
                     <div className="text-xs font-semibold text-[#9b1c22]">
                       {t.controls.myProfile} &rarr;

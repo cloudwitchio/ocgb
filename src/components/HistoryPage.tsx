@@ -143,10 +143,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
                         </div>
 
                         <h4 className="mt-1.5 text-lg font-extrabold text-[#0e2847]">
-                          {officer.name}{' '}
-                          <span className="font-kr text-sm font-bold text-[#5a6d82] ml-1">
-                            {officer.koreanName}
-                          </span>
+                          {officer.name}
                         </h4>
 
                         <p className="mt-2 text-xs text-[#3b5169] italic flex items-start gap-1.5">

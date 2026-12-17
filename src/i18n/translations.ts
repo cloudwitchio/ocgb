@@ -66,7 +66,7 @@ export const TRANSLATIONS = {
     players: {
       title: 'OCGB Members & WITB',
       subtitle: 'Browse all active Oc Golfbang GHIN members across our 4 Guardian Teams — tap any golfer to inspect their GHIN Index, WITB setup, and stats.',
-      searchPlaceholder: 'Search member, Korean name, or club (e.g. Titleist, Scotty)...',
+      searchPlaceholder: 'Search member or club (e.g. Ilam Park, Titleist, Scotty)...',
       allTeams: 'All Members',
       viewWitb: 'View WITB & Profile',
       editMyWitb: 'Edit My WITB & Photo',
@@ -235,7 +235,7 @@ export const TRANSLATIONS = {
     players: {
       title: 'OCGB 정회원 & WITB',
       subtitle: 'OC골프방(Oc Golfbang) 4개 팀 정회원 48인의 GHIN 핸디캡과 사용 클럽(What’s In The Bag)을 한눈에 확인해 보세요.',
-      searchPlaceholder: '이름, 한글 이름, 클럽명 검색 (예: 박일암, Titleist, Scotty)...',
+      searchPlaceholder: '이름, 클럽명 검색 (예: Ilam Park, Titleist, Scotty)...',
       allTeams: '전체 회원',
       viewWitb: '프로필 · WITB 보기',
       editMyWitb: '내 WITB · 사진 수정',

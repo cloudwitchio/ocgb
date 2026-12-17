@@ -192,8 +192,8 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
               onChange={(e) => setSearch(e.target.value)}
               placeholder={
                 lang === 'kr'
-                  ? '이름, 한글 이름, GHIN 번호, 클럽명 검색...'
-                  : 'Search member, Korean name, GHIN #, or club...'
+                  ? '이름, GHIN 번호, 클럽명 검색...'
+                  : 'Search member, GHIN #, or club...'
               }
               className="w-full min-h-[46px] pl-10 pr-4 py-2.5 rounded-lg bg-white border border-[#d6ccb9] text-sm font-medium text-[#0e2847] focus:outline-none focus:border-[#0e2847]"
             />
@@ -301,8 +301,7 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
                         {player.name}
                       </h3>
                       <p className="font-kr text-xs font-bold text-[#5a6d82]">
-                        {player.koreanName}
-                        {team ? ` · ${lang === 'kr' ? team.koreanName : team.name}` : ''}
+                        {team ? (lang === 'kr' ? `${team.name} (${team.koreanName})` : team.name) : ''}
                       </p>
                       <p className="mt-1 text-[11px] font-bold text-[#35506d]">
                         GHIN #{player.ghin.number || '—'} &middot; Exp {player.ghin.expireDate || '—'}
@@ -558,10 +557,7 @@ export const MemberWitbModal: React.FC<MemberWitbModalProps> = ({
                 </span>
               </div>
               <h2 className="font-editorial italic font-extrabold text-3xl mt-0.5">
-                {member.name}{' '}
-                <span className="font-kr not-italic text-xl opacity-90 ml-1">
-                  {member.koreanName}
-                </span>
+                {member.name}
               </h2>
               {(member.titleEn || member.titleKr) && (
                 <p className="text-xs font-bold text-white/85 mt-1">

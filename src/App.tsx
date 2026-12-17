@@ -160,7 +160,7 @@ export const App: React.FC = () => {
     await loadAll();
     notify(
       lang === 'kr'
-        ? `${user.koreanName}님 환영합니다! (자동 로그인 유지)`
+        ? `${user.name}님 환영합니다! (자동 로그인 유지)`
         : `Welcome back, ${user.name}!`,
     );
   };

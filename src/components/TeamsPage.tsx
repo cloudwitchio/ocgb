@@ -218,9 +218,6 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-extrabold text-[#0e2847] text-base">{player.name}</span>
-                        <span className="font-kr text-xs font-semibold text-[#5a6c82]">
-                          {player.koreanName}
-                        </span>
                         {captain && (
                           <span className="px-2 py-0.5 rounded bg-[#9b1c22] text-white text-[10px] font-extrabold uppercase tracking-wider">
                             CAPTAIN

@@ -281,7 +281,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           )}
                         </td>
                         <td className="py-2 pr-1 text-[13px] font-bold text-[#0e2847] group-hover:text-[#9b1c22] transition-colors whitespace-nowrap">
-                          {lang === 'kr' ? player.koreanName : player.name}
+                          {player.name}
                         </td>
                         <td className="py-2 pr-1">
                           {team && (
@@ -450,10 +450,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   {tr.overview.indChampion}
                 </span>
                 <span className="text-[14.5px] font-extrabold text-[#0e2847]">
-                  {lang === 'kr'
-                    ? members.find((m) => m.name === recentTournament.individualChampion?.name)
-                        ?.koreanName ?? recentTournament.individualChampion?.name
-                    : recentTournament.individualChampion?.name}{' '}
+                  {recentTournament.individualChampion?.name}{' '}
                   <span className="text-[#9b1c22]">
                     ({formatToPar(recentTournament.individualChampion?.toPar ?? -7)})
                   </span>

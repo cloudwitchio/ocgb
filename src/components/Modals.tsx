@@ -220,7 +220,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [password, setPassword] = useState('ocgb2025');
   const [rememberMe, setRememberMe] = useState(true);
   const [name, setName] = useState('');
-  const [koreanName, setKoreanName] = useState('');
   const [teamId, setTeamId] = useState<TeamId>('white-tigers');
   const [handicap, setHandicap] = useState('12.0');
   const [loading, setLoading] = useState(false);
@@ -239,7 +238,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       } else {
         const res = await api.register({
           name,
-          koreanName: koreanName || name,
+          koreanName: name,
           email,
           password,
           teamId,
@@ -332,34 +331,19 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
           {mode === 'register' && (
             <>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold uppercase text-[#334b66] mb-1">
-                    {tr.auth.fullName}
-                  </label>
-                  <div className="relative">
-                    <User className="w-4 h-4 text-[#62758a] absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Jinsoo Park"
-                      className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847]"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase text-[#334b66] mb-1">
-                    {tr.auth.koreanName}
-                  </label>
+              <div>
+                <label className="block text-xs font-bold uppercase text-[#334b66] mb-1">
+                  {tr.auth.fullName}
+                </label>
+                <div className="relative">
+                  <User className="w-4 h-4 text-[#62758a] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     required
-                    value={koreanName}
-                    onChange={(e) => setKoreanName(e.target.value)}
-                    placeholder="예: 박진수"
-                    className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847]"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Jinsoo Park"
+                    className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847]"
                   />
                 </div>
               </div>
