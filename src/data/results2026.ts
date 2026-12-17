@@ -27,6 +27,23 @@ export interface TeamPairScore2026 {
   specialAward?: string;
 }
 
+export interface MatchPlayPairing2026 {
+  teeTime: string;
+  teamAPlayers: [string, string];
+  teamAPoints: number | null;
+  teamBPlayers: [string, string];
+  teamBPoints: number | null;
+}
+
+export interface MatchPlayResult2026 {
+  teamAName: string;
+  teamBName: string;
+  teamATotal: number;
+  teamBTotal: number;
+  winner: 'A' | 'B' | 'tie';
+  matches: MatchPlayPairing2026[];
+}
+
 export interface MonthlyResult2026 {
   month: number; // 1..12
   monthLabelEn: string;
@@ -40,6 +57,7 @@ export interface MonthlyResult2026 {
   formatEn: string;
   formatKr: string;
   isTeamEvent?: boolean;
+  isMatchPlay?: boolean;
   noteEn?: string;
   noteKr?: string;
   awards: {
@@ -59,6 +77,7 @@ export interface MonthlyResult2026 {
   };
   scores: ScoreRow2026[];
   teamScores?: TeamPairScore2026[];
+  matchPlay?: MatchPlayResult2026;
 }
 
 export const RESULTS_2026: MonthlyResult2026[] = [
@@ -675,6 +694,97 @@ export const RESULTS_2026: MonthlyResult2026[] = [
       { teeTime: '11:26', player: 'Wongu Kim', grossScore: 8, hcpIndex: 8.1, courseHcp: 8.6, netScore: -0.6 },
       { teeTime: '11:26', player: 'Michael Tae', grossScore: 23, hcpIndex: 11.8, courseHcp: 12.8, netScore: 10.2 },
     ],
+  },
+
+  // =========================================================================
+  // 9월 — 골방대전 팀매치 (Team Paul vs Team JJ)
+  // =========================================================================
+  {
+    month: 9,
+    monthLabelEn: 'SEP',
+    monthLabelKr: '9월',
+    courseEn: 'OCGB Golbang Daejeon (Team Match)',
+    courseKr: '2026 골방대전 · 팀 매치플레이 (Team Paul vs Team JJ)',
+    location: 'Orange County, CA',
+    par: 72,
+    dateLabelEn: 'September 2026',
+    dateLabelKr: '2026년 9월 골방대전',
+    formatEn: 'Team Match Play (Team Paul vs Team JJ)',
+    formatKr: '라이더컵 방식 팀 매치플레이 (Team Paul vs Team JJ)',
+    isMatchPlay: true,
+    awards: {
+      slot1TitleEn: 'WINNING TEAM · CHAMPIONS',
+      slot1TitleKr: '골방대전 우승 팀',
+      slot1Player: 'Team Paul',
+      slot1Score: '15.0 pts (4 Match Wins)',
+      slot2TitleEn: 'RUNNER-UP TEAM',
+      slot2TitleKr: '준우승 팀',
+      slot2Player: 'Team JJ',
+      slot2Score: '8.5 pts (3 Match Wins)',
+      slot3TitleEn: 'TOP SCORING PAIR',
+      slot3TitleKr: '최다 득점 조 (5.5 pts)',
+      slot3Player: 'Patrick Kim · Jay Kim',
+      slot3Score: 'Team Paul · 12:30 Match',
+    },
+    scores: [],
+    matchPlay: {
+      teamAName: 'Team Paul',
+      teamBName: 'Team JJ',
+      teamATotal: 15,
+      teamBTotal: 8.5,
+      winner: 'A',
+      matches: [
+        {
+          teeTime: '12:30',
+          teamAPlayers: ['Patrick Kim', 'Jay Kim'],
+          teamAPoints: 5.5,
+          teamBPlayers: ['Sukjoo Hong', 'Kiho Choi'],
+          teamBPoints: null,
+        },
+        {
+          teeTime: '12:40',
+          teamAPlayers: ['Paul Kim', 'Dong Hoon Lee'],
+          teamAPoints: 4,
+          teamBPlayers: ['JJ Kang', 'Michael Tae'],
+          teamBPoints: null,
+        },
+        {
+          teeTime: '12:50',
+          teamAPlayers: ['John Park', 'Jonathan Cho'],
+          teamAPoints: null,
+          teamBPlayers: ['Jehyung Kim', 'John Hong'],
+          teamBPoints: 2.5,
+        },
+        {
+          teeTime: '1:00',
+          teamAPlayers: ['EJ Jeon', 'Chaechun Yun'],
+          teamAPoints: null,
+          teamBPlayers: ['Albert Kim', 'Eric Lee'],
+          teamBPoints: 4.5,
+        },
+        {
+          teeTime: '1:10',
+          teamAPlayers: ['Ilam Park', 'Hugo Kim'],
+          teamAPoints: null,
+          teamBPlayers: ['Raymond Sun', 'William Do'],
+          teamBPoints: 1.5,
+        },
+        {
+          teeTime: '1:20',
+          teamAPlayers: ['Sungjin Song', 'Sungjin Lee'],
+          teamAPoints: 1.5,
+          teamBPlayers: ['Philip Ahn', 'Richard Kuk'],
+          teamBPoints: null,
+        },
+        {
+          teeTime: '1:30',
+          teamAPlayers: ['John Kim', 'Jimmy Choi'],
+          teamAPoints: 4,
+          teamBPlayers: ['Nathan Yun', 'Wongu Kim'],
+          teamBPoints: null,
+        },
+      ],
+    },
   },
 ];
 

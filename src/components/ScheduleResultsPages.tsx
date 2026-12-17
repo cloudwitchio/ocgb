@@ -368,11 +368,15 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ lang, teams, tournamen
                     <span>&bull; Par {current2026.par}</span>
                     <span>
                       &bull;{' '}
-                      {current2026.isTeamEvent
+                      {current2026.isMatchPlay && current2026.matchPlay
                         ? lang === 'kr'
-                          ? `${current2026.teamScores?.length ?? 0}팀 (${(current2026.teamScores?.length ?? 0) * 2}명 참가)`
-                          : `${current2026.teamScores?.length ?? 0} Teams (${(current2026.teamScores?.length ?? 0) * 2} Players)`
-                        : `${current2026.scores.length} ${lang === 'kr' ? '명 참가' : 'Players'}`}
+                          ? `${current2026.matchPlay.matches.length}조 매치 (${current2026.matchPlay.matches.length * 4}명 참가)`
+                          : `${current2026.matchPlay.matches.length} Matches (${current2026.matchPlay.matches.length * 4} Players)`
+                        : current2026.isTeamEvent
+                          ? lang === 'kr'
+                            ? `${current2026.teamScores?.length ?? 0}팀 (${(current2026.teamScores?.length ?? 0) * 2}명 참가)`
+                            : `${current2026.teamScores?.length ?? 0} Teams (${(current2026.teamScores?.length ?? 0) * 2} Players)`
+                          : `${current2026.scores.length} ${lang === 'kr' ? '명 참가' : 'Players'}`}
                     </span>
                   </p>
                 </div>
@@ -466,61 +470,215 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ lang, teams, tournamen
                 )}
               </div>
 
-              {/* Sort Controls Bar */}
-              <div className="px-5 py-3 bg-white border-b border-[#ece5d6] flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs font-extrabold text-[#0e2847]">
-                  {current2026.isTeamEvent
-                    ? lang === 'kr'
-                      ? '2인 1조 팀전 공식 스코어표'
-                      : 'Official 2-Player Team Scorecard'
-                    : lang === 'kr'
-                      ? '전체 참가자 공식 스코어표'
-                      : 'Official Full Field Scorecard'}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {(
-                    [
-                      {
-                        id: 'net',
-                        label: current2026.isTeamEvent
-                          ? lang === 'kr'
-                            ? 'Team Net 순위순'
-                            : 'By Team Net'
-                          : lang === 'kr'
-                            ? 'Net 순위순'
-                            : 'Sort by Net',
-                      },
-                      {
-                        id: 'gross',
-                        label: current2026.isTeamEvent
-                          ? lang === 'kr'
-                            ? 'Team Gross 순위순'
-                            : 'By Team Gross'
-                          : lang === 'kr'
-                            ? 'Gross 순위순'
-                            : 'Sort by Gross',
-                      },
-                      { id: 'teetime', label: lang === 'kr' ? '티타임 조별' : 'By Tee Time' },
-                    ] as const
-                  ).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => setSortMode2026(opt.id)}
-                      className={`px-3 py-1 rounded-md text-xs font-extrabold cursor-pointer transition-colors ${
-                        sortMode2026 === opt.id
-                          ? 'bg-[#0c2340] text-white'
-                          : 'bg-[#f6f1e6] text-[#2c435e] hover:bg-[#eae2d1]'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+              {/* Sort Controls Bar (Hidden for Head-to-Head Match Play) */}
+              {!current2026.isMatchPlay && (
+                <div className="px-5 py-3 bg-white border-b border-[#ece5d6] flex flex-wrap items-center justify-between gap-3">
+                  <span className="text-xs font-extrabold text-[#0e2847]">
+                    {current2026.isTeamEvent
+                      ? lang === 'kr'
+                        ? '2인 1조 팀전 공식 스코어표'
+                        : 'Official 2-Player Team Scorecard'
+                      : lang === 'kr'
+                        ? '전체 참가자 공식 스코어표'
+                        : 'Official Full Field Scorecard'}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {(
+                      [
+                        {
+                          id: 'net',
+                          label: current2026.isTeamEvent
+                            ? lang === 'kr'
+                              ? 'Team Net 순위순'
+                              : 'By Team Net'
+                            : lang === 'kr'
+                              ? 'Net 순위순'
+                              : 'Sort by Net',
+                        },
+                        {
+                          id: 'gross',
+                          label: current2026.isTeamEvent
+                            ? lang === 'kr'
+                              ? 'Team Gross 순위순'
+                              : 'By Team Gross'
+                            : lang === 'kr'
+                              ? 'Gross 순위순'
+                              : 'Sort by Gross',
+                        },
+                        { id: 'teetime', label: lang === 'kr' ? '티타임 조별' : 'By Tee Time' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setSortMode2026(opt.id)}
+                        className={`px-3 py-1 rounded-md text-xs font-extrabold cursor-pointer transition-colors ${
+                          sortMode2026 === opt.id
+                            ? 'bg-[#0c2340] text-white'
+                            : 'bg-[#f6f1e6] text-[#2c435e] hover:bg-[#eae2d1]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* Full Scorecard Table (Team Event vs Individual Stroke Play) */}
-              {current2026.isTeamEvent ? (
+              {/* Full Scorecard Table (Match Play vs Team Event vs Individual Stroke Play) */}
+              {current2026.isMatchPlay && current2026.matchPlay ? (
+                <div className="p-4 sm:p-6 space-y-5">
+                  {/* Head-to-Head Scoreboard Hero */}
+                  <div className="rounded-xl overflow-hidden border border-[#dcd2bf] grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-stretch bg-white">
+                    <div className="p-4 sm:p-5 bg-gradient-to-r from-emerald-700 to-emerald-600 text-white flex items-center justify-between gap-3">
+                      <div>
+                        <div className="text-[10px] font-extrabold tracking-widest uppercase text-emerald-100">
+                          {current2026.matchPlay.winner === 'A'
+                            ? lang === 'kr'
+                              ? '🏆 최종 우승'
+                              : '🏆 CHAMPIONS'
+                            : 'TEAM A'}
+                        </div>
+                        <div className="font-editorial italic font-extrabold text-2xl sm:text-3xl">
+                          {current2026.matchPlay.teamAName}
+                        </div>
+                      </div>
+                      <div className="text-4xl sm:text-5xl font-black tabular-nums">
+                        {current2026.matchPlay.teamATotal}
+                      </div>
+                    </div>
+
+                    <div className="px-4 py-2 bg-[#0c2340] text-[#e6c98a] font-condensed font-extrabold text-sm tracking-widest uppercase flex items-center justify-center">
+                      VS
+                    </div>
+
+                    <div className="p-4 sm:p-5 bg-gradient-to-r from-[#1d5a96] to-[#144270] text-white flex items-center justify-between gap-3 sm:flex-row-reverse">
+                      <div className="sm:text-right">
+                        <div className="text-[10px] font-extrabold tracking-widest uppercase text-sky-200">
+                          {current2026.matchPlay.winner === 'B'
+                            ? lang === 'kr'
+                              ? '🏆 최종 우승'
+                              : '🏆 CHAMPIONS'
+                            : lang === 'kr'
+                              ? '준우승'
+                              : 'RUNNER-UP'}
+                        </div>
+                        <div className="font-editorial italic font-extrabold text-2xl sm:text-3xl">
+                          {current2026.matchPlay.teamBName}
+                        </div>
+                      </div>
+                      <div className="text-4xl sm:text-5xl font-black tabular-nums">
+                        {current2026.matchPlay.teamBTotal}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 7-Match Pairings Table */}
+                  <div className="overflow-x-auto rounded-xl border border-[#e3dac8]">
+                    <table className="w-full text-left border-collapse min-w-[640px]">
+                      <thead>
+                        <tr className="bg-[#f8f3e8] border-b border-[#e2d9c6] text-[11px] font-extrabold tracking-wider text-[#4d6278] uppercase">
+                          <th className="py-3 pl-4 w-24 text-center">
+                            {lang === 'kr' ? '티타임' : 'TEE TIME'}
+                          </th>
+                          <th className="py-3 text-emerald-800">
+                            {current2026.matchPlay.teamAName}
+                          </th>
+                          <th className="py-3 w-20 text-center text-emerald-800">RESULT</th>
+                          <th className="py-3 w-12 text-center text-[#8a99aa]">VS</th>
+                          <th className="py-3 text-[#184c82]">
+                            {current2026.matchPlay.teamBName}
+                          </th>
+                          <th className="py-3 pr-4 w-20 text-center text-[#184c82]">RESULT</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#ede6d7]">
+                        {current2026.matchPlay.matches.map((m, idx) => {
+                          const aWon = m.teamAPoints !== null && m.teamAPoints > 0;
+                          const bWon = m.teamBPoints !== null && m.teamBPoints > 0;
+                          return (
+                            <tr
+                              key={`${m.teeTime}-${idx}`}
+                              className="bg-white hover:bg-[#faf6ee]/80 transition-colors"
+                            >
+                              <td className="py-3.5 pl-4 text-center text-xs font-extrabold text-[#5a6f86] tabular-nums">
+                                {m.teeTime}
+                              </td>
+                              <td
+                                className={`py-3.5 px-3 ${aWon ? 'bg-emerald-50/75' : ''}`}
+                              >
+                                <div className="space-y-0.5">
+                                  {m.teamAPlayers.map((p) => (
+                                    <div
+                                      key={p}
+                                      className="text-sm font-bold text-[#0e2847]"
+                                    >
+                                      {p}
+                                    </div>
+                                  ))}
+                                </div>
+                              </td>
+                              <td
+                                className={`py-3.5 text-center ${aWon ? 'bg-emerald-50/75' : ''}`}
+                              >
+                                {aWon ? (
+                                  <span className="inline-flex items-center justify-center min-w-[44px] px-2.5 py-1 rounded-md bg-emerald-600 text-white text-sm font-black tabular-nums">
+                                    {m.teamAPoints}
+                                  </span>
+                                ) : (
+                                  <span className="text-xs text-[#b5c0cc]">—</span>
+                                )}
+                              </td>
+                              <td className="py-3.5 text-center text-[10px] font-extrabold text-[#9aa8b8]">
+                                VS
+                              </td>
+                              <td className={`py-3.5 px-3 ${bWon ? 'bg-sky-50/80' : ''}`}>
+                                <div className="space-y-0.5">
+                                  {m.teamBPlayers.map((p) => (
+                                    <div
+                                      key={p}
+                                      className="text-sm font-bold text-[#0e2847]"
+                                    >
+                                      {p}
+                                    </div>
+                                  ))}
+                                </div>
+                              </td>
+                              <td
+                                className={`py-3.5 pr-4 text-center ${bWon ? 'bg-sky-50/80' : ''}`}
+                              >
+                                {bWon ? (
+                                  <span className="inline-flex items-center justify-center min-w-[44px] px-2.5 py-1 rounded-md bg-[#1b5a96] text-white text-sm font-black tabular-nums">
+                                    {m.teamBPoints}
+                                  </span>
+                                ) : (
+                                  <span className="text-xs text-[#b5c0cc]">—</span>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                      <tfoot>
+                        <tr className="bg-[#0c2340] text-white font-extrabold">
+                          <td className="py-3.5 pl-4 text-center text-xs tracking-wider uppercase">
+                            TOTAL
+                          </td>
+                          <td className="py-3.5 px-3 text-sm">{current2026.matchPlay.teamAName}</td>
+                          <td className="py-3.5 text-center text-lg font-black text-emerald-300 tabular-nums">
+                            {current2026.matchPlay.teamATotal}
+                          </td>
+                          <td className="py-3.5 text-center text-xs text-white/50">:</td>
+                          <td className="py-3.5 px-3 text-sm">{current2026.matchPlay.teamBName}</td>
+                          <td className="py-3.5 pr-4 text-center text-lg font-black text-sky-300 tabular-nums">
+                            {current2026.matchPlay.teamBTotal}
+                          </td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+              ) : current2026.isTeamEvent ? (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse min-w-[740px]">
                     <thead>
