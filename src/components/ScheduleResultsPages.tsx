@@ -46,12 +46,12 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
           </h1>
           <p className="text-sm text-[#39506a] mt-1 font-medium">
             {lang === 'kr'
-              ? '오렌지카운티 및 남가주 명문 해안 코스 8개 정기 투어 일정입니다.'
-              : '8 premier Orange County & Southern California coastal tournament stops.'}
+              ? '매월 셋째 주 토요일 정기 투어 일정입니다. (5월 팀 토너먼트 Playoff · 6월 최종 순위전)'
+              : 'Held on the 3rd Saturday of every month — featuring May Team Tournament Playoff & June Final Placement Match.'}
           </p>
         </div>
         <div className="ribbon-skew-right bg-[#0e2847] text-white px-5 py-1.5 text-xs font-extrabold tracking-[0.12em] uppercase">
-          JAN &ndash; JUL 2027
+          JAN &ndash; JUN 2027
         </div>
       </div>
 
@@ -61,6 +61,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
           .map((t) => {
           const isUpcoming = t.status === 'upcoming';
           const isCompleted = t.status === 'completed';
+          const isTbd = t.yardage === 'TBD' || t.course.toUpperCase().includes('TBD');
           const champTeam = t.teamChampionId ? teamMap.get(t.teamChampionId) : null;
 
           return (
@@ -98,6 +99,11 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                         {lang === 'kr' ? '다음 정기전' : 'NEXT TOURNAMENT'}
                       </span>
                     )}
+                    {!isUpcoming && !isCompleted && isTbd && (
+                      <span className="px-2 py-0.5 rounded bg-[#fff8e6] border border-[#dfc280] text-[#8a6016] text-[10px] font-extrabold tracking-wider uppercase">
+                        COMING SOON &middot; TBD
+                      </span>
+                    )}
                     {isCompleted && (
                       <span className="px-2 py-0.5 rounded bg-[#0e2847]/10 text-[#0e2847] text-[10px] font-extrabold tracking-wider uppercase">
                         {lang === 'kr' ? '종료' : 'COMPLETED'}
@@ -124,15 +130,27 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-[#3f556e]">
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5 text-[#9b1c22]" />
-                      {t.course} ({t.location})
+                      {isTbd
+                        ? lang === 'kr'
+                          ? '코스 미정 · TBD (Coming Soon)'
+                          : 'Course TBD (Coming Soon)'
+                        : `${t.course} (${t.location})`}
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <Flag className="w-3.5 h-3.5 text-[#0e2847]" />
-                      Par {t.par} &bull; {t.yardage}
+                      {isTbd
+                        ? lang === 'kr'
+                          ? t.formatKr
+                          : t.format
+                        : `Par ${t.par} • ${t.yardage}`}
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5 text-[#0e2847]" />
-                      {t.teeTime}
+                      {t.teeTime === 'TBD'
+                        ? lang === 'kr'
+                          ? '티타임 TBD'
+                          : 'Tee Time TBD'
+                        : t.teeTime}
                     </span>
                   </div>
 

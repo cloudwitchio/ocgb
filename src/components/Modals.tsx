@@ -95,7 +95,11 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
               </h3>
               <p className="mt-1 flex items-center gap-1.5 text-xs text-white/90">
                 <MapPin className="w-3.5 h-3.5 text-[#ecd6a1]" />
-                {tournament.course} &nbsp;|&nbsp; {tournament.location}
+                {tournament.location === 'TBD'
+                  ? lang === 'kr'
+                    ? '코스 추후 공지 · TBD (Coming Soon)'
+                    : 'Course TBD (Coming Soon)'
+                  : `${tournament.course} | ${tournament.location}`}
               </p>
             </div>
             <div className="bg-white rounded-md px-3 py-1.5 text-center shadow-md shrink-0">
@@ -127,7 +131,9 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
                 <Trophy className="w-3.5 h-3.5 text-[#9b1c22]" /> {lang === 'kr' ? '코스' : 'Course'}
               </div>
               <p className="mt-1 text-xs font-extrabold text-[#0e2847]">
-                Par {tournament.par} &bull; {tournament.yardage}
+                {tournament.yardage === 'TBD'
+                  ? 'TBD (Coming Soon)'
+                  : `Par ${tournament.par} • ${tournament.yardage}`}
               </p>
             </div>
             <div className="rounded-lg bg-white border border-[#e3dac9] p-3">
