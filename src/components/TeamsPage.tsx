@@ -1,7 +1,8 @@
-import React from 'react';
-import { Award, MapPin, Shield, Users } from 'lucide-react';
+import React, { useState } from 'react';
+import { Award, Dices, MapPin, Shield, Users } from 'lucide-react';
 import type { Lang } from '../i18n/translations';
 import { formatToPar, type Member, type Team, type TeamId } from '../types/api';
+import { CaptainDrawModal } from './CaptainDrawModal';
 import { TeamCardCloudWatermark } from './KoreanAccents';
 
 interface TeamsPageProps {
@@ -11,6 +12,7 @@ interface TeamsPageProps {
   selectedTeamId: TeamId;
   onSelectTeam: (teamId: TeamId) => void;
   onSelectMember: (member: Member) => void;
+  onNotify?: (msg: string) => void;
 }
 
 export const TeamsPage: React.FC<TeamsPageProps> = ({
@@ -20,7 +22,9 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
   selectedTeamId,
   onSelectTeam,
   onSelectMember,
+  onNotify,
 }) => {
+  const [drawOpen, setDrawOpen] = useState(false);
   const activeTeam = teams.find((t) => t.id === selectedTeamId) ?? teams[0];
   if (!activeTeam) return null;
   const isCaptain = (p: Member) =>
@@ -35,16 +39,29 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
 
   return (
     <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28">
-      <div className="mb-6">
-        <span className="block w-9 h-[3px] bg-[#9b1c22] rounded-full mb-2" />
-        <h1 className="font-editorial italic font-extrabold text-3xl sm:text-4xl text-[#0e2847]">
-          {lang === 'kr' ? '사신수 4개 팀 소개' : 'The Four Guardian Teams'}
-        </h1>
-        <p className="text-sm text-[#39506a] mt-1 font-medium">
-          {lang === 'kr'
-            ? '한국 전통 사신수(백호·청룡·주작·현무)를 상징하는 OCGB 4개 팀과 소속 로스터입니다.'
-            : 'Inspired by 사신수 (Four Guardian Beasts of Korean Tradition) — Baekho, Cheongnyong, Jujak, and Hyeonmu.'}
-        </p>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span className="block w-9 h-[3px] bg-[#9b1c22] rounded-full mb-2" />
+          <h1 className="font-editorial italic font-extrabold text-3xl sm:text-4xl text-[#0e2847]">
+            {lang === 'kr' ? '사신수 4개 팀 소개' : 'The Four Guardian Teams'}
+          </h1>
+          <p className="text-sm text-[#39506a] mt-1 font-medium">
+            {lang === 'kr'
+              ? '한국 전통 사신수(백호·청룡·주작·현무)를 상징하는 OCGB 4개 팀과 소속 로스터입니다.'
+              : 'Inspired by 사신수 (Four Guardian Beasts of Korean Tradition) — Baekho, Cheongnyong, Jujak, and Hyeonmu.'}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setDrawOpen(true)}
+          className="min-h-[46px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#9b1c22] to-[#b5242b] hover:from-[#82151a] hover:to-[#9b1c22] text-white text-xs sm:text-sm font-extrabold shadow-md transition-all active:scale-[0.98] cursor-pointer"
+        >
+          <Dices className="w-4 h-4 text-[#f5dda4]" />
+          <span>
+            {lang === 'kr' ? '4팀 캡틴 랜덤 추첨 이벤트' : 'Random Captain Draw Event'}
+          </span>
+        </button>
       </div>
 
       {/* Team Selector Grid */}
@@ -250,6 +267,15 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
           </div>
         </div>
       </div>
+
+      <CaptainDrawModal
+        open={drawOpen}
+        onClose={() => setDrawOpen(false)}
+        lang={lang}
+        teams={teams}
+        members={members}
+        onNotify={onNotify}
+      />
     </div>
   );
 };

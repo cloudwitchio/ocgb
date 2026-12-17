@@ -274,6 +274,7 @@ export const App: React.FC = () => {
               selectedTeamId={selectedTeamId}
               onSelectTeam={setSelectedTeamId}
               onSelectMember={handleSelectMember}
+              onNotify={notify}
             />
           )}
           {activeTab === 'players' && (
