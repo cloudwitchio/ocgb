@@ -23,7 +23,15 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
 }) => {
   const activeTeam = teams.find((t) => t.id === selectedTeamId) ?? teams[0];
   if (!activeTeam) return null;
-  const roster = members.filter((p) => p.teamId === activeTeam.id);
+  const isCaptain = (p: Member) =>
+    p.name.toLowerCase() === activeTeam.captain.toLowerCase() ||
+    p.titleEn.toUpperCase().includes('CAPTAIN');
+  const roster = [...members.filter((p) => p.teamId === activeTeam.id)].sort((a, b) => {
+    const aCap = isCaptain(a) ? 0 : 1;
+    const bCap = isCaptain(b) ? 0 : 1;
+    if (aCap !== bCap) return aCap - bCap;
+    return a.handicap - b.handicap || a.name.localeCompare(b.name);
+  });
 
   return (
     <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28">
@@ -181,47 +189,67 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {roster.map((player) => (
-              <button
-                key={player.id}
-                type="button"
-                onClick={() => onSelectMember(player)}
-                className="text-left flex items-center justify-between gap-4 rounded-lg border border-[#e3dac9] bg-white p-4 hover:border-[#0e2847]/60 hover:shadow-sm transition-all cursor-pointer"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <img
-                    src={player.profilePhoto}
-                    alt={player.name}
-                    className="w-12 h-12 rounded-full object-cover border border-[#d6ccb9] shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-extrabold text-[#0e2847] text-base">{player.name}</span>
-                      <span className="font-kr text-xs font-semibold text-[#5a6c82]">
-                        {player.koreanName}
-                      </span>
+            {roster.map((player, idx) => {
+              const captain = isCaptain(player);
+              return (
+                <button
+                  key={player.id}
+                  type="button"
+                  onClick={() => onSelectMember(player)}
+                  className={`text-left flex items-center justify-between gap-4 rounded-lg border p-4 hover:border-[#0e2847]/60 hover:shadow-sm transition-all cursor-pointer ${
+                    captain
+                      ? 'border-[#9b1c22] bg-[#fffaf5] ring-1 ring-[#9b1c22]/25 md:col-span-2'
+                      : 'border-[#e3dac9] bg-white'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-6 text-center text-xs font-extrabold shrink-0 ${
+                        captain ? 'text-[#9b1c22]' : 'text-[#62758a]'
+                      }`}
+                    >
+                      {captain ? '★' : idx}
+                    </span>
+                    <img
+                      src={player.profilePhoto}
+                      alt={player.name}
+                      className="w-12 h-12 rounded-full object-cover border border-[#d6ccb9] shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-extrabold text-[#0e2847] text-base">{player.name}</span>
+                        <span className="font-kr text-xs font-semibold text-[#5a6c82]">
+                          {player.koreanName}
+                        </span>
+                        {captain && (
+                          <span className="px-2 py-0.5 rounded bg-[#9b1c22] text-white text-[10px] font-extrabold uppercase tracking-wider">
+                            CAPTAIN
+                          </span>
+                        )}
+                        {!captain && player.titleEn.includes('Non-counting') && (
+                          <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
+                            Non-counting
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-1 flex items-center gap-3 text-xs text-[#4b6078] font-medium">
+                        <span>GHIN #{player.ghin.number}</span>
+                        <span>Avg {player.avgScore.toFixed(1)}</span>
+                        <span>Season {formatToPar(player.toPar)}</span>
+                      </div>
                     </div>
-                    <div className="mt-1 flex items-center gap-3 text-xs text-[#4b6078] font-medium">
-                      <span>HCP {player.handicap.toFixed(1)}</span>
-                      <span>Avg {player.avgScore.toFixed(1)}</span>
-                      <span>Low {player.bestRound}</span>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#62758a]">
+                      GHIN INDEX
+                    </div>
+                    <div className="text-lg font-extrabold text-[#0e2847]">
+                      {player.handicap.toFixed(1)}
                     </div>
                   </div>
-                </div>
-                <div className="text-right shrink-0">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#62758a]">
-                    {lang === 'kr' ? '시즌' : 'SEASON'}
-                  </div>
-                  <div
-                    className={`text-lg font-extrabold ${
-                      player.toPar < 0 ? 'text-[#9b1c22]' : 'text-[#0e2847]'
-                    }`}
-                  >
-                    {formatToPar(player.toPar)}
-                  </div>
-                </div>
-              </button>
-            ))}
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

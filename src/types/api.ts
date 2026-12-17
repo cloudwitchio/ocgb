@@ -228,8 +228,8 @@ interface StaticBundle {
   board: { lastNewsSync: NewsSyncLog | null; posts: BoardPost[] };
 }
 
-const STATIC_STORE_KEY = 'ocgb_static_store_v3';
-const STATIC_USER_KEY = 'ocgb_static_user_id_v3';
+const STATIC_STORE_KEY = 'ocgb_static_store_v4';
+const STATIC_USER_KEY = 'ocgb_static_user_id_v4';
 
 let backendModePromise: Promise<'backend' | 'static'> | null = null;
 let staticStoreCache: StaticBundle | null = null;

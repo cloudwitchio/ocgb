@@ -234,8 +234,8 @@ export const TRANSLATIONS = {
     },
     players: {
       title: 'OCGB 정회원 & WITB',
-      subtitle: 'OC골프방(Oc Golfbang) 정회원 49인의 GHIN 핸디캡과 사용 클럽(What’s In The Bag)을 한눈에 확인해 보세요.',
-      searchPlaceholder: '이름, 한글 이름, 클럽명 검색 (예: 양스티브, Titleist, Scotty)...',
+      subtitle: 'OC골프방(Oc Golfbang) 4개 팀 정회원 48인의 GHIN 핸디캡과 사용 클럽(What’s In The Bag)을 한눈에 확인해 보세요.',
+      searchPlaceholder: '이름, 한글 이름, 클럽명 검색 (예: 박일암, Titleist, Scotty)...',
       allTeams: '전체 회원',
       viewWitb: '프로필 · WITB 보기',
       editMyWitb: '내 WITB · 사진 수정',

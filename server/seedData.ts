@@ -174,72 +174,79 @@ const OC_COURSES = [
   'Dove Canyon Golf Club',
 ];
 
-interface RealGhinMember {
+type TeamId = 'white-tigers' | 'blue-dragons' | 'red-phoenix' | 'black-tortoises';
+
+interface OfficialRosterMember {
   name: string;
   koreanName: string;
+  teamId: TeamId;
   handicap: number;
-  starred?: boolean;
+  isCaptain?: boolean;
+  isAdmin?: boolean;
+  rosterType: 'Counting' | 'Non-counting';
 }
 
 /**
- * Official Oc Golfbang (OCGB) GHIN Club Roster (49 Real Members)
- * Verified from USGA / SCGA GHIN Club Roster
+ * Official OCGB (Oc Golfbang) 4-Team Roster — 48 Active Members (12 per team)
+ * Team assignments & Captains from official team sheet;
+ * Handicap Indexes updated from latest USGA/SCGA GHIN club roster.
  */
-const REAL_OC_GOLFBANG_MEMBERS: RealGhinMember[] = [
-  // Image 1 (17 members)
-  { name: 'Philip Ahn', koreanName: '안필립', handicap: 7.5 },
-  { name: 'Jonathan Cho', koreanName: '조조나단', handicap: 10.5 },
-  { name: 'Chongho Choi', koreanName: '최종호', handicap: 10.3 },
-  { name: 'Jin Ho Choi', koreanName: '최진호', handicap: 8.3 },
-  { name: 'Jong Choi', koreanName: '최종', handicap: 4.9 },
-  { name: 'Kiho Choi', koreanName: '최기호', handicap: 13.7 },
-  { name: 'Michael Choi', koreanName: '최마이클', handicap: 16.5 },
-  { name: 'John Chun', koreanName: '전존', handicap: 11.3 },
-  { name: 'Jeeseong Chung', koreanName: '정지성', handicap: 6.0 },
-  { name: 'William Do', koreanName: '도윌리엄', handicap: 9.1 },
-  { name: 'Paul Ha', koreanName: '하폴', handicap: 12.4 },
-  { name: 'Kunhee Han', koreanName: '한건희', handicap: 5.2, starred: true },
-  { name: 'Sukjoo Hong', koreanName: '홍석주', handicap: 2.0, starred: true },
-  { name: 'Won Pyo Hong', koreanName: '홍원표', handicap: 9.6 },
-  { name: 'Eung Jin Jeon', koreanName: '전응진', handicap: 4.1, starred: true },
-  { name: 'JJ Kang', koreanName: '강제이제이', handicap: 3.1, starred: true },
-  { name: 'Steve Kang', koreanName: '강스티브', handicap: 18.0 },
+const OFFICIAL_48_ROSTER: OfficialRosterMember[] = [
+  // ============ TEAM A: WHITE TIGERS (백호) — 12 Members ============
+  { name: 'Ilam Park', koreanName: '박일암', teamId: 'white-tigers', handicap: 8.1, isCaptain: true, isAdmin: true, rosterType: 'Counting' },
+  { name: 'Patrick Kim', koreanName: '김동환', teamId: 'white-tigers', handicap: 1.6, rosterType: 'Counting' },
+  { name: 'Jong Choi', koreanName: '최종 (John Choi)', teamId: 'white-tigers', handicap: 4.9, rosterType: 'Non-counting' },
+  { name: 'Jeeseong Chung', koreanName: '정지성', teamId: 'white-tigers', handicap: 6.0, rosterType: 'Counting' },
+  { name: 'Albert Kim', koreanName: '김알버트', teamId: 'white-tigers', handicap: 6.1, rosterType: 'Counting' },
+  { name: 'Raymond Sun', koreanName: '선레이몬드', teamId: 'white-tigers', handicap: 7.3, rosterType: 'Counting' },
+  { name: 'Wongu Kim', koreanName: '김원구', teamId: 'white-tigers', handicap: 8.1, rosterType: 'Counting' },
+  { name: 'William Do', koreanName: '도윌리엄', teamId: 'white-tigers', handicap: 9.1, rosterType: 'Counting' },
+  { name: 'John Chun', koreanName: '전존', teamId: 'white-tigers', handicap: 11.3, rosterType: 'Counting' },
+  { name: 'Michael Tae', koreanName: '태마이클', teamId: 'white-tigers', handicap: 11.6, rosterType: 'Counting' },
+  { name: 'Paul Ha', koreanName: '하폴', teamId: 'white-tigers', handicap: 12.4, rosterType: 'Non-counting' },
+  { name: 'Michael Choi', koreanName: '최마이클', teamId: 'white-tigers', handicap: 16.5, rosterType: 'Counting' },
 
-  // Image 2 (17 members)
-  { name: 'Albert Kim', koreanName: '김알버트', handicap: 6.1, starred: true },
-  { name: 'Donghwan Patrick Kim', koreanName: '김동환', handicap: 1.6 },
-  { name: 'Hugo Kim', koreanName: '김휴고', handicap: 8.7 },
-  { name: 'Jay Kim', koreanName: '김제이', handicap: 13.1 },
-  { name: 'Jehyung Kim', koreanName: '김제형', handicap: 5.7 },
-  { name: 'John Kim', koreanName: '김존', handicap: 7.3 },
-  { name: 'Paul Kim', koreanName: '김폴', handicap: 2.8, starred: true },
-  { name: 'Taihoon Kim', koreanName: '김태훈', handicap: 7.9 },
-  { name: 'Wongu Kim', koreanName: '김원구', handicap: 8.1 },
-  { name: 'David Ko', koreanName: '고데이빗', handicap: 10.9 },
-  { name: 'Richard Kuk', koreanName: '국리차드', handicap: 8.4 },
-  { name: 'Dylan Kwon', koreanName: '권딜런', handicap: 6.3 },
-  { name: 'Dong Hoon Lee', koreanName: '이동훈', handicap: 12.7 },
-  { name: 'Eric Lee', koreanName: '이에릭', handicap: 9.0 },
-  { name: 'Justin Lee', koreanName: '이저스틴', handicap: 9.5 },
-  { name: 'Sang Won Lee', koreanName: '이상원', handicap: 8.5 },
-  { name: 'Sungjin Lee', koreanName: '이성진', handicap: 8.6, starred: true },
+  // ============ TEAM B: BLUE DRAGONS (청룡) — 12 Members ============
+  { name: 'Eric Lee', koreanName: '이에릭', teamId: 'blue-dragons', handicap: 9.0, isCaptain: true, rosterType: 'Counting' },
+  { name: 'Steve Yang', koreanName: '양스티브', teamId: 'blue-dragons', handicap: 0.2, isAdmin: true, rosterType: 'Counting' },
+  { name: 'Jehyung Kim', koreanName: '김제형', teamId: 'blue-dragons', handicap: 5.7, rosterType: 'Counting' },
+  { name: 'Dylan Kwon', koreanName: '권딜런', teamId: 'blue-dragons', handicap: 6.3, rosterType: 'Non-counting' },
+  { name: 'Nathan Yun', koreanName: '윤찬영', teamId: 'blue-dragons', handicap: 7.0, rosterType: 'Counting' },
+  { name: 'Jimmy Choi', koreanName: '최진호', teamId: 'blue-dragons', handicap: 8.3, rosterType: 'Counting' },
+  { name: 'Hee Na', koreanName: '나희영', teamId: 'blue-dragons', handicap: 8.6, rosterType: 'Counting' },
+  { name: 'Won Pyo Hong', koreanName: '홍원표 (John Hong)', teamId: 'blue-dragons', handicap: 9.6, rosterType: 'Counting' },
+  { name: 'Jeongeun Seo', koreanName: '서정은', teamId: 'blue-dragons', handicap: 11.0, rosterType: 'Counting' },
+  { name: 'Ray Sung', koreanName: '성레이', teamId: 'blue-dragons', handicap: 12.4, rosterType: 'Counting' },
+  { name: 'DJ Deukjae Oh', koreanName: '오득재', teamId: 'blue-dragons', handicap: 12.9, rosterType: 'Non-counting' },
+  { name: 'Steve Kang', koreanName: '강스티브', teamId: 'blue-dragons', handicap: 18.0, rosterType: 'Counting' },
 
-  // Image 3 (15 members)
-  { name: 'Hyun Kyu Lim', koreanName: '임현규', handicap: 13.6 },
-  { name: 'Hee Na', koreanName: '나희', handicap: 8.6 },
-  { name: 'Deukjae Oh', koreanName: '오득재', handicap: 12.9 },
-  { name: 'Ilam Park', koreanName: '박일암', handicap: 8.1 },
-  { name: 'John Park', koreanName: '박존', handicap: 2.6 },
-  { name: 'Jeongun Seo', koreanName: '서정은', handicap: 11.0 },
-  { name: 'Sungjin Song', koreanName: '송성진', handicap: 6.9 },
-  { name: 'Raymond Sun', koreanName: '선레이몬드', handicap: 7.3 },
-  { name: 'Ray Sung', koreanName: '성레이', handicap: 12.4 },
-  { name: 'Michael Tae', koreanName: '태마이클', handicap: 11.6 },
-  { name: 'Steve Yang', koreanName: '양스티브', handicap: 0.2 },
-  { name: 'Bill Yim', koreanName: '임빌', handicap: 11.7 },
-  { name: 'Sungwon Youn', koreanName: '윤성원', handicap: 13.9 },
-  { name: 'Chae Yun', koreanName: '윤채', handicap: 10.0 },
-  { name: 'Chanyoung Nathan Yun', koreanName: '윤찬영', handicap: 7.0 },
+  // ============ TEAM C: RED PHOENIX (주작) — 12 Members ============
+  { name: 'Jonathan Cho', koreanName: '조조나단', teamId: 'red-phoenix', handicap: 10.5, isCaptain: true, rosterType: 'Counting' },
+  { name: 'Sukjoo Hong', koreanName: '홍석주', teamId: 'red-phoenix', handicap: 2.0, isAdmin: true, rosterType: 'Counting' },
+  { name: 'John Park', koreanName: '박존', teamId: 'red-phoenix', handicap: 2.6, rosterType: 'Counting' },
+  { name: 'EJ Jeon', koreanName: '전응진', teamId: 'red-phoenix', handicap: 4.1, rosterType: 'Counting' },
+  { name: 'Kunhee Han', koreanName: '한건희', teamId: 'red-phoenix', handicap: 5.2, rosterType: 'Counting' },
+  { name: 'John Kim', koreanName: '김존', teamId: 'red-phoenix', handicap: 7.3, rosterType: 'Counting' },
+  { name: 'Jeff Taihoon Kim', koreanName: '김태훈', teamId: 'red-phoenix', handicap: 7.9, rosterType: 'Non-counting' },
+  { name: 'Richard Kuk', koreanName: '국리차드', teamId: 'red-phoenix', handicap: 8.4, rosterType: 'Counting' },
+  { name: 'Hugo Kim', koreanName: '김휴고', teamId: 'red-phoenix', handicap: 8.7, rosterType: 'Counting' },
+  { name: 'Chae Yun', koreanName: '윤채춘', teamId: 'red-phoenix', handicap: 10.0, rosterType: 'Counting' },
+  { name: 'Dong Hoon Lee', koreanName: '이동훈', teamId: 'red-phoenix', handicap: 12.7, rosterType: 'Counting' },
+  { name: 'Hyun Kyu Lim', koreanName: '임현규', teamId: 'red-phoenix', handicap: 13.6, rosterType: 'Counting' },
+
+  // ============ TEAM D: BLACK TORTOISES (현무) — 12 Members ============
+  { name: 'Kiho Choi', koreanName: '최기호', teamId: 'black-tortoises', handicap: 13.7, isCaptain: true, rosterType: 'Counting' },
+  { name: 'Paul Kim', koreanName: '김폴', teamId: 'black-tortoises', handicap: 2.8, isAdmin: true, rosterType: 'Counting' },
+  { name: 'JJ Kang', koreanName: '강제이제이', teamId: 'black-tortoises', handicap: 3.1, rosterType: 'Counting' },
+  { name: 'Sungjin Song', koreanName: '송성진', teamId: 'black-tortoises', handicap: 6.9, rosterType: 'Counting' },
+  { name: 'Philip Ahn', koreanName: '안필립', teamId: 'black-tortoises', handicap: 7.5, rosterType: 'Counting' },
+  { name: 'Sang Won Lee', koreanName: '이상원', teamId: 'black-tortoises', handicap: 8.5, rosterType: 'Counting' },
+  { name: 'Sungjin Lee', koreanName: '이성진', teamId: 'black-tortoises', handicap: 8.6, rosterType: 'Counting' },
+  { name: 'Justin Lee', koreanName: '이저스틴', teamId: 'black-tortoises', handicap: 9.5, rosterType: 'Non-counting' },
+  { name: 'Chongho Choi', koreanName: '최종호', teamId: 'black-tortoises', handicap: 10.3, rosterType: 'Counting' },
+  { name: 'David Ko', koreanName: '고데이빗', teamId: 'black-tortoises', handicap: 10.9, rosterType: 'Counting' },
+  { name: 'Bill Yim', koreanName: '임빌', teamId: 'black-tortoises', handicap: 11.7, rosterType: 'Non-counting' },
+  { name: 'Jay Kim', koreanName: '김제이', teamId: 'black-tortoises', handicap: 13.1, rosterType: 'Counting' },
 ];
 
 export function seedDatabase() {
@@ -247,7 +254,7 @@ export function seedDatabase() {
   if (existingTeams.c > 0) return;
 
   console.log(
-    `[OCGB Seed] Initializing database with 4 teams and ${REAL_OC_GOLFBANG_MEMBERS.length} real Oc Golfbang GHIN members...`,
+    `[OCGB Seed] Initializing database with 4 teams and ${OFFICIAL_48_ROSTER.length} official Oc Golfbang members...`,
   );
 
   const insertTeam = db.prepare(`
@@ -262,38 +269,38 @@ export function seedDatabase() {
   const teamsData = [
     [
       'white-tigers', 'White Tigers', '백호', '白虎',
-      'Guardian of the West', '서방의 수호신', 'Metal & Autumn Wind', '금(金) · 가을바람',
-      1, 6, 1, 0, 12, '(6 - 1)', 'LEAGUE LEADERS', 'Steve Yang', 'Coto de Caza Golf & Racquet Club',
+      'Team A · Guardian of the West', 'A팀 · 서방의 수호신', 'Metal & Autumn Wind', '금(金) · 가을바람',
+      1, 6, 1, 0, 12, '(6 - 1)', 'LEAGUE LEADERS', 'Ilam Park', 'Coto de Caza Golf & Racquet Club',
       'Precision under pressure, fearless from tee to green.', '압박 속에서도 흔들리지 않는 정교함, 티잉 그라운드부터 그린까지.',
-      'Channeling the fierce poise of Baekho, the White Tigers lead the 2025 campaign with disciplined course management and relentless closing-nine scoring.',
-      '서방을 지키는 백호의 기상을 품은 화이트 타이거즈는 정교한 코스 매니지먼트와 후반 9홀 집중력으로 2025 시즌 선두를 달리고 있습니다.',
+      'Team A — Channeling the fierce poise of Baekho, Captain Ilam Park leads the White Tigers with disciplined course management and relentless closing-nine scoring.',
+      'A팀(백호) — 박일암 주장이 이끄는 화이트 타이거즈는 정교한 코스 매니지먼트와 후반 집중력으로 2025 시즌 선두를 달리고 있습니다.',
       '/assets/emblem-white-tiger.png', '#0e2847', '#1d3c63', '#102847', '#eef3f9', '#c8d6e6',
     ],
     [
       'blue-dragons', 'Blue Dragons', '청룡', '靑龍',
-      'Guardian of the East', '동방의 수호신', 'Wood & Spring Rain', '목(木) · 봄비',
-      2, 5, 2, 0, 10, '(5 - 2)', null, 'Donghwan Patrick Kim', 'Oak Creek Golf Club',
+      'Team B · Guardian of the East', 'B팀 · 동방의 수호신', 'Wood & Spring Rain', '목(木) · 봄비',
+      2, 5, 2, 0, 10, '(5 - 2)', null, 'Eric Lee', 'Oak Creek Golf Club',
       'Command the fairway, rise with every round.', '페어웨이를 지배하고 매 라운드 비상하라.',
-      'Inspired by Cheongnyong, the Azure Dragon of the East, the Blue Dragons boast the deepest ball-striking roster in OCGB and sit just two points off the lead.',
-      '동방의 수호신 청룡에서 영감을 받은 블루 드래곤즈는 리그 최강의 아이언 샷 감각과 두터운 선수층으로 선두를 바짝 추격하고 있습니다.',
+      'Team B — Inspired by Cheongnyong, Captain Eric Lee and the Blue Dragons boast league-low scratch firepower led by Steve Yang (0.2) and sit just two points off the lead.',
+      'B팀(청룡) — 이에릭 주장이 이끄는 블루 드래곤즈는 스티브 양(0.2)을 필두로 탄탄한 전력으로 선두를 바짝 추격하고 있습니다.',
       '/assets/emblem-blue-dragon.png', '#1b5a96', '#3a72a8', '#1b558c', '#edf5fc', '#bfd7ec',
     ],
     [
       'red-phoenix', 'Red Phoenix', '주작', '朱雀',
-      'Guardian of the South', '남방의 수호신', 'Fire & Summer Sun', '화(火) · 여름 태양',
-      3, 3, 4, 0, 6, '(3 - 4)', null, 'Sukjoo Hong', 'Strawberry Farms Golf Club',
+      'Team C · Guardian of the South', 'C팀 · 남방의 수호신', 'Fire & Summer Sun', '화(火) · 여름 태양',
+      3, 3, 4, 0, 6, '(3 - 4)', null, 'Jonathan Cho', 'Strawberry Farms Golf Club',
       'Play bold, attack every pin, ignite the gallery.', '과감하게 핀을 공략하고 필드를 불태워라.',
-      'Embodying Jujak, the Vermilion Bird of the South, the Red Phoenix are famous for birdie streaks, aggressive par-5 scoring, and electric match-play comebacks.',
-      '남방의 불사조 주작을 상징하는 레드 피닉스는 화끈한 버디 행진과 공격적인 파5 공략, 짜릿한 역전승으로 사랑받는 팀입니다.',
+      'Team C — Embodying Jujak, Captain Jonathan Cho leads a deep, aggressive Red Phoenix roster featuring single-digit stars Sukjoo Hong, John Park, and EJ Jeon.',
+      'C팀(주작) — 조조나단 주장이 이끄는 레드 피닉스는 홍석주·박존·전응진 등 막강한 싱글 핸디캡 라인업과 화끈한 공격 골프로 사랑받는 팀입니다.',
       '/assets/emblem-red-phoenix.png', '#9b1c22', '#b5464c', '#991b22', '#fbf0f0', '#e7c5c7',
     ],
     [
       'black-tortoises', 'Black Tortoises', '현무', '玄武',
-      'Guardian of the North', '북방의 수호신', 'Water & Winter Stillness', '수(水) · 겨울의 고요',
-      4, 1, 6, 0, 2, '(1 - 6)', null, 'John Park', 'Tijeras Creek Golf Club',
+      'Team D · Guardian of the North', 'D팀 · 북방의 수호신', 'Water & Winter Stillness', '수(水) · 겨울의 고요',
+      4, 1, 6, 0, 2, '(1 - 6)', null, 'Kiho Choi', 'Tijeras Creek Golf Club',
       'Unshakable patience, ironclad short game.', '흔들리지 않는 인내, 철벽 같은 쇼트게임.',
-      'Rooted in Hyeonmu, the Black Tortoise of the North, this veteran squad thrives in tough coastal winds and pressure-packed net skins formats.',
-      '북방의 수호신 현무의 묵직함을 닮은 블랙 토터스 팀은 해안 강풍과 어려운 핀 위치에서도 끝까지 버티는 베테랑 쇼트게임이 강점입니다.',
+      'Team D — Rooted in Hyeonmu, Captain Kiho Choi and the Black Tortoises boast the lowest counting average handicap in the league with Paul Kim and JJ Kang anchoring the top.',
+      'D팀(현무) — 최기호 주장이 이끄는 블랙 토터스는 김폴·강제이제이 등 리그 최고 수준의 균형 잡힌 평균 핸디캡과 탄탄한 쇼트게임이 강점입니다.',
       '/assets/emblem-black-tortoise.png', '#1d2833', '#4c5763', '#1d2731', '#f0f2f4', '#cdd3d9',
     ],
   ];
@@ -302,14 +309,13 @@ export function seedDatabase() {
     insertTeam.run(...row);
   }
 
-  // Sort real Oc Golfbang members by GHIN Handicap Index ascending for balanced snake-draft across the 4 teams
-  const sortedByHcp = [...REAL_OC_GOLFBANG_MEMBERS].sort(
-    (a, b) => a.handicap - b.handicap || a.name.localeCompare(b.name),
-  );
-  const snakeTeams = ['white-tigers', 'blue-dragons', 'red-phoenix', 'black-tortoises'] as const;
+  // Compute global season rank by handicap ascending (for leaderboard ordering)
+  const rankOrder = [...OFFICIAL_48_ROSTER]
+    .sort((a, b) => a.handicap - b.handicap || a.name.localeCompare(b.name));
+  const rankMap = new Map(rankOrder.map((m, idx) => [m.name, idx + 1]));
 
   const defaultPasswordHash = hashPassword('ocgb2025');
-  const teamPalette: Record<string, { primary: string; shirt: string; bgTop: string; bgBot: string }> = {
+  const teamPalette: Record<TeamId, { primary: string; shirt: string; bgTop: string; bgBot: string }> = {
     'white-tigers': { primary: '#0e2847', shirt: '#f4f6fa', bgTop: '#dce6f2', bgBot: '#eef3f9' },
     'blue-dragons': { primary: '#1b5a96', shirt: '#1b5a96', bgTop: '#d6e9f9', bgBot: '#edf5fc' },
     'red-phoenix': { primary: '#9b1c22', shirt: '#9b1c22', bgTop: '#f6dcdc', bgBot: '#fcf0f0' },
@@ -329,13 +335,8 @@ export function seedDatabase() {
 
   const seedNowIso = new Date().toISOString();
 
-  sortedByHcp.forEach((m, i) => {
-    const rank = i + 1;
-    const roundIdx = Math.floor(i / 4);
-    const posInRound = i % 4;
-    const teamId =
-      roundIdx % 2 === 0 ? snakeTeams[posInRound] : snakeTeams[3 - posInRound];
-
+  OFFICIAL_48_ROSTER.forEach((m, i) => {
+    const rank = rankMap.get(m.name) ?? i + 1;
     const id = m.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     const email = `${m.name.toLowerCase().replace(/\s+/g, '.')}@ocgbgolf.org`;
     const initials = m.name
@@ -346,7 +347,7 @@ export function seedDatabase() {
       .slice(0, 2)
       .toUpperCase();
 
-    const palette = teamPalette[teamId];
+    const palette = teamPalette[m.teamId];
     const photo = makeMemberPortrait(
       initials,
       palette.primary,
@@ -359,13 +360,12 @@ export function seedDatabase() {
       i % 5 === 1,
     );
 
-    // Realistic 4-round scores calibrated to each member's real GHIN Handicap Index
     const basePar = 72;
     const targetAvg = Math.round(basePar + m.handicap * 0.9 - 2.5);
-    const r1 = Math.max(66, targetAvg + (i % 3) - 1);
-    const r2 = Math.max(66, targetAvg + ((i + 1) % 3) - 1);
-    const r3 = Math.max(66, targetAvg + ((i + 2) % 3) - 1);
-    const r4 = Math.max(65, targetAvg - (i === 0 ? 3 : 1));
+    const r1 = Math.max(66, targetAvg + (rank % 3) - 1);
+    const r2 = Math.max(66, targetAvg + ((rank + 1) % 3) - 1);
+    const r3 = Math.max(66, targetAvg + ((rank + 2) % 3) - 1);
+    const r4 = Math.max(65, targetAvg - (rank === 1 ? 3 : 1));
     const roundScores = [r1, r2, r3, r4];
     const total = r1 + r2 + r3 + r4;
     const toPar = total - 288;
@@ -373,43 +373,38 @@ export function seedDatabase() {
     const bestRound = Math.min(...roundScores);
     const birdies = Math.max(3, Math.round(23 - m.handicap * 0.95));
 
-    let role: 'admin' | 'captain' | 'member' = 'member';
-    let titleEn = '';
-    let titleKr = '';
-    if (m.name === 'Steve Yang') {
-      role = 'admin';
-      titleEn = 'League President & White Tigers Captain';
-      titleKr = '4기 회장 · 백호 주장';
-    } else if (m.name === 'Donghwan Patrick Kim') {
-      role = 'captain';
-      titleEn = 'Blue Dragons Captain';
-      titleKr = '청룡 주장';
-    } else if (m.name === 'Sukjoo Hong') {
-      role = 'admin';
-      titleEn = 'Vice President & Red Phoenix Captain';
-      titleKr = '부회장 · 주작 주장';
-    } else if (m.name === 'John Park') {
-      role = 'captain';
-      titleEn = 'Black Tortoises Captain';
-      titleKr = '현무 주장';
-    } else if (m.name === 'Paul Kim') {
-      role = 'admin';
-      titleEn = 'Tournament Director';
-      titleKr = '경기위원장';
-    } else if (m.name === 'JJ Kang') {
-      titleEn = 'Handicap Chair';
-      titleKr = '핸디캡 위원장';
-    } else if (m.name === 'Albert Kim') {
-      titleEn = 'Treasurer';
-      titleKr = '총무';
-    } else if (m.name === 'Kunhee Han') {
-      titleEn = 'Media Director';
-      titleKr = '홍보이사';
-    }
+    const role: 'admin' | 'captain' | 'member' = m.isAdmin
+      ? 'admin'
+      : m.isCaptain
+        ? 'captain'
+        : 'member';
 
-    const joinedYear = i < 16 ? 2022 : i < 32 ? 2023 : i < 42 ? 2024 : 2025;
+    const teamLabelKr: Record<TeamId, string> = {
+      'white-tigers': '백호 (A팀)',
+      'blue-dragons': '청룡 (B팀)',
+      'red-phoenix': '주작 (C팀)',
+      'black-tortoises': '현무 (D팀)',
+    };
+    const teamLabelEn: Record<TeamId, string> = {
+      'white-tigers': 'Team A',
+      'blue-dragons': 'Team B',
+      'red-phoenix': 'Team C',
+      'black-tortoises': 'Team D',
+    };
+
+    const titleEn = m.isCaptain
+      ? `CAPTAIN · ${teamLabelEn[m.teamId]}`
+      : m.rosterType === 'Non-counting'
+        ? `${teamLabelEn[m.teamId]} · Non-counting`
+        : '';
+    const titleKr = m.isCaptain
+      ? `주장 (CAPTAIN) · ${teamLabelKr[m.teamId]}`
+      : m.rosterType === 'Non-counting'
+        ? `${teamLabelKr[m.teamId]} · 예비(Non-counting)`
+        : '';
+
+    const joinedYear = rank <= 16 ? 2022 : rank <= 32 ? 2023 : rank <= 42 ? 2024 : 2025;
     const ghinNo = String(10482000 + 1001 + i);
-    const expireDate = '2027-12-31';
 
     insertMember.run(
       id,
@@ -420,7 +415,7 @@ export function seedDatabase() {
       rank,
       m.name,
       m.koreanName,
-      teamId,
+      m.teamId,
       titleEn,
       titleKr,
       joinedYear,
@@ -434,8 +429,8 @@ export function seedDatabase() {
       birdies,
       JSON.stringify(roundScores),
       OC_COURSES[i % OC_COURSES.length],
-      `Verified Oc Golfbang (SCGA) member since ${joinedYear}. Official GHIN Handicap Index ${m.handicap.toFixed(1)}.`,
-      `${joinedYear}년부터 OC골프방(Oc Golfbang) 정회원으로 활동 중입니다. 공식 GHIN 핸디캡 ${m.handicap.toFixed(1)}.`,
+      `Verified Oc Golfbang (SCGA) ${m.rosterType} roster member. Official GHIN Index ${m.handicap.toFixed(1)}.`,
+      `OC골프방(Oc Golfbang) 정회원 (${m.rosterType}). 공식 GHIN 핸디캡 인덱스 ${m.handicap.toFixed(1)}.`,
       WITB_DRIVERS[i % WITB_DRIVERS.length],
       WITB_WOODS[i % WITB_WOODS.length],
       WITB_HYBRIDS[i % WITB_HYBRIDS.length],
@@ -447,7 +442,7 @@ export function seedDatabase() {
       ghinNo,
       m.handicap,
       'Oc Golfbang (SCGA)',
-      expireDate,
+      '2027-12-31',
       seedNowIso,
     );
   });
@@ -469,16 +464,16 @@ export function seedDatabase() {
       'Saturday, January 25, 2025', '2025년 1월 25일 (토)', 71, '6,850 yds',
       '18 Holes Stroke Play', '18홀 스트로크 플레이', 'Full League (4 Teams)', 'Team & Individual Points',
       'completed', '/assets/gallery-canyon.jpg', '7:30 AM Shotgun', '$165',
-      'blue-dragons', 'Donghwan Patrick Kim', -4, 67, 'blue-dragons',
+      'blue-dragons', 'Steve Yang', -4, 67, 'blue-dragons',
       JSON.stringify([
-        'Blue Dragons opened 2025 with a dominant team victory led by Donghwan Patrick Kim.',
-        'Sukjoo Hong carded an eagle on the par-5 14th.',
+        'Blue Dragons (Team B) opened 2025 with a dominant victory led by Steve Yang (0.2).',
+        'Patrick Kim posted a crisp 68 (-3) for White Tigers.',
       ]),
       JSON.stringify([
-        { rank: 1, player: 'Donghwan Patrick Kim', teamId: 'blue-dragons', score: 67, toPar: -4 },
-        { rank: 2, player: 'Steve Yang', teamId: 'white-tigers', score: 68, toPar: -3 },
+        { rank: 1, player: 'Steve Yang', teamId: 'blue-dragons', score: 67, toPar: -4 },
+        { rank: 2, player: 'Patrick Kim', teamId: 'white-tigers', score: 68, toPar: -3 },
         { rank: 3, player: 'Sukjoo Hong', teamId: 'red-phoenix', score: 69, toPar: -2 },
-        { rank: 4, player: 'John Park', teamId: 'black-tortoises', score: 70, toPar: -1 },
+        { rank: 4, player: 'John Park', teamId: 'red-phoenix', score: 70, toPar: -1 },
       ]),
     ],
     [
@@ -489,14 +484,14 @@ export function seedDatabase() {
       'completed', '/assets/gallery-teeoff.jpg', '7:45 AM Tee Times', '$175',
       'red-phoenix', 'Sukjoo Hong', -3, 68, 'red-phoenix',
       JSON.stringify([
-        'Red Phoenix captured their signature victory in brisk morning winds.',
-        'Sukjoo Hong went bogey-free on the back nine.',
+        'Red Phoenix (Team C) captured the victory behind Captain Jonathan Cho and Sukjoo Hong.',
+        'Paul Kim and JJ Kang paced Black Tortoises with strong top-5 finishes.',
       ]),
       JSON.stringify([
         { rank: 1, player: 'Sukjoo Hong', teamId: 'red-phoenix', score: 68, toPar: -3 },
         { rank: 2, player: 'Paul Kim', teamId: 'black-tortoises', score: 69, toPar: -2 },
-        { rank: 3, player: 'JJ Kang', teamId: 'red-phoenix', score: 70, toPar: -1 },
-        { rank: 4, player: 'Eung Jin Jeon', teamId: 'blue-dragons', score: 70, toPar: -1 },
+        { rank: 3, player: 'JJ Kang', teamId: 'black-tortoises', score: 70, toPar: -1 },
+        { rank: 4, player: 'EJ Jeon', teamId: 'red-phoenix', score: 70, toPar: -1 },
       ]),
     ],
     [
@@ -505,16 +500,16 @@ export function seedDatabase() {
       'Saturday, March 15, 2025', '2025년 3월 15일 (토)', 72, '6,918 yds',
       '18 Holes Stroke Play', '18홀 스트로크 플레이', 'Full League (4 Teams)', 'Team & Individual Points',
       'completed', '/assets/gallery-canyon.jpg', '7:30 AM Shotgun', '$160',
-      'white-tigers', 'Steve Yang', -4, 68, 'white-tigers',
+      'white-tigers', 'Patrick Kim', -4, 68, 'white-tigers',
       JSON.stringify([
-        'White Tigers seized first place in the overall standings with three players under par.',
-        'Kunhee Han won Closest to the Pin on the signature 16th.',
+        'White Tigers (Team A) seized first place in the standings led by Patrick Kim and Captain Ilam Park.',
+        'Albert Kim won Closest to the Pin on the signature 16th.',
       ]),
       JSON.stringify([
-        { rank: 1, player: 'Steve Yang', teamId: 'white-tigers', score: 68, toPar: -4 },
-        { rank: 2, player: 'Jong Choi', teamId: 'white-tigers', score: 70, toPar: -2 },
-        { rank: 3, player: 'Kunhee Han', teamId: 'white-tigers', score: 71, toPar: -1 },
-        { rank: 4, player: 'Albert Kim', teamId: 'red-phoenix', score: 71, toPar: -1 },
+        { rank: 1, player: 'Patrick Kim', teamId: 'white-tigers', score: 68, toPar: -4 },
+        { rank: 2, player: 'Steve Yang', teamId: 'blue-dragons', score: 69, toPar: -3 },
+        { rank: 3, player: 'Jeeseong Chung', teamId: 'white-tigers', score: 71, toPar: -1 },
+        { rank: 4, player: 'Albert Kim', teamId: 'white-tigers', score: 71, toPar: -1 },
       ]),
     ],
     [
@@ -523,17 +518,17 @@ export function seedDatabase() {
       'Saturday, April 5, 2025', '2025년 4월 5일 (토)', 72, '7,012 yds',
       '18 Holes Stroke Play', '18홀 스트로크 플레이', 'Full League (4 Teams)', 'Team & Individual Points',
       'completed', '/assets/gallery-banquet.jpg', '8:00 AM Shotgun', '$195',
-      'white-tigers', 'Steve Yang', -7, 65, 'white-tigers',
+      'white-tigers', 'Steve Yang', -7, 65, 'blue-dragons',
       JSON.stringify([
-        'Steve Yang fired a season-low 65 (-7) with 8 birdies to take the Individual Crown.',
-        'White Tigers extended their league lead to 12 points with back-to-back team titles.',
-        'Donghwan Patrick Kim posted a crisp 67 (-5) to keep Blue Dragons within striking distance.',
+        'Steve Yang fired a season-low 65 (-7) with 8 birdies to take Individual Medalist honors.',
+        'White Tigers (Team A) extended their league lead to 12 points with back-to-back team titles.',
+        'Patrick Kim posted a crisp 67 (-5) to lead Team A scoring.',
       ]),
       JSON.stringify([
-        { rank: 1, player: 'Steve Yang', teamId: 'white-tigers', score: 65, toPar: -7 },
-        { rank: 2, player: 'Donghwan Patrick Kim', teamId: 'blue-dragons', score: 67, toPar: -5 },
+        { rank: 1, player: 'Steve Yang', teamId: 'blue-dragons', score: 65, toPar: -7 },
+        { rank: 2, player: 'Patrick Kim', teamId: 'white-tigers', score: 67, toPar: -5 },
         { rank: 3, player: 'Sukjoo Hong', teamId: 'red-phoenix', score: 68, toPar: -4 },
-        { rank: 4, player: 'John Park', teamId: 'black-tortoises', score: 69, toPar: -3 },
+        { rank: 4, player: 'John Park', teamId: 'red-phoenix', score: 69, toPar: -3 },
         { rank: 5, player: 'Paul Kim', teamId: 'black-tortoises', score: 69, toPar: -3 },
       ]),
     ],
@@ -581,21 +576,21 @@ export function seedDatabase() {
     insertTournament.run(...row);
   }
 
-  // Seed initial RSVPs for Pelican Hill Classic using real member IDs
+  // Seed initial RSVPs for Pelican Hill Classic
   const insertRsvp = db.prepare(
     'INSERT OR IGNORE INTO tournament_rsvps (tournament_id, member_id, note) VALUES (?, ?, ?)',
   );
   [
+    'ilam-park',
+    'eric-lee',
+    'jonathan-cho',
+    'kiho-choi',
     'steve-yang',
-    'donghwan-patrick-kim',
+    'patrick-kim',
     'sukjoo-hong',
-    'john-park',
     'paul-kim',
     'jj-kang',
-    'eung-jin-jeon',
-    'kunhee-han',
     'albert-kim',
-    'sungjin-lee',
   ].forEach((mId) => insertRsvp.run('t5-pelican-hill', mId, 'Confirmed for Ocean South shotgun'));
 
   // Seed Photo Gallery
@@ -610,25 +605,25 @@ export function seedDatabase() {
       'gal-1', 'Coto de Caza Championship Banquet', '코토 드 카자 우승 만찬 및 시상식',
       'Sunset trophy presentation overlooking the 18th green after Tournament #4.',
       '제4회 토너먼트 종료 후 18번 홀 노을을 배경으로 열린 우승 트로피 시상식입니다.',
-      'banquet', '2025-04-05', '/assets/gallery-banquet.jpg', 'Kunhee Han', 'kunhee-han',
+      'banquet', '2025-04-05', '/assets/gallery-banquet.jpg', 'Ilam Park', 'ilam-park',
     ],
     [
       'gal-2', 'Morning Tee-Off Over the Pacific', '태평양을 향한 아침 첫 티샷',
       'White Tigers and Blue Dragons pairing off during coastal practice rounds.',
       '해안 코스 연습 라운드에서 백호와 청룡 멤버들이 함께한 상쾌한 첫 티샷 순간.',
-      'tournament', '2025-04-12', '/assets/gallery-teeoff.jpg', 'Steve Yang', 'steve-yang',
+      'tournament', '2025-04-12', '/assets/gallery-teeoff.jpg', 'Eric Lee', 'eric-lee',
     ],
     [
       'gal-3', 'Pelican Hill Ocean South Preview', '펠리컨 힐 오션 사우스 코스 프리뷰',
       'Tom Fazio’s coastal masterpiece awaits OCGB for Tournament #5.',
       '다가오는 제5회 펠리컨 힐 클래식이 열릴 오션 사우스 코스 전경.',
-      'courses', '2025-04-14', '/assets/pelican-hill-card.jpg', 'Paul Kim', 'paul-kim',
+      'courses', '2025-04-14', '/assets/pelican-hill-card.jpg', 'Jonathan Cho', 'jonathan-cho',
     ],
     [
       'gal-4', 'Orange County Canyon Fairways', '오렌지카운티 캐년 페어웨이의 아침',
       'Crisp morning dew and sculpted bunkers at Coto de Caza North Course.',
       '코토 드 카자 노스 코스의 상쾌한 아침 이슬과 아름다운 벙커 라인.',
-      'courses', '2025-04-05', '/assets/gallery-canyon.jpg', 'Albert Kim', 'albert-kim',
+      'courses', '2025-04-05', '/assets/gallery-canyon.jpg', 'Kiho Choi', 'kiho-choi',
     ],
     [
       'gal-5', '2025 WITB Tour-Style Staff Setup', '2025 시즌 회원 WITB 장비 셋업',
@@ -649,22 +644,22 @@ export function seedDatabase() {
   }
 
   const insertGalLike = db.prepare('INSERT OR IGNORE INTO gallery_likes (photo_id, member_id) VALUES (?, ?)');
-  ['steve-yang', 'sukjoo-hong', 'paul-kim', 'jj-kang', 'albert-kim'].forEach((m) => {
+  ['ilam-park', 'eric-lee', 'jonathan-cho', 'kiho-choi', 'steve-yang'].forEach((m) => {
     insertGalLike.run('gal-1', m);
     insertGalLike.run('gal-2', m);
   });
-  insertGalLike.run('gal-3', 'steve-yang');
-  insertGalLike.run('gal-3', 'kunhee-han');
-  insertGalLike.run('gal-5', 'sungjin-lee');
+  insertGalLike.run('gal-3', 'ilam-park');
+  insertGalLike.run('gal-3', 'sukjoo-hong');
+  insertGalLike.run('gal-5', 'paul-kim');
 
   const insertGalComment = db.prepare(
     'INSERT INTO gallery_comments (id, photo_id, member_id, author_name, content) VALUES (?, ?, ?, ?, ?)',
   );
-  insertGalComment.run('gc-1', 'gal-1', 'sukjoo-hong', 'Sukjoo Hong', 'Great evening everyone! Red Phoenix are coming for the cup at Pelican Hill.');
-  insertGalComment.run('gc-2', 'gal-1', 'steve-yang', 'Steve Yang', '최고의 날씨와 완벽한 시상식이었습니다. 모두 수고하셨습니다!');
-  insertGalComment.run('gc-3', 'gal-2', 'paul-kim', 'Paul Kim', '오션뷰가 정말 예술이네요. 이번주 토요일이 기대됩니다!');
+  insertGalComment.run('gc-1', 'gal-1', 'eric-lee', 'Eric Lee', 'Great evening everyone! Team B Blue Dragons are ready for Pelican Hill.');
+  insertGalComment.run('gc-2', 'gal-1', 'ilam-park', 'Ilam Park', '최고의 날씨와 완벽한 시상식이었습니다. 백호 팀 모두 수고하셨습니다!');
+  insertGalComment.run('gc-3', 'gal-2', 'kiho-choi', 'Kiho Choi', '오션뷰가 정말 예술이네요. 현무 팀도 이번 토요일 파이팅입니다!');
 
-  // Seed History: 역대 운영진 (1기 ~ 4기) using real Oc Golfbang members
+  // Seed History: 역대 운영진 (1기 ~ 4기)
   const insertLeader = db.prepare(`
     INSERT INTO history_leadership (
       id, term_number, term_label_en, term_label_kr, years, role_order,
@@ -674,20 +669,20 @@ export function seedDatabase() {
   `);
 
   const leadershipSeed = [
-    // 4기 (2025 Current)
+    // 4기 (2025 Current Captains / Board)
     [
       'ldr-4-1', 4, '4th Executive Board (Current)', '제4기 운영진 (현임)', '2025', 1,
-      'President', '회장', 'Steve Yang', '양스티브', 'white-tigers',
-      makeMemberPortrait('SY', '#0e2847', '#ffffff', '#dce6f2', '#eef3f9', '#f2cbb0', 0, true, false),
-      'Elevating OCGB (Oc Golfbang) into Orange County’s premier Korean-American golf brotherhood.',
+      'President · Team A Captain', '회장 · 백호(A팀) 주장', 'Ilam Park', '박일암', 'white-tigers',
+      makeMemberPortrait('IP', '#0e2847', '#ffffff', '#dce6f2', '#eef3f9', '#f2cbb0', 0, true, false),
+      'Elevating OCGB (Oc Golfbang) into Orange County’s premier Korean-American golf league.',
       '오렌지카운티를 대표하는 품격 있는 한인 골프 리그(OC골프방)로 도약하겠습니다.',
-      'Expanded SCGA/GHIN roster to 49 active golfers and launched official digital leaderboard & WITB hub.',
-      'SCGA/GHIN 정회원 49명 체제 확립 및 공식 디지털 리더보드·WITB 포털 구축',
+      'Unified 48 official Oc Golfbang GHIN members across 4 balanced Guardian Teams.',
+      '48명 정회원 4개 사신수 팀 드래프트 및 공식 웹 플랫폼 구축',
     ],
     [
       'ldr-4-2', 4, '4th Executive Board (Current)', '제4기 운영진 (현임)', '2025', 2,
-      'Vice President', '부회장', 'Sukjoo Hong', '홍석주', 'red-phoenix',
-      makeMemberPortrait('SH', '#9b1c22', '#9b1c22', '#f6dcdc', '#fcf0f0', '#ecc1a1', 1, false, true),
+      'Vice President · Team B Captain', '부회장 · 청룡(B팀) 주장', 'Eric Lee', '이에릭', 'blue-dragons',
+      makeMemberPortrait('EL', '#1b5a96', '#1b5a96', '#d6e9f9', '#edf5fc', '#ecc1a1', 1, false, true),
       'Fair competition and lifelong friendships on every fairway.',
       '공정한 경쟁과 평생 함께할 우정이 공존하는 필드를 만듭니다.',
       'Secured premier coastal tee blocks at Pelican Hill & Trump National LA.',
@@ -695,8 +690,8 @@ export function seedDatabase() {
     ],
     [
       'ldr-4-3', 4, '4th Executive Board (Current)', '제4기 운영진 (현임)', '2025', 3,
-      'Tournament Director', '경기위원장', 'Paul Kim', '김폴', 'black-tortoises',
-      makeMemberPortrait('PK', '#1d2833', '#2b3947', '#dde2e7', '#f0f2f4', '#e5b592', 2, true, false),
+      'Tournament Director · Team C Captain', '경기위원장 · 주작(C팀) 주장', 'Jonathan Cho', '조조나단', 'red-phoenix',
+      makeMemberPortrait('JC', '#9b1c22', '#9b1c22', '#f6dcdc', '#fcf0f0', '#e5b592', 2, true, false),
       'Every stroke counts — USGA rules with true club spirit.',
       'USGA 룰을 기반으로 공정하고 박진감 넘치는 경기 운영을 약속합니다.',
       'Standardized GHIN handicap verification and 4-team Guardian Cup points matrix.',
@@ -704,8 +699,8 @@ export function seedDatabase() {
     ],
     [
       'ldr-4-4', 4, '4th Executive Board (Current)', '제4기 운영진 (현임)', '2025', 4,
-      'Treasurer & Media', '총무 · 홍보이사', 'Albert Kim', '김알버트', 'red-phoenix',
-      makeMemberPortrait('AK', '#9b1c22', '#ffffff', '#f6dcdc', '#fcf0f0', '#f5d2b8', 3, false, false),
+      'Treasurer · Team D Captain', '총무 · 현무(D팀) 주장', 'Kiho Choi', '최기호', 'black-tortoises',
+      makeMemberPortrait('KC', '#1d2833', '#2b3947', '#dde2e7', '#f0f2f4', '#f5d2b8', 3, false, false),
       'Transparent club finances and unforgettable memories captured every round.',
       '투명한 회계 운영과 매 라운드의 소중한 추억을 기록합니다.',
       'Built transparent season prize pool and sponsor partnerships across Orange County.',
@@ -715,8 +710,8 @@ export function seedDatabase() {
     // 3기 (2024)
     [
       'ldr-3-1', 3, '3rd Executive Board', '제3기 운영진', '2024', 1,
-      'President', '회장', 'JJ Kang', '강제이제이', 'red-phoenix',
-      makeMemberPortrait('JK', '#9b1c22', '#ffffff', '#f6dcdc', '#fcf0f0', '#f2cbb0', 1, true, false),
+      'President', '회장', 'Sukjoo Hong', '홍석주', 'red-phoenix',
+      makeMemberPortrait('SH', '#9b1c22', '#ffffff', '#f6dcdc', '#fcf0f0', '#f2cbb0', 1, true, false),
       'Introduced the Four Guardian Beasts draft that transformed our team rivalries.',
       '사신수 4개 팀 드래프트 시스템을 도입해 리그의 열기를 한 단계 끌어올렸습니다.',
       'Launched the 4-team Guardian Beasts format (White Tigers, Blue Dragons, Red Phoenix, Black Tortoises).',
@@ -724,8 +719,8 @@ export function seedDatabase() {
     ],
     [
       'ldr-3-2', 3, '3rd Executive Board', '제3기 운영진', '2024', 2,
-      'Vice President', '부회장', 'Eung Jin Jeon', '전응진', 'blue-dragons',
-      makeMemberPortrait('EJ', '#1b5a96', '#ffffff', '#d6e9f9', '#edf5fc', '#ecc1a1', 0, false, false),
+      'Vice President', '부회장', 'Albert Kim', '김알버트', 'white-tigers',
+      makeMemberPortrait('AK', '#0e2847', '#ffffff', '#dce6f2', '#eef3f9', '#ecc1a1', 0, false, false),
       'Turning every monthly tournament into a true major atmosphere.',
       '매월 정기전을 메이저 대회 같은 축제로 만들고자 노력했습니다.',
       'Established the annual OCGB Charity Skins Challenge supporting OC youth golf.',
@@ -733,19 +728,19 @@ export function seedDatabase() {
     ],
     [
       'ldr-3-3', 3, '3rd Executive Board', '제3기 운영진', '2024', 3,
-      'Treasurer', '총무', 'Kunhee Han', '한건희', 'white-tigers',
-      makeMemberPortrait('KH', '#0e2847', '#0e2847', '#dce6f2', '#eef3f9', '#e5b592', 2, false, true),
+      'Treasurer', '총무', 'Kunhee Han', '한건희', 'red-phoenix',
+      makeMemberPortrait('KH', '#9b1c22', '#9b1c22', '#f6dcdc', '#fcf0f0', '#e5b592', 2, false, true),
       'Strong community foundations keep a golf club thriving for decades.',
       '탄탄한 운영 기반이 동아리를 수십 년 이어가게 합니다.',
-      'Grew active SCGA membership with 96% annual renewal rate.',
-      '정회원 대폭 성장 및 96% 연회원 재등록률 달성',
+      'Grew active SCGA membership to 48 golfers with 96% annual renewal rate.',
+      '정회원 48명 체제 성장 및 96% 연회원 재등록률 달성',
     ],
 
     // 2기 (2023)
     [
       'ldr-2-1', 2, '2nd Executive Board', '제2기 운영진', '2023', 1,
-      'President', '회장', 'Sungjin Lee', '이성진', 'blue-dragons',
-      makeMemberPortrait('SL', '#1b5a96', '#ffffff', '#d6e9f9', '#edf5fc', '#ecc1a1', 0, true, true),
+      'President', '회장', 'Sungjin Lee', '이성진', 'black-tortoises',
+      makeMemberPortrait('SL', '#1d2833', '#ffffff', '#dde2e7', '#f0f2f4', '#ecc1a1', 0, true, true),
       'Consistency, etiquette, and respect for the game above all.',
       '실력보다 중요한 것은 에티켓과 동반자에 대한 배려입니다.',
       'Formalized 8-event annual season calendar across South & Coastal Orange County.',
@@ -753,8 +748,8 @@ export function seedDatabase() {
     ],
     [
       'ldr-2-2', 2, '2nd Executive Board', '제2기 운영진', '2023', 2,
-      'Tournament Director', '경기위원장', 'Jong Choi', '최종', 'white-tigers',
-      makeMemberPortrait('JC', '#0e2847', '#0e2847', '#dce6f2', '#eef3f9', '#f2cbb0', 1, false, false),
+      'Tournament Director', '경기위원장', 'Paul Kim', '김폴', 'black-tortoises',
+      makeMemberPortrait('PK', '#1d2833', '#2b3947', '#dde2e7', '#f0f2f4', '#f2cbb0', 1, false, false),
       'Great courses bring out the best golf in every member.',
       '좋은 코스와 공정한 룰이 회원들의 최고의 샷을 이끌어냅니다.',
       'Designed the inaugural OCGB Match Play Cup and year-end awards gala.',
@@ -773,8 +768,8 @@ export function seedDatabase() {
     ],
     [
       'ldr-1-2', 1, '1st Founding Board', '제1기 창립 운영진', '2022', 2,
-      'Founding Vice President', '초대 부회장', 'John Park', '박존', 'black-tortoises',
-      makeMemberPortrait('JP', '#1d2833', '#ffffff', '#dde2e7', '#f0f2f4', '#f2cbb0', 1, true, false),
+      'Founding Vice President', '초대 부회장', 'John Park', '박존', 'red-phoenix',
+      makeMemberPortrait('JP', '#9b1c22', '#ffffff', '#f6dcdc', '#fcf0f0', '#f2cbb0', 1, true, false),
       'Building traditions that every new member feels proud to wear.',
       '새로운 회원이 들어와도 자부심을 느낄 수 있는 전통을 세웠습니다.',
       'Co-designed the original OCGB Tiger-Taegeuk crest and league charter.',
@@ -800,7 +795,7 @@ export function seedDatabase() {
       'OCGB (Oc Golfbang) Founded in Orange County', '오렌지카운티 OCGB (OC골프방) 창단',
       'Charter Korean-American golfers teed off at Oak Creek Golf Club in Irvine, establishing OCGB’s tradition of monthly competitive stroke play and fellowship.',
       '어바인 오크 크릭 골프클럽에 모인 창립 멤버들과 함께 매월 정기 스트로크 플레이와 친목의 전통을 시작했습니다.',
-      'blue-dragons', 'Donghwan Patrick Kim',
+      'blue-dragons', 'Steve Yang',
     ],
     [
       'ms-2023', '2023', 'Expansion Season', '리그 확장 시즌',
@@ -814,13 +809,13 @@ export function seedDatabase() {
       'Launch of the Four Guardian Teams', '백호 · 청룡 · 주작 · 현무 4팀 창단',
       'Inspired by traditional Korean Four Guardian Beasts (사신수), OCGB unveiled White Tigers, Blue Dragons, Red Phoenix, and Black Tortoises for season-long team competition.',
       '한국 전통 사신수에서 영감을 받아 백호·청룡·주작·현무 4개 팀 대항전 체제를 공식 출범하며 리그 역사의 새 장을 열었습니다.',
-      'white-tigers', 'Steve Yang',
+      'white-tigers', 'Patrick Kim',
     ],
     [
       'ms-2025', '2025', 'Current Season', '2025 현재 시즌',
-      '49 Active GHIN Members & Digital Clubhouse', '49명 GHIN 정회원 시대 & 공식 웹 플랫폼 오픈',
-      'Now 49 verified Oc Golfbang GHIN golfers strong across Orange County, OCGB launches its full digital clubhouse with standings, WITB profiles, photo archives, and daily golf news.',
-      '49명의 GHIN 정회원이 함께하는 오렌지카운티 대표 한인 골프 리그로 성장해 리더보드·회원 WITB·갤러리·데일리 골프뉴스 포털을 오픈했습니다.',
+      '48 Active GHIN Members & Digital Clubhouse', '48명 4팀 정회원 체제 & 공식 웹 플랫폼 오픈',
+      'Now 48 verified Oc Golfbang GHIN golfers across 4 balanced 12-player Guardian Teams, OCGB launches its full digital clubhouse with standings, WITB profiles, photo archives, and daily golf news.',
+      '4개 사신수 팀 각 12명씩 총 48명 정회원이 함께하는 오렌지카운티 대표 한인 골프 리그로 리더보드·회원 WITB·갤러리·데일리 골프뉴스 포털을 오픈했습니다.',
       null, null,
     ],
   ];
@@ -842,13 +837,13 @@ export function seedDatabase() {
       'post-notice-1', 'notice',
       '[공지] 제5회 Pelican Hill Classic 조편성 및 샷건 안내 (4/26 토)',
       '안녕하세요, OCGB(OC골프방) 4기 운영진입니다.\n\n다가오는 4월 26일(토) Pelican Hill Golf Club (Ocean South Course)에서 제5회 정기 토너먼트가 열립니다.\n\n• 체크인 & 드라이빙 레인지 오픈: 오전 6:30\n• 샷건 티오프: 오전 7:30 정각\n• 드레스 코드: 각 팀 공식 로고 폴로셔츠 권장\n• 시상식 & 만찬: 오후 1:00 콜로세움 테라스\n\nSchedule 탭에서 RSVP를 꼭 체크해 주시기 바랍니다!',
-      'steve-yang', 'Steve Yang', 'white-tigers', null, null, '/assets/pelican-hill-card.jpg', 1, 0, 84, '2025-04-15T15:00:00.000Z',
+      'ilam-park', 'Ilam Park', 'white-tigers', null, null, '/assets/pelican-hill-card.jpg', 1, 0, 84, '2025-04-15T15:00:00.000Z',
     ],
     [
       'post-review-1', 'round_review',
       'Coto de Caza Invitational 65타(-7) 라운드 후기 & 코스 공략 팁',
-      '이번 코토 드 카자 노스 코스는 그린 스피드가 빨라서 오르막 퍼트를 남기는 전략이 주효했습니다.\n\n특히 파5 6번 홀과 14번 홀에서 3번 우드 세컨샷이 잘 맞아주면서 버디 찬스를 많이 만들 수 있었네요. 다음 주 펠리컨 힐에서도 백호 팀 기세를 이어가 보겠습니다!',
-      'steve-yang', 'Steve Yang', 'white-tigers', null, null, '/assets/gallery-canyon.jpg', 0, 0, 62, '2025-04-06T18:30:00.000Z',
+      '이번 코토 드 카자 노스 코스는 그린 스피드가 빨라서 오르막 퍼트를 남기는 전략이 주효했습니다.\n\n특히 파5 6번 홀과 14번 홀에서 3번 우드 세컨샷이 잘 맞아주면서 버디 찬스를 많이 만들 수 있었네요. 다음 주 펠리컨 힐에서도 청룡 팀 기세를 이어가 보겠습니다!',
+      'steve-yang', 'Steve Yang', 'blue-dragons', null, null, '/assets/gallery-canyon.jpg', 0, 0, 62, '2025-04-06T18:30:00.000Z',
     ],
     [
       'post-gear-1', 'gear_witb',
@@ -865,8 +860,8 @@ export function seedDatabase() {
   const insertBoardComment = db.prepare(
     'INSERT INTO board_comments (id, post_id, member_id, author_name, content) VALUES (?, ?, ?, ?, ?)',
   );
-  insertBoardComment.run('bc-1', 'post-notice-1', 'sukjoo-hong', 'Sukjoo Hong', '주작 팀 전원 참석 완료했습니다! 펠리컨 힐에서 뵙겠습니다.');
-  insertBoardComment.run('bc-2', 'post-gear-1', 'paul-kim', 'Paul Kim', '토요일 아침 퍼팅그린에서 꼭 시타해 보고 싶습니다!');
+  insertBoardComment.run('bc-1', 'post-notice-1', 'eric-lee', 'Eric Lee', '청룡(B팀) 전원 참석 완료했습니다! 펠리컨 힐에서 뵙겠습니다.');
+  insertBoardComment.run('bc-2', 'post-gear-1', 'kiho-choi', 'Kiho Choi', '토요일 아침 퍼팅그린에서 꼭 시타해 보고 싶습니다!');
 
-  console.log(`[OCGB Seed] Seeding complete (${REAL_OC_GOLFBANG_MEMBERS.length} real Oc Golfbang members ready).`);
+  console.log(`[OCGB Seed] Seeding complete (${OFFICIAL_48_ROSTER.length} real Oc Golfbang members across 4 teams ready).`);
 }

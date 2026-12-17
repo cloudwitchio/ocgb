@@ -92,9 +92,23 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
   const tr = TRANSLATIONS[lang];
   const [teamFilter, setTeamFilter] = useState<TeamId | 'all'>('all');
   const [search, setSearch] = useState('');
-  const [sortBy, setSortBy] = useState<'rank' | 'handicap' | 'name'>('rank');
+  const [sortBy, setSortBy] = useState<'captain_hcp' | 'handicap' | 'rank' | 'name'>('captain_hcp');
   const [csvModalOpen, setCsvModalOpen] = useState(false);
   const teamMap = useMemo(() => new Map(teams.map((t) => [t.id, t])), [teams]);
+  const teamOrder: Record<TeamId, number> = {
+    'white-tigers': 1,
+    'blue-dragons': 2,
+    'red-phoenix': 3,
+    'black-tortoises': 4,
+  };
+
+  const isTeamCaptain = (p: Member) => {
+    const team = teamMap.get(p.teamId);
+    return (
+      p.titleEn.toUpperCase().includes('CAPTAIN') ||
+      (team ? team.captain.toLowerCase() === p.name.toLowerCase() : false)
+    );
+  };
 
   const list = useMemo(() => {
     const filtered = members.filter((p) => {
@@ -111,11 +125,21 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
       return okTeam && okSearch;
     });
     return [...filtered].sort((a, b) => {
+      if (sortBy === 'captain_hcp') {
+        if (teamFilter === 'all') {
+          const tDiff = (teamOrder[a.teamId] ?? 9) - (teamOrder[b.teamId] ?? 9);
+          if (tDiff !== 0) return tDiff;
+        }
+        const aCap = isTeamCaptain(a) ? 0 : 1;
+        const bCap = isTeamCaptain(b) ? 0 : 1;
+        if (aCap !== bCap) return aCap - bCap;
+        return a.handicap - b.handicap || a.name.localeCompare(b.name);
+      }
       if (sortBy === 'handicap') return a.handicap - b.handicap;
       if (sortBy === 'name') return a.name.localeCompare(b.name);
       return a.rank - b.rank;
     });
-  }, [members, teamFilter, search, sortBy]);
+  }, [members, teamFilter, search, sortBy, teamMap]);
 
   return (
     <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28">
@@ -178,13 +202,18 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             <select
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as 'rank' | 'handicap' | 'name')}
+              onChange={(e) =>
+                setSortBy(e.target.value as 'captain_hcp' | 'handicap' | 'rank' | 'name')
+              }
               className="min-h-[46px] px-3.5 rounded-lg bg-white border border-[#d6ccb9] text-sm font-bold text-[#0e2847] focus:outline-none focus:border-[#0e2847] cursor-pointer"
             >
-              <option value="rank">{lang === 'kr' ? '시즌 순위순' : 'Sort: Season Rank'}</option>
-              <option value="handicap">
-                {lang === 'kr' ? 'GHIN 인덱스 낮은순' : 'Sort: Lowest GHIN Index'}
+              <option value="captain_hcp">
+                {lang === 'kr' ? '팀별 (주장 우선 · 핸디캡순)' : 'Sort: Captain First + GHIN'}
               </option>
+              <option value="handicap">
+                {lang === 'kr' ? '전체 GHIN 핸디캡 낮은순' : 'Sort: Lowest GHIN Index'}
+              </option>
+              <option value="rank">{lang === 'kr' ? '시즌 순위순' : 'Sort: Season Rank'}</option>
               <option value="name">{lang === 'kr' ? '이름순 (A-Z)' : 'Sort: Name (A-Z)'}</option>
             </select>
           </div>
@@ -245,15 +274,15 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-3">
-                    <span
-                      className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded text-xs font-extrabold ${
-                        player.rank === 1
-                          ? 'bg-[#9b1c22] text-white'
-                          : 'bg-[#0e2847]/10 text-[#0e2847]'
-                      }`}
-                    >
-                      #{player.rank}
-                    </span>
+                    {isTeamCaptain(player) ? (
+                      <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded bg-[#9b1c22] text-white text-[10.5px] font-extrabold tracking-wider uppercase">
+                        ★ CAPTAIN
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded bg-[#0e2847]/10 text-[#0e2847] text-xs font-extrabold">
+                        HCP {player.handicap.toFixed(1)}
+                      </span>
+                    )}
                     <GhinStatusBadge status={player.ghin.status} lang={lang} />
                   </div>
 
