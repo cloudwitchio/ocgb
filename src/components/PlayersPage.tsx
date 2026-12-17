@@ -89,7 +89,7 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
   const tr = TRANSLATIONS[lang];
   const [teamFilter, setTeamFilter] = useState<TeamId | 'all' | 'unassigned'>('all');
   const [search, setSearch] = useState('');
-  const [sortBy, setSortBy] = useState<'captain_hcp' | 'handicap' | 'rank' | 'name'>('captain_hcp');
+  const [sortBy, setSortBy] = useState<'handicap' | 'captain_hcp' | 'rank' | 'name'>('handicap');
   const [csvModalOpen, setCsvModalOpen] = useState(false);
   const teamMap = useMemo(() => new Map(teams.map((t) => [t.id, t])), [teams]);
   const teamOrder: Record<TeamId, number> = {
@@ -140,7 +140,11 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
         if (aCap !== bCap) return aCap - bCap;
         return a.handicap - b.handicap || a.name.localeCompare(b.name);
       }
-      if (sortBy === 'handicap') return a.handicap - b.handicap;
+      if (sortBy === 'handicap') {
+        const aIdx = a.ghin?.index ?? a.handicap;
+        const bIdx = b.ghin?.index ?? b.handicap;
+        return aIdx - bIdx || a.name.localeCompare(b.name);
+      }
       if (sortBy === 'name') return a.name.localeCompare(b.name);
       return a.rank - b.rank;
     });
@@ -212,11 +216,11 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
               }
               className="min-h-[46px] px-3.5 rounded-lg bg-white border border-[#d6ccb9] text-sm font-bold text-[#0e2847] focus:outline-none focus:border-[#0e2847] cursor-pointer"
             >
-              <option value="captain_hcp">
-                {lang === 'kr' ? '팀별 (주장 우선 · 핸디캡순)' : 'Sort: Captain First + GHIN'}
-              </option>
               <option value="handicap">
-                {lang === 'kr' ? '전체 GHIN 핸디캡 낮은순' : 'Sort: Lowest GHIN Index'}
+                {lang === 'kr' ? 'GHIN 핸디캡 인덱스순 (낮은순)' : 'Sort: GHIN Handicap Index'}
+              </option>
+              <option value="captain_hcp">
+                {lang === 'kr' ? '팀별 (주장 우선 · 핸디캡순)' : 'Sort: By Team + GHIN'}
               </option>
               <option value="rank">{lang === 'kr' ? '시즌 순위순' : 'Sort: Season Rank'}</option>
               <option value="name">{lang === 'kr' ? '이름순 (A-Z)' : 'Sort: Name (A-Z)'}</option>
