@@ -1,0 +1,84 @@
+import React from 'react';
+import { TRANSLATIONS, type Lang } from '../i18n/translations';
+import type { NavTab } from '../types/api';
+import { FooterWaveBand, KoreanSealStamp } from './KoreanAccents';
+import { assetUrl } from '../utils/assetUrl';
+
+interface FooterProps {
+  lang: Lang;
+  onNavigate: (tab: NavTab) => void;
+}
+
+const FOOTER_TABS: NavTab[] = [
+  'home',
+  'leaderboard',
+  'teams',
+  'players',
+  'schedule',
+  'results',
+  'gallery',
+  'history',
+  'board',
+];
+
+export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
+  const tr = TRANSLATIONS[lang];
+  const handleGo = (tab: NavTab) => {
+    onNavigate(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <footer className="relative bg-[#061529] text-white/85 -mt-12 pb-16 md:pb-0">
+      <div className="relative -mt-16 pointer-events-none">
+        <FooterWaveBand className="w-full h-[68px] sm:h-[90px] block" />
+      </div>
+
+      <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border-b border-white/10 pb-6">
+          <div className="flex items-center gap-3">
+            <img
+              src={assetUrl('/assets/emblem-ocgb.png')}
+              alt="OCGB"
+              className="w-10 h-10 object-contain bg-white/95 rounded-full p-1"
+            />
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="font-condensed font-extrabold text-[22px] tracking-wider text-white leading-none">
+                  OCGB
+                </span>
+                <KoreanSealStamp size="sm" className="w-3.5 h-5" />
+                <span className="text-[11px] font-semibold tracking-[0.2em] text-[#e2c685] uppercase ml-1">
+                  {tr.brandSub}
+                </span>
+              </div>
+              <p className="text-xs text-white/60 mt-1">
+                {lang === 'kr'
+                  ? '하나의 리그, 사신수 4개 팀 · 캘리포니아 오렌지카운티'
+                  : 'One League. Four Teams. Orange County, California.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-white/75">
+            {FOOTER_TABS.map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => handleGo(tab)}
+                className="hover:text-[#e2c685] transition-colors cursor-pointer"
+              >
+                {tr.nav[tab]}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/50">
+          <p>&copy; 2025 OCGB Korean Golf League — Orange County, CA. All rights reserved.</p>
+          <p>White Tigers (백호) &bull; Blue Dragons (청룡) &bull; Red Phoenix (주작) &bull; Black Tortoises (현무)</p>
+        </div>
+      </div>
+    </footer>
+  );
+};

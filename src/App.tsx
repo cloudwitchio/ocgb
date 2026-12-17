@@ -1,0 +1,320 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { BoardPage } from './components/BoardPage';
+import { Footer } from './components/Footer';
+import { GalleryPage } from './components/GalleryPage';
+import { HistoryPage } from './components/HistoryPage';
+import { HomePage } from './components/HomePage';
+import { LeaderboardPage } from './components/LeaderboardPage';
+import { LoginModal, TournamentModal } from './components/Modals';
+import { Navbar } from './components/Navbar';
+import { PlayersPage } from './components/PlayersPage';
+import { ResultsPage, SchedulePage } from './components/ScheduleResultsPages';
+import { TeamsPage } from './components/TeamsPage';
+import { TRANSLATIONS, type Lang } from './i18n/translations';
+import { assetUrl } from './utils/assetUrl';
+import {
+  api,
+  type BoardPost,
+  type GalleryPhoto,
+  type HistoryMilestone,
+  type LeadershipMember,
+  type Member,
+  type NavTab,
+  type NewsSyncLog,
+  type Team,
+  type TeamId,
+  type Tournament,
+} from './types/api';
+
+const LANG_KEY = 'ocgb_lang';
+const LARGE_TEXT_KEY = 'ocgb_large_text';
+
+export const App: React.FC = () => {
+  const [lang, setLang] = useState<Lang>(() => {
+    const saved = localStorage.getItem(LANG_KEY);
+    return saved === 'kr' ? 'kr' : 'en';
+  });
+  const [largeText, setLargeText] = useState<boolean>(
+    () => localStorage.getItem(LARGE_TEXT_KEY) === 'true',
+  );
+
+  const [activeTab, setActiveTab] = useState<NavTab>('home');
+  const [selectedTeamId, setSelectedTeamId] = useState<TeamId>('white-tigers');
+  const [selectedMember, setSelectedMember] = useState<Member | null>(null);
+  const [activeTournamentId, setActiveTournamentId] = useState<string | null>(null);
+  const [loginOpen, setLoginOpen] = useState(false);
+
+  const [loading, setLoading] = useState(true);
+  const [currentUser, setCurrentUser] = useState<Member | null>(null);
+  const [teams, setTeams] = useState<Team[]>([]);
+  const [members, setMembers] = useState<Member[]>([]);
+  const [tournaments, setTournaments] = useState<Tournament[]>([]);
+  const [photos, setPhotos] = useState<GalleryPhoto[]>([]);
+  const [leadership, setLeadership] = useState<LeadershipMember[]>([]);
+  const [milestones, setMilestones] = useState<HistoryMilestone[]>([]);
+  const [posts, setPosts] = useState<BoardPost[]>([]);
+  const [lastNewsSync, setLastNewsSync] = useState<NewsSyncLog | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const notify = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((curr) => (curr === msg ? null : curr));
+    }, 3400);
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem(LANG_KEY, lang);
+    document.documentElement.lang = lang === 'kr' ? 'ko' : 'en';
+  }, [lang]);
+
+  useEffect(() => {
+    localStorage.setItem(LARGE_TEXT_KEY, String(largeText));
+    document.documentElement.classList.toggle('large-text', largeText);
+  }, [largeText]);
+
+  const loadAll = useCallback(async () => {
+    try {
+      const [meRes, teamsRes, membersRes, tournRes, galRes, histRes, boardRes] =
+        await Promise.all([
+          api.getMe(),
+          api.getTeams(),
+          api.getMembers(),
+          api.getTournaments(),
+          api.getGallery(),
+          api.getHistory(),
+          api.getBoard(),
+        ]);
+      setCurrentUser(meRes.user);
+      setTeams(teamsRes);
+      setMembers(membersRes);
+      setTournaments(tournRes);
+      setPhotos(galRes);
+      setLeadership(histRes.leadership);
+      setMilestones(histRes.milestones);
+      setPosts(boardRes.posts);
+      setLastNewsSync(boardRes.lastNewsSync);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadAll();
+  }, [loadAll]);
+
+  const refreshGallery = useCallback(async () => {
+    const galRes = await api.getGallery();
+    setPhotos(galRes);
+  }, []);
+
+  const refreshBoard = useCallback(async () => {
+    const boardRes = await api.getBoard();
+    setPosts(boardRes.posts);
+    setLastNewsSync(boardRes.lastNewsSync);
+  }, []);
+
+  const refreshTournaments = useCallback(async () => {
+    const tournRes = await api.getTournaments();
+    setTournaments(tournRes);
+  }, []);
+
+  const handleSelectTeam = (teamId: TeamId) => {
+    setSelectedTeamId(teamId);
+    setActiveTab('teams');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectMember = (member: Member) => {
+    setSelectedMember(member);
+    setActiveTab('players');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleToggleRegister = async (tournamentId: string) => {
+    const res = await api.toggleRsvp(tournamentId);
+    await refreshTournaments();
+    notify(
+      res.isRegistered
+        ? lang === 'kr'
+          ? '대회 참가 신청(RSVP)이 완료되었습니다!'
+          : 'Tournament RSVP confirmed!'
+        : lang === 'kr'
+          ? '대회 참가 신청이 취소되었습니다.'
+          : 'Tournament RSVP cancelled.',
+    );
+  };
+
+  const handleAuthenticated = async (user: Member) => {
+    setCurrentUser(user);
+    await loadAll();
+    notify(
+      lang === 'kr'
+        ? `${user.koreanName}님 환영합니다! (자동 로그인 유지)`
+        : `Welcome back, ${user.name}!`,
+    );
+  };
+
+  const handleLogout = async () => {
+    await api.logout();
+    setCurrentUser(null);
+    await loadAll();
+    notify(lang === 'kr' ? '로그아웃 되었습니다.' : 'Signed out.');
+  };
+
+  const handleMemberUpdated = (updated: Member) => {
+    setMembers((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+    if (currentUser?.id === updated.id) {
+      setCurrentUser(updated);
+    }
+  };
+
+  const activeTournament = tournaments.find((t) => t.id === activeTournamentId) ?? null;
+  const latestNews = posts.filter((p) => p.category === 'golf_news');
+  const tr = TRANSLATIONS[lang];
+
+  return (
+    <div className="min-h-screen flex flex-col overflow-x-clip">
+      <Navbar
+        activeTab={activeTab}
+        onNavigate={setActiveTab}
+        onOpenLogin={() => setLoginOpen(true)}
+        currentUser={currentUser}
+        onLogout={handleLogout}
+        onOpenMyWitb={() => {
+          if (currentUser) handleSelectMember(currentUser);
+        }}
+        lang={lang}
+        onToggleLang={() => setLang((prev) => (prev === 'en' ? 'kr' : 'en'))}
+        largeText={largeText}
+        onToggleLargeText={() => setLargeText((prev) => !prev)}
+      />
+
+      {loading ? (
+        <div className="flex-1 flex flex-col items-center justify-center py-28 gap-4">
+          <img
+            src={assetUrl('/assets/emblem-ocgb.png')}
+            alt="OCGB"
+            className="w-20 h-20 object-contain animate-pulse"
+          />
+          <p className="text-sm font-bold text-[#0e2847] tracking-wide">{tr.common.loading}</p>
+        </div>
+      ) : (
+        <main className="flex-1">
+          {activeTab === 'home' && (
+            <HomePage
+              lang={lang}
+              teams={teams}
+              members={members}
+              tournaments={tournaments}
+              latestNews={latestNews}
+              onNavigate={setActiveTab}
+              onSelectTeam={handleSelectTeam}
+              onOpenTournament={(t) => setActiveTournamentId(t.id)}
+              onSelectMember={handleSelectMember}
+            />
+          )}
+          {activeTab === 'leaderboard' && (
+            <LeaderboardPage
+              lang={lang}
+              teams={teams}
+              members={members}
+              onSelectTeam={handleSelectTeam}
+              onSelectMember={handleSelectMember}
+            />
+          )}
+          {activeTab === 'teams' && (
+            <TeamsPage
+              lang={lang}
+              teams={teams}
+              members={members}
+              selectedTeamId={selectedTeamId}
+              onSelectTeam={setSelectedTeamId}
+              onSelectMember={handleSelectMember}
+            />
+          )}
+          {activeTab === 'players' && (
+            <PlayersPage
+              lang={lang}
+              teams={teams}
+              members={members}
+              currentUser={currentUser}
+              selectedMember={selectedMember}
+              onSelectMember={setSelectedMember}
+              onMemberUpdated={handleMemberUpdated}
+              onRefreshAll={loadAll}
+              onNotify={notify}
+            />
+          )}
+          {activeTab === 'schedule' && (
+            <SchedulePage
+              lang={lang}
+              teams={teams}
+              tournaments={tournaments}
+              onOpenTournament={(t) => setActiveTournamentId(t.id)}
+            />
+          )}
+          {activeTab === 'results' && (
+            <ResultsPage lang={lang} teams={teams} tournaments={tournaments} />
+          )}
+          {activeTab === 'gallery' && (
+            <GalleryPage
+              lang={lang}
+              photos={photos}
+              currentUser={currentUser}
+              onRefresh={refreshGallery}
+              onRequireLogin={() => setLoginOpen(true)}
+              onNotify={notify}
+            />
+          )}
+          {activeTab === 'history' && (
+            <HistoryPage
+              lang={lang}
+              teams={teams}
+              leadership={leadership}
+              milestones={milestones}
+            />
+          )}
+          {activeTab === 'board' && (
+            <BoardPage
+              lang={lang}
+              posts={posts}
+              lastNewsSync={lastNewsSync}
+              currentUser={currentUser}
+              onRefresh={refreshBoard}
+              onRequireLogin={() => setLoginOpen(true)}
+              onNotify={notify}
+            />
+          )}
+        </main>
+      )}
+
+      <Footer lang={lang} onNavigate={setActiveTab} />
+
+      <TournamentModal
+        lang={lang}
+        tournament={activeTournament}
+        currentUser={currentUser}
+        onClose={() => setActiveTournamentId(null)}
+        onToggleRegister={handleToggleRegister}
+        onRequireLogin={() => setLoginOpen(true)}
+      />
+
+      <LoginModal
+        lang={lang}
+        open={loginOpen}
+        onClose={() => setLoginOpen(false)}
+        onAuthenticated={handleAuthenticated}
+      />
+
+      {/* Floating Toast Feedback */}
+      {toast && (
+        <div className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 px-5 py-3 rounded-xl bg-[#0e2847] text-white text-sm font-bold shadow-2xl border border-[#e6c98a]/40 animate-fade-in">
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;

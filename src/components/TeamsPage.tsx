@@ -1,0 +1,230 @@
+import React from 'react';
+import { Award, MapPin, Shield, Users } from 'lucide-react';
+import type { Lang } from '../i18n/translations';
+import { formatToPar, type Member, type Team, type TeamId } from '../types/api';
+import { TeamCardCloudWatermark } from './KoreanAccents';
+
+interface TeamsPageProps {
+  lang: Lang;
+  teams: Team[];
+  members: Member[];
+  selectedTeamId: TeamId;
+  onSelectTeam: (teamId: TeamId) => void;
+  onSelectMember: (member: Member) => void;
+}
+
+export const TeamsPage: React.FC<TeamsPageProps> = ({
+  lang,
+  teams,
+  members,
+  selectedTeamId,
+  onSelectTeam,
+  onSelectMember,
+}) => {
+  const activeTeam = teams.find((t) => t.id === selectedTeamId) ?? teams[0];
+  if (!activeTeam) return null;
+  const roster = members.filter((p) => p.teamId === activeTeam.id);
+
+  return (
+    <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28">
+      <div className="mb-6">
+        <span className="block w-9 h-[3px] bg-[#9b1c22] rounded-full mb-2" />
+        <h1 className="font-editorial italic font-extrabold text-3xl sm:text-4xl text-[#0e2847]">
+          {lang === 'kr' ? '사신수 4개 팀 소개' : 'The Four Guardian Teams'}
+        </h1>
+        <p className="text-sm text-[#39506a] mt-1 font-medium">
+          {lang === 'kr'
+            ? '한국 전통 사신수(백호·청룡·주작·현무)를 상징하는 OCGB 4개 팀과 소속 로스터입니다.'
+            : 'Inspired by 사신수 (Four Guardian Beasts of Korean Tradition) — Baekho, Cheongnyong, Jujak, and Hyeonmu.'}
+        </p>
+      </div>
+
+      {/* Team Selector Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {teams.map((team) => {
+          const isSelected = team.id === activeTeam.id;
+          return (
+            <button
+              key={team.id}
+              type="button"
+              onClick={() => onSelectTeam(team.id)}
+              style={{ borderColor: isSelected ? team.accentColor : '#d9d0be' }}
+              className={`relative text-left rounded-[10px] border-2 p-3.5 transition-all cursor-pointer overflow-hidden ${
+                isSelected
+                  ? 'bg-white shadow-[0_8px_24px_rgba(14,40,71,0.14)] -translate-y-0.5'
+                  : 'bg-[#fcf9f2] hover:bg-white opacity-85 hover:opacity-100'
+              }`}
+            >
+              <TeamCardCloudWatermark
+                color={team.cloudTint}
+                className="pointer-events-none absolute right-0 bottom-4 w-28 opacity-70"
+              />
+              <div className="relative z-10 flex items-center gap-3">
+                <img
+                  src={team.emblem}
+                  alt={team.name}
+                  className="w-16 h-16 object-contain shrink-0"
+                />
+                <div>
+                  <div
+                    style={{ color: team.accentColor }}
+                    className="font-condensed italic font-extrabold text-lg leading-tight uppercase"
+                  >
+                    {team.name}
+                  </div>
+                  <div
+                    style={{ color: team.accentColor }}
+                    className="font-kr font-bold text-sm mt-0.5"
+                  >
+                    {team.koreanName} &middot; {team.hanja}
+                  </div>
+                  <div className="mt-1.5 text-[11px] font-extrabold text-[#475d75]">
+                    #{team.rank} &bull; {team.wins}-{team.losses}-{team.ties} ({team.points} pts)
+                  </div>
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Selected Team Spotlight */}
+      <div className="ocgb-card rounded-[10px] overflow-hidden">
+        <div
+          style={{ backgroundColor: activeTeam.pillBg }}
+          className="text-white px-6 py-6 sm:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+        >
+          <div className="flex items-center gap-5">
+            <div className="w-24 h-24 rounded-xl bg-white p-2.5 shadow-lg shrink-0 flex items-center justify-center">
+              <img
+                src={activeTeam.emblem}
+                alt={activeTeam.name}
+                className="w-full h-full object-contain"
+              />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold tracking-[0.14em] text-[#ebd49d] uppercase">
+                <span>{lang === 'kr' ? activeTeam.directionKr : activeTeam.directionEn}</span>
+                <span>&bull;</span>
+                <span>{lang === 'kr' ? activeTeam.elementKr : activeTeam.elementEn}</span>
+              </div>
+              <h2 className="font-editorial italic font-extrabold text-3xl sm:text-4xl mt-1">
+                {activeTeam.name}{' '}
+                <span className="font-kr not-italic font-bold text-2xl opacity-90 ml-1">
+                  {activeTeam.koreanName}
+                </span>
+              </h2>
+              <p className="text-sm text-white/85 mt-1.5 max-w-xl italic">
+                &ldquo;{lang === 'kr' ? activeTeam.mottoKr : activeTeam.mottoEn}&rdquo;
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-3 gap-4 bg-white/10 rounded-lg px-5 py-3 text-center shrink-0">
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-white/70">
+                {lang === 'kr' ? '순위' : 'RANK'}
+              </div>
+              <div className="text-2xl font-black">#{activeTeam.rank}</div>
+            </div>
+            <div className="border-x border-white/15 px-4">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-white/70">
+                {lang === 'kr' ? '전적' : 'RECORD'}
+              </div>
+              <div className="text-2xl font-black">
+                {activeTeam.wins}-{activeTeam.losses}
+              </div>
+            </div>
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-white/70">
+                {lang === 'kr' ? '승점' : 'POINTS'}
+              </div>
+              <div className="text-2xl font-black text-[#f4d793]">{activeTeam.points}</div>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-6 sm:p-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-7">
+            <div className="rounded-lg bg-[#faf7ef] border border-[#e5decb] p-4">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#55677d]">
+                <Shield className="w-4 h-4 text-[#9b1c22]" />
+                {lang === 'kr' ? '팀 주장' : 'Team Captain'}
+              </div>
+              <p className="mt-1.5 text-base font-extrabold text-[#0e2847]">{activeTeam.captain}</p>
+            </div>
+            <div className="rounded-lg bg-[#faf7ef] border border-[#e5decb] p-4">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#55677d]">
+                <MapPin className="w-4 h-4 text-[#9b1c22]" />
+                {lang === 'kr' ? '홈 코스' : 'Home Course'}
+              </div>
+              <p className="mt-1.5 text-base font-extrabold text-[#0e2847]">{activeTeam.homeCourse}</p>
+            </div>
+            <div className="rounded-lg bg-[#faf7ef] border border-[#e5decb] p-4">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#55677d]">
+                <Users className="w-4 h-4 text-[#9b1c22]" />
+                {lang === 'kr' ? '소속 회원' : 'Active Roster'}
+              </div>
+              <p className="mt-1.5 text-base font-extrabold text-[#0e2847]">
+                {roster.length} {lang === 'kr' ? '명 활동 중' : 'Active Golfers'}
+              </p>
+            </div>
+          </div>
+
+          <p className="text-sm text-[#2c425c] leading-relaxed mb-7">
+            {lang === 'kr' ? activeTeam.descriptionKr : activeTeam.descriptionEn}
+          </p>
+
+          <h3 className="font-condensed font-bold text-lg tracking-[0.06em] text-[#0e2847] uppercase mb-3 flex items-center gap-2">
+            <Award className="w-4 h-4 text-[#9b1c22]" />
+            {lang === 'kr' ? '소속 회원 명단 (클릭하여 WITB 보기)' : '2025 Roster (Click to Inspect WITB)'}
+          </h3>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {roster.map((player) => (
+              <button
+                key={player.id}
+                type="button"
+                onClick={() => onSelectMember(player)}
+                className="text-left flex items-center justify-between gap-4 rounded-lg border border-[#e3dac9] bg-white p-4 hover:border-[#0e2847]/60 hover:shadow-sm transition-all cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <img
+                    src={player.profilePhoto}
+                    alt={player.name}
+                    className="w-12 h-12 rounded-full object-cover border border-[#d6ccb9] shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-extrabold text-[#0e2847] text-base">{player.name}</span>
+                      <span className="font-kr text-xs font-semibold text-[#5a6c82]">
+                        {player.koreanName}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex items-center gap-3 text-xs text-[#4b6078] font-medium">
+                      <span>HCP {player.handicap.toFixed(1)}</span>
+                      <span>Avg {player.avgScore.toFixed(1)}</span>
+                      <span>Low {player.bestRound}</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#62758a]">
+                    {lang === 'kr' ? '시즌' : 'SEASON'}
+                  </div>
+                  <div
+                    className={`text-lg font-extrabold ${
+                      player.toPar < 0 ? 'text-[#9b1c22]' : 'text-[#0e2847]'
+                    }`}
+                  >
+                    {formatToPar(player.toPar)}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
