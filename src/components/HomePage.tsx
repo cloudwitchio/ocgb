@@ -202,12 +202,17 @@ export const HomePage: React.FC<HomePageProps> = ({
           {/* CARD 1: TEAM STANDINGS */}
           <div className="ocgb-card rounded-[7px] overflow-hidden flex flex-col">
             <div className="h-[44px] bg-gradient-to-r from-[#0c2340] to-[#133259] text-white px-4 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 whitespace-nowrap">
+              <button
+                type="button"
+                onClick={() => onNavigate('leaderboard')}
+                className="flex items-center gap-2 whitespace-nowrap group cursor-pointer hover:text-[#e2c685] transition-colors"
+              >
                 <Trophy className="w-4 h-4 text-[#e2c685] shrink-0" />
                 <h3 className="font-condensed font-bold text-[16.5px] tracking-[0.06em] uppercase">
                   {tr.overview.teamStandings}
                 </h3>
-              </div>
+                <ArrowRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
+              </button>
               <span className="text-[9.5px] font-semibold tracking-[0.11em] text-white/75 uppercase whitespace-nowrap">
                 {tr.overview.regularSeason}
               </span>
@@ -281,12 +286,17 @@ export const HomePage: React.FC<HomePageProps> = ({
           {/* CARD 2: INDIVIDUAL STANDINGS */}
           <div className="ocgb-card rounded-[7px] overflow-hidden flex flex-col">
             <div className="h-[44px] bg-gradient-to-r from-[#0c2340] to-[#133259] text-white px-3 sm:px-4 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+              <button
+                type="button"
+                onClick={() => onNavigate('leaderboard')}
+                className="flex items-center gap-1.5 sm:gap-2 min-w-0 group cursor-pointer hover:text-[#e2c685] transition-colors"
+              >
                 <Flag className="w-4 h-4 text-[#e2c685] shrink-0" />
                 <h3 className="font-condensed font-bold text-[15px] sm:text-[16.5px] tracking-[0.05em] uppercase truncate">
                   {tr.overview.individualStandings}
                 </h3>
-              </div>
+                <ArrowRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
+              </button>
               <span className="text-[8.5px] sm:text-[9px] font-semibold tracking-[0.06em] text-white/75 uppercase whitespace-nowrap shrink-0">
                 {tr.overview.strokePlay}
               </span>
@@ -598,12 +608,17 @@ export const HomePage: React.FC<HomePageProps> = ({
           {/* HOME SECTION A: LATEST GOLF NEWS (BULLETIN LIST) */}
           <div className="ocgb-card rounded-[9px] overflow-hidden flex flex-col">
             <div className="bg-gradient-to-r from-[#0c2340] to-[#15365f] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onOpenNewsSection()}
+                className="flex items-center gap-2 group cursor-pointer hover:text-[#e2c685] transition-colors text-left"
+              >
                 <Newspaper className="w-4 h-4 text-[#e2c685] shrink-0" />
                 <h3 className="font-condensed font-bold text-[17px] tracking-[0.06em] uppercase">
                   {lang === 'kr' ? '최신 골프 뉴스 게시판' : 'DAILY GOLF NEWS'}
                 </h3>
-              </div>
+                <ArrowRight className="w-4 h-4 text-[#e2c685] opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
+              </button>
 
               <div className="flex items-center gap-1.5">
                 {(
@@ -685,12 +700,17 @@ export const HomePage: React.FC<HomePageProps> = ({
           {/* HOME SECTION B: LIVE PRO TOUR LEADERBOARD */}
           <div className="ocgb-card rounded-[9px] overflow-hidden flex flex-col">
             <div className="bg-gradient-to-r from-[#0c2340] to-[#15365f] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onOpenTourLeaderboard(activeHomeLb?.tourKey)}
+                className="flex items-center gap-2 group cursor-pointer hover:text-[#e2c685] transition-colors text-left"
+              >
                 <Trophy className="w-4 h-4 text-[#e2c685] shrink-0" />
                 <h3 className="font-condensed font-bold text-[17px] tracking-[0.06em] uppercase">
                   {lang === 'kr' ? '프로 투어 리더보드' : 'PRO TOUR LEADERBOARD'}
                 </h3>
-              </div>
+                <ArrowRight className="w-4 h-4 text-[#e2c685] opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
+              </button>
 
               <div className="flex items-center gap-1 flex-wrap">
                 {proLeaderboards.map((lb) => (
