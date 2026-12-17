@@ -88,7 +88,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
                     : 'bg-white border border-[#d6ccb9] text-[#28405c] hover:border-[#0e2847]'
                 }`}
               >
-                {t.years}
+                {lang === 'kr' ? `${t.termNumber}기 (${t.years})` : `${t.years}`}
               </button>
             ))}
           </div>

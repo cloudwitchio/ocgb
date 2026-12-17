@@ -549,8 +549,8 @@ export const HomePage: React.FC<HomePageProps> = ({
               title: lang === 'kr' ? '역대 운영진 · 연혁' : 'History & Leadership',
               desc:
                 lang === 'kr'
-                  ? '2024~2027 역대 회장 및 운영진 프로필과 리그 역사'
-                  : 'Past & present executive boards (2024–2027)',
+                  ? '2018~2027 역대 1~7기 회장 및 운영진 프로필과 리그 역사'
+                  : 'Past & present 1st–7th executive boards (2018–2027)',
             },
             {
               tab: 'board' as NavTab,
