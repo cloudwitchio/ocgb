@@ -329,8 +329,10 @@ export const App: React.FC = () => {
             <HistoryPage
               lang={lang}
               teams={teams}
+              members={members}
               leadership={leadership}
               milestones={milestones}
+              onSelectMember={handleSelectMember}
             />
           )}
           {activeTab === 'board' && (

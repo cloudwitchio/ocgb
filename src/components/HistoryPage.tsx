@@ -1,24 +1,49 @@
 import React, { useMemo, useState } from 'react';
-import { Award, Crown, History as HistoryIcon, Quote, Trophy } from 'lucide-react';
+import { ArrowRight, Award, Crown, History as HistoryIcon, Quote, Trophy } from 'lucide-react';
 import { TRANSLATIONS, type Lang } from '../i18n/translations';
-import type { HistoryMilestone, LeadershipMember, Team } from '../types/api';
+import type { HistoryMilestone, LeadershipMember, Member, Team } from '../types/api';
 
 interface HistoryPageProps {
   lang: Lang;
   teams: Team[];
+  members: Member[];
   leadership: LeadershipMember[];
   milestones: HistoryMilestone[];
+  onSelectMember: (member: Member) => void;
 }
+
+const OFFICER_NAME_ALIASES: Record<string, string> = {
+  'chanyoung yun': 'nathan yun',
+  'chanyoung yoon': 'nathan yun',
+  'eung jin jeon': 'ej jeon',
+  'chaechun yun': 'chae yun',
+  'jin ho choi': 'jimmy choi',
+  'jinho choi': 'jimmy choi',
+};
 
 export const HistoryPage: React.FC<HistoryPageProps> = ({
   lang,
   teams,
+  members,
   leadership,
   milestones,
+  onSelectMember,
 }) => {
   const tr = TRANSLATIONS[lang];
   const [selectedTerm, setSelectedTerm] = useState<number | 'all'>('all');
   const teamMap = useMemo(() => new Map(teams.map((t) => [t.id, t])), [teams]);
+  const memberByName = useMemo(() => {
+    const map = new Map<string, Member>();
+    for (const m of members) {
+      map.set(m.name.trim().toLowerCase(), m);
+    }
+    return map;
+  }, [members]);
+
+  const findLinkedMember = (officerName: string): Member | undefined => {
+    const key = officerName.trim().toLowerCase();
+    return memberByName.get(key) ?? memberByName.get(OFFICER_NAME_ALIASES[key] ?? '');
+  };
 
   const terms = useMemo(() => {
     const map = new Map<
@@ -113,16 +138,31 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
 
               <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
                 {term.members.map((officer) => {
-                  const team = teamMap.get(officer.teamId);
+                  const linked = findLinkedMember(officer.name);
+                  const team = teamMap.get(linked?.teamId ?? officer.teamId);
+                  const displayPhoto = linked?.profilePhoto || officer.photoUrl;
                   return (
                     <div
                       key={officer.id}
-                      className="rounded-xl bg-white border border-[#e3dac9] p-4 flex flex-col sm:flex-row gap-4 hover:shadow-md transition-shadow"
+                      role={linked ? 'button' : undefined}
+                      tabIndex={linked ? 0 : undefined}
+                      onClick={() => linked && onSelectMember(linked)}
+                      onKeyDown={(e) => {
+                        if (linked && (e.key === 'Enter' || e.key === ' ')) {
+                          e.preventDefault();
+                          onSelectMember(linked);
+                        }
+                      }}
+                      className={`group rounded-xl bg-white border border-[#e3dac9] p-4 flex flex-col sm:flex-row gap-4 transition-all ${
+                        linked
+                          ? 'hover:border-[#9b1c22]/60 hover:shadow-md hover:-translate-y-0.5 cursor-pointer'
+                          : 'hover:shadow-sm'
+                      }`}
                     >
                       <img
-                        src={officer.photoUrl}
+                        src={displayPhoto}
                         alt={officer.name}
-                        className="w-20 h-20 rounded-full object-cover border-2 border-[#d8cebc] shrink-0 bg-[#f7f2e7]"
+                        className="w-24 h-24 rounded-xl object-cover border-2 border-[#d8cebc] group-hover:border-[#9b1c22] transition-colors shrink-0 bg-[#f7f2e7]"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -140,9 +180,17 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
                           )}
                         </div>
 
-                        <h4 className="mt-1.5 text-lg font-extrabold text-[#0e2847]">
-                          {officer.name}
-                        </h4>
+                        <div className="mt-1.5 flex items-center justify-between gap-2">
+                          <h4 className="text-lg font-extrabold text-[#0e2847] group-hover:text-[#9b1c22] transition-colors">
+                            {officer.name}
+                          </h4>
+                          {linked && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#f5efe2] group-hover:bg-[#0e2847] group-hover:text-white text-[#0e2847] text-[10.5px] font-extrabold transition-colors shrink-0">
+                              <span>{lang === 'kr' ? '프로필' : 'Profile'}</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </span>
+                          )}
+                        </div>
 
                         <p className="mt-2 text-xs text-[#3b5169] italic flex items-start gap-1.5">
                           <Quote className="w-3.5 h-3.5 text-[#9b1c22] shrink-0 mt-0.5" />
