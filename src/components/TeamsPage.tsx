@@ -330,7 +330,7 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
                     <img
                       src={player.profilePhoto}
                       alt={player.name}
-                      className="w-12 h-12 rounded-full object-cover border border-[#d6ccb9] shrink-0"
+                      className="w-16 h-16 rounded-xl object-cover border border-[#d6ccb9] shrink-0"
                     />
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">

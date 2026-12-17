@@ -14,10 +14,12 @@ import {
   ShieldCheck,
   Sparkles,
   Upload,
+  Wand2,
   X,
 } from 'lucide-react';
 import { TRANSLATIONS, type Lang } from '../i18n/translations';
 import { assetUrl } from '../utils/assetUrl';
+import { PhotoStudioModal } from './PhotoStudioModal';
 import {
   api,
   formatToPar,
@@ -286,27 +288,28 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
                     <GhinStatusBadge status={player.ghin.status} lang={lang} />
                   </div>
 
-                  {/* Profile Photo + Name */}
-                  <div className="flex items-center gap-3.5">
+                  {/* Large Showcase Profile Photo + Name */}
+                  <div className="relative mb-3 rounded-xl overflow-hidden bg-[#f6f1e6] border border-[#e0d7c5] aspect-square">
                     <img
                       src={player.profilePhoto}
                       alt={player.name}
                       onError={(e) => {
                         e.currentTarget.src = assetUrl('/assets/emblem-ocgb.png');
                       }}
-                      className="w-16 h-16 rounded-full object-cover border-2 border-[#e0d7c5] group-hover:border-[#9b1c22] transition-colors shrink-0 bg-[#f6f1e6]"
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                     />
-                    <div className="min-w-0">
-                      <h3 className="text-base font-extrabold text-[#0e2847] group-hover:text-[#9b1c22] transition-colors truncate">
-                        {player.name}
-                      </h3>
-                      <p className="font-kr text-xs font-bold text-[#5a6d82]">
-                        {team ? (lang === 'kr' ? `${team.name} (${team.koreanName})` : team.name) : ''}
-                      </p>
-                      <p className="mt-1 text-[11px] font-bold text-[#35506d]">
-                        GHIN #{player.ghin.number || '—'} &middot; Exp {player.ghin.expireDate || '—'}
-                      </p>
-                    </div>
+                  </div>
+
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-extrabold text-[#0e2847] group-hover:text-[#9b1c22] transition-colors truncate">
+                      {player.name}
+                    </h3>
+                    <p className="font-kr text-xs font-bold text-[#5a6d82]">
+                      {team ? (lang === 'kr' ? `${team.name} (${team.koreanName})` : team.name) : ''}
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-bold text-[#35506d]">
+                      GHIN #{player.ghin.number || '—'} &middot; Exp {player.ghin.expireDate || '—'}
+                    </p>
                   </div>
 
                   {/* Mini WITB Preview */}
@@ -405,6 +408,7 @@ export const MemberWitbModal: React.FC<MemberWitbModalProps> = ({
   const tr = TRANSLATIONS[lang];
   const [editingWitb, setEditingWitb] = useState(false);
   const [editingGhin, setEditingGhin] = useState(false);
+  const [photoStudioOpen, setPhotoStudioOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [syncingGhin, setSyncingGhin] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -476,16 +480,20 @@ export const MemberWitbModal: React.FC<MemberWitbModalProps> = ({
     }
   };
 
-  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleStudioSaveFile = async (file: File) => {
     setUploadingPhoto(true);
     setError('');
     try {
       const updated = await api.uploadMyPhoto(file);
-      onSaved(updated, lang === 'kr' ? '프로필 사진이 업데이트되었습니다!' : 'Profile photo updated!');
+      onSaved(
+        updated,
+        lang === 'kr'
+          ? '보정·합성된 프로필 사진이 저장되었습니다!'
+          : 'Enhanced golf profile photo saved!',
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Photo upload failed');
+      throw err;
     } finally {
       setUploadingPhoto(false);
     }
@@ -525,24 +533,29 @@ export const MemberWitbModal: React.FC<MemberWitbModalProps> = ({
             <X className="w-5 h-5" />
           </button>
 
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <div className="relative shrink-0">
+          <div className="flex flex-col sm:flex-row items-center sm:items-center gap-5">
+            <div className="relative shrink-0 flex flex-col items-center gap-2">
               <img
                 src={member.profilePhoto}
                 alt={member.name}
-                className="w-24 h-24 rounded-full object-cover border-3 border-white shadow-lg bg-white"
+                className="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl object-cover border-[3px] border-[#f1d9a4] shadow-xl bg-white"
               />
               {canEdit && (
-                <label className="absolute -bottom-1 -right-1 w-9 h-9 rounded-full bg-[#9b1c22] hover:bg-[#b52229] text-white flex items-center justify-center shadow-md cursor-pointer border-2 border-white">
-                  <Camera className="w-4 h-4" />
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    onChange={handlePhotoChange}
-                    className="hidden"
-                    disabled={uploadingPhoto}
-                  />
-                </label>
+                <button
+                  type="button"
+                  disabled={uploadingPhoto}
+                  onClick={() => setPhotoStudioOpen(true)}
+                  className="w-full px-3 py-1.5 rounded-lg bg-[#9b1c22] hover:bg-[#b52229] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-md cursor-pointer border border-white/25 transition-colors"
+                >
+                  <Wand2 className="w-3.5 h-3.5 text-[#f5dda4]" />
+                  <span>
+                    {uploadingPhoto
+                      ? '...'
+                      : lang === 'kr'
+                        ? '사진 보정·합성 스튜디오'
+                        : 'Photo Studio'}
+                  </span>
+                </button>
               )}
             </div>
 
@@ -839,6 +852,15 @@ export const MemberWitbModal: React.FC<MemberWitbModalProps> = ({
           )}
         </div>
       </div>
+
+      <PhotoStudioModal
+        open={photoStudioOpen}
+        onClose={() => setPhotoStudioOpen(false)}
+        lang={lang}
+        member={member}
+        team={team}
+        onSaveBlob={handleStudioSaveFile}
+      />
     </div>
   );
 };

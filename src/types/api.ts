@@ -532,7 +532,7 @@ async function compressAvatarImage(file: File): Promise<{ blob: Blob; dataUrl: s
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
-      const size = 400;
+      const size = 640;
       const canvas = document.createElement('canvas');
       canvas.width = size;
       canvas.height = size;
@@ -545,11 +545,11 @@ async function compressAvatarImage(file: File): Promise<{ blob: Blob; dataUrl: s
       const sx = (img.width - minDim) / 2;
       const sy = (img.height - minDim) / 2;
       ctx.drawImage(img, sx, sy, minDim, minDim, 0, 0, size, size);
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
       canvas.toBlob(
         (b) => resolve({ blob: b ?? file, dataUrl }),
         'image/jpeg',
-        0.82,
+        0.88,
       );
     };
     img.onerror = () => resolve({ blob: file, dataUrl: rawUrl });
