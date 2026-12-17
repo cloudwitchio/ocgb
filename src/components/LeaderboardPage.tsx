@@ -93,7 +93,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
                     className="hover:bg-[#f4eee0]/80 transition-colors cursor-pointer"
                   >
                     <td className="py-3 pl-2">
-                      {team.rank === 1 ? (
+                      {team.rank === 1 && team.points > 0 ? (
                         <span className="inline-flex items-center justify-center w-6 h-6 rounded-[4px] bg-[#9b1c22] text-white text-xs font-extrabold">
                           {team.rank}
                         </span>
@@ -126,7 +126,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
                     <td className="py-3 text-center text-xs font-bold text-[#35506d]">{winPct}%</td>
                     <td
                       className={`py-3 pr-2 text-right text-lg font-extrabold ${
-                        team.rank === 1 ? 'text-[#9b1c22]' : 'text-[#0e2847]'
+                        team.rank === 1 && team.points > 0 ? 'text-[#9b1c22]' : 'text-[#0e2847]'
                       }`}
                     >
                       {team.points}
@@ -220,7 +220,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
                     className="hover:bg-[#f4eee0]/80 transition-colors cursor-pointer"
                   >
                     <td className="py-2.5 pl-2">
-                      {player.rank === 1 ? (
+                      {player.rank === 1 && player.rounds > 0 ? (
                         <span className="inline-flex items-center justify-center w-6 h-6 rounded-[4px] bg-[#9b1c22] text-white text-xs font-extrabold">
                           {player.rank}
                         </span>
@@ -267,18 +267,16 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
                       {player.handicap.toFixed(1)}
                     </td>
                     <td className="py-2.5 text-center text-sm font-extrabold text-[#0e2847]">
-                      {player.total || '—'}
+                      {player.total}
                     </td>
                     <td
                       className={`py-2.5 pr-2 text-right text-sm font-extrabold ${
-                        player.toPar < 0
+                        player.rounds > 0 && player.toPar < 0
                           ? 'text-[#9b1c22]'
-                          : player.toPar === 0
-                            ? 'text-[#0e2847]'
-                            : 'text-[#4c6178]'
+                          : 'text-[#0e2847]'
                       }`}
                     >
-                      {player.rounds > 0 ? formatToPar(player.toPar) : '—'}
+                      {player.rounds > 0 ? formatToPar(player.toPar) : '0'}
                     </td>
                   </tr>
                 );

@@ -270,37 +270,37 @@ export function seedDatabase() {
     [
       'white-tigers', 'White Tigers', '백호', '白虎',
       'Team A · Guardian of the West', 'A팀 · 서방의 수호신', 'Metal & Autumn Wind', '금(金) · 가을바람',
-      1, 6, 1, 0, 12, '(6 - 1)', 'LEAGUE LEADERS', 'Ilam Park', 'Coto de Caza Golf & Racquet Club',
+      1, 0, 0, 0, 0, '(0 - 0)', null, 'Ilam Park', 'Coto de Caza Golf & Racquet Club',
       'Precision under pressure, fearless from tee to green.', '압박 속에서도 흔들리지 않는 정교함, 티잉 그라운드부터 그린까지.',
-      'Team A — Channeling the fierce poise of Baekho, Captain Ilam Park leads the White Tigers with disciplined course management and relentless closing-nine scoring.',
-      'A팀(백호) — 박일암 주장이 이끄는 화이트 타이거즈는 정교한 코스 매니지먼트와 후반 집중력으로 2027 시즌 선두를 달리고 있습니다.',
+      'Team A — Channeling the fierce poise of Baekho, Captain Ilam Park leads the White Tigers into the 2027 Season with disciplined course management.',
+      'A팀(백호) — 박일암 주장이 이끄는 화이트 타이거즈가 정교한 코스 매니지먼트로 2027 시즌에 출사표를 던집니다.',
       '/assets/emblem-white-tiger.png', '#0e2847', '#1d3c63', '#102847', '#eef3f9', '#c8d6e6',
     ],
     [
       'blue-dragons', 'Blue Dragons', '청룡', '靑龍',
       'Team B · Guardian of the East', 'B팀 · 동방의 수호신', 'Wood & Spring Rain', '목(木) · 봄비',
-      2, 5, 2, 0, 10, '(5 - 2)', null, 'Eric Lee', 'Oak Creek Golf Club',
+      2, 0, 0, 0, 0, '(0 - 0)', null, 'Eric Lee', 'Oak Creek Golf Club',
       'Command the fairway, rise with every round.', '페어웨이를 지배하고 매 라운드 비상하라.',
-      'Team B — Inspired by Cheongnyong, Captain Eric Lee and the Blue Dragons boast league-low scratch firepower led by Steve Yang (0.2) and sit just two points off the lead.',
-      'B팀(청룡) — 이에릭 주장이 이끄는 블루 드래곤즈는 스티브 양(0.2)을 필두로 탄탄한 전력으로 선두를 바짝 추격하고 있습니다.',
+      'Team B — Inspired by Cheongnyong, Captain Eric Lee and the Blue Dragons bring scratch firepower led by Steve Yang (0.2) into the 2027 Season.',
+      'B팀(청룡) — 이에릭 주장이 이끄는 블루 드래곤즈는 스티브 양(0.2)을 필두로 탄탄한 전력으로 2027 시즌에 도전합니다.',
       '/assets/emblem-blue-dragon.png', '#1b5a96', '#3a72a8', '#1b558c', '#edf5fc', '#bfd7ec',
     ],
     [
       'red-phoenix', 'Red Phoenix', '주작', '朱雀',
       'Team C · Guardian of the South', 'C팀 · 남방의 수호신', 'Fire & Summer Sun', '화(火) · 여름 태양',
-      3, 3, 4, 0, 6, '(3 - 4)', null, 'Jonathan Cho', 'Strawberry Farms Golf Club',
+      3, 0, 0, 0, 0, '(0 - 0)', null, 'Jonathan Cho', 'Strawberry Farms Golf Club',
       'Play bold, attack every pin, ignite the gallery.', '과감하게 핀을 공략하고 필드를 불태워라.',
       'Team C — Embodying Jujak, Captain Jonathan Cho leads a deep, aggressive Red Phoenix roster featuring single-digit stars Sukjoo Hong, John Park, and EJ Jeon.',
-      'C팀(주작) — 조조나단 주장이 이끄는 레드 피닉스는 홍석주·박존·전응진 등 막강한 싱글 핸디캡 라인업과 화끈한 공격 골프로 사랑받는 팀입니다.',
+      'C팀(주작) — 조조나단 주장이 이끄는 레드 피닉스는 홍석주·박존·전응진 등 막강한 싱글 핸디캡 라인업과 화끈한 공격 골프로 2027 시즌에 나섭니다.',
       '/assets/emblem-red-phoenix.png', '#9b1c22', '#b5464c', '#991b22', '#fbf0f0', '#e7c5c7',
     ],
     [
       'black-tortoises', 'Black Tortoises', '현무', '玄武',
       'Team D · Guardian of the North', 'D팀 · 북방의 수호신', 'Water & Winter Stillness', '수(水) · 겨울의 고요',
-      4, 1, 6, 0, 2, '(1 - 6)', null, 'Kiho Choi', 'Tijeras Creek Golf Club',
+      4, 0, 0, 0, 0, '(0 - 0)', null, 'Kiho Choi', 'Tijeras Creek Golf Club',
       'Unshakable patience, ironclad short game.', '흔들리지 않는 인내, 철벽 같은 쇼트게임.',
       'Team D — Rooted in Hyeonmu, Captain Kiho Choi and the Black Tortoises boast the lowest counting average handicap in the league with Paul Kim and JJ Kang anchoring the top.',
-      'D팀(현무) — 최기호 주장이 이끄는 블랙 토터스는 김폴·강제이제이 등 리그 최고 수준의 균형 잡힌 평균 핸디캡과 탄탄한 쇼트게임이 강점입니다.',
+      'D팀(현무) — 최기호 주장이 이끄는 블랙 토터스는 김폴·강제이제이 등 리그 최고 수준의 균형 잡힌 평균 핸디캡으로 2027 시즌에 도전합니다.',
       '/assets/emblem-black-tortoise.png', '#1d2833', '#4c5763', '#1d2731', '#f0f2f4', '#cdd3d9',
     ],
   ];
@@ -360,18 +360,12 @@ export function seedDatabase() {
       i % 5 === 1,
     );
 
-    const basePar = 72;
-    const targetAvg = Math.round(basePar + m.handicap * 0.9 - 2.5);
-    const r1 = Math.max(66, targetAvg + (rank % 3) - 1);
-    const r2 = Math.max(66, targetAvg + ((rank + 1) % 3) - 1);
-    const r3 = Math.max(66, targetAvg + ((rank + 2) % 3) - 1);
-    const r4 = Math.max(65, targetAvg - (rank === 1 ? 3 : 1));
-    const roundScores = [r1, r2, r3, r4];
-    const total = r1 + r2 + r3 + r4;
-    const toPar = total - 288;
-    const avgScore = Number((total / 4).toFixed(1));
-    const bestRound = Math.min(...roundScores);
-    const birdies = Math.max(3, Math.round(23 - m.handicap * 0.95));
+    const roundScores: number[] = [];
+    const total = 0;
+    const toPar = 0;
+    const avgScore = 0;
+    const bestRound = 0;
+    const birdies = 0;
 
     const role: 'admin' | 'captain' | 'member' = m.isAdmin
       ? 'admin'
@@ -421,7 +415,7 @@ export function seedDatabase() {
       joinedYear,
       photo,
       m.handicap,
-      4,
+      0,
       total,
       toPar,
       avgScore,

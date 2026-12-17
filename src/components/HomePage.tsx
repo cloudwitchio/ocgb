@@ -189,7 +189,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       className="group hover:bg-[#f4eee0]/80 transition-colors cursor-pointer"
                     >
                       <td className="py-2.5 pl-1.5">
-                        {team.rank === 1 ? (
+                        {team.rank === 1 && team.points > 0 ? (
                           <span className="inline-flex items-center justify-center w-6 h-5 rounded-[3px] bg-[#9b1c22] text-white text-[12px] font-extrabold">
                             {team.rank}
                           </span>
@@ -222,7 +222,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       </td>
                       <td
                         className={`py-2.5 pr-1.5 text-right text-[14.5px] font-extrabold ${
-                          team.rank === 1 ? 'text-[#9b1c22]' : 'text-[#0e2847]'
+                          team.rank === 1 && team.points > 0 ? 'text-[#9b1c22]' : 'text-[#0e2847]'
                         }`}
                       >
                         {team.points}
@@ -270,7 +270,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         className="group hover:bg-[#f4eee0]/80 transition-colors cursor-pointer"
                       >
                         <td className="py-2 pl-1">
-                          {player.rank === 1 ? (
+                          {player.rank === 1 && player.rounds > 0 ? (
                             <span className="inline-flex items-center justify-center w-5 h-5 rounded-[3px] bg-[#9b1c22] text-white text-[11.5px] font-extrabold">
                               {player.rank}
                             </span>
@@ -303,8 +303,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                         <td className="py-2 text-center text-[12.5px] font-bold text-[#0e2847]">
                           {player.total}
                         </td>
-                        <td className="py-2 pr-1 text-right text-[13.5px] font-extrabold text-[#9b1c22] whitespace-nowrap">
-                          {formatToPar(player.toPar)}
+                        <td
+                          className={`py-2 pr-1 text-right text-[13.5px] font-extrabold whitespace-nowrap ${
+                            player.rounds > 0 && player.toPar < 0 ? 'text-[#9b1c22]' : 'text-[#0e2847]'
+                          }`}
+                        >
+                          {player.rounds > 0 ? formatToPar(player.toPar) : '0'}
                         </td>
                       </tr>
                     );
