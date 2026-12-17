@@ -23,6 +23,7 @@ import {
   type Member,
   type NavTab,
   type NewsSyncLog,
+  type ProLeaderboard,
   type Team,
   type TeamId,
   type Tournament,
@@ -55,6 +56,7 @@ export const App: React.FC = () => {
   const [leadership, setLeadership] = useState<LeadershipMember[]>([]);
   const [milestones, setMilestones] = useState<HistoryMilestone[]>([]);
   const [posts, setPosts] = useState<BoardPost[]>([]);
+  const [proLeaderboards, setProLeaderboards] = useState<ProLeaderboard[]>([]);
   const [lastNewsSync, setLastNewsSync] = useState<NewsSyncLog | null>(null);
   const [donations, setDonations] = useState<Donation[]>([]);
   const [toast, setToast] = useState<string | null>(null);
@@ -97,6 +99,7 @@ export const App: React.FC = () => {
       setLeadership(histRes.leadership);
       setMilestones(histRes.milestones);
       setPosts(boardRes.posts);
+      setProLeaderboards(boardRes.proLeaderboards ?? []);
       setLastNewsSync(boardRes.lastNewsSync);
       setDonations(donRes);
     } finally {
@@ -116,6 +119,7 @@ export const App: React.FC = () => {
   const refreshBoard = useCallback(async () => {
     const boardRes = await api.getBoard();
     setPosts(boardRes.posts);
+    setProLeaderboards(boardRes.proLeaderboards ?? []);
     setLastNewsSync(boardRes.lastNewsSync);
   }, []);
 
@@ -297,6 +301,7 @@ export const App: React.FC = () => {
             <BoardPage
               lang={lang}
               posts={posts}
+              proLeaderboards={proLeaderboards}
               lastNewsSync={lastNewsSync}
               currentUser={currentUser}
               onRefresh={refreshBoard}

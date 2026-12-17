@@ -243,6 +243,17 @@ export function initSchema() {
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
 
+    CREATE TABLE IF NOT EXISTS pro_leaderboards (
+      tour_key TEXT PRIMARY KEY,
+      tour_name TEXT NOT NULL,
+      event_name TEXT NOT NULL,
+      course_name TEXT NOT NULL DEFAULT '',
+      status_text TEXT NOT NULL DEFAULT '',
+      event_date TEXT NOT NULL DEFAULT '',
+      leaders_json TEXT NOT NULL DEFAULT '[]',
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
     CREATE INDEX IF NOT EXISTS idx_members_team ON members(team_id);
     CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
     CREATE INDEX IF NOT EXISTS idx_board_posts_category ON board_posts(category);
@@ -263,5 +274,15 @@ export function initSchema() {
     if (!colNames.has(col)) {
       db.exec(`ALTER TABLE members ADD COLUMN ${col} ${def};`);
     }
+  }
+
+  // Safe additive migration for board_posts news_tag & news_lang
+  const postCols = db.prepare('PRAGMA table_info(board_posts)').all() as { name: string }[];
+  const postColNames = new Set(postCols.map((c) => c.name));
+  if (!postColNames.has('news_tag')) {
+    db.exec("ALTER TABLE board_posts ADD COLUMN news_tag TEXT NOT NULL DEFAULT '';");
+  }
+  if (!postColNames.has('news_lang')) {
+    db.exec("ALTER TABLE board_posts ADD COLUMN news_lang TEXT NOT NULL DEFAULT 'en';");
   }
 }

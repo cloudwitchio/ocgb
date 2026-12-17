@@ -22,8 +22,8 @@ async function main() {
   initSchema();
   seedDatabase();
 
-  // Sync latest external golf news RSS feeds so daily GitHub Actions builds always ship fresh news!
-  const syncRes = await syncExternalGolfNews(4);
+  // Sync latest external KR + US golf news & live Pro Tour leaderboards
+  const syncRes = await syncExternalGolfNews();
   console.log('[Export Static Data] News sync:', syncRes.message);
 
   const teamRows = db.prepare('SELECT * FROM teams ORDER BY rank ASC').all() as Record<
@@ -268,12 +268,30 @@ async function main() {
   const lastNewsSync = db
     .prepare('SELECT ran_at, status, added_count, message FROM news_sync_logs ORDER BY id DESC LIMIT 1')
     .get();
+  const proLeaderboards = (
+    db.prepare('SELECT * FROM pro_leaderboards ORDER BY tour_key ASC').all() as Record<
+      string,
+      unknown
+    >[]
+  ).map((lb) => ({
+    tourKey: String(lb.tour_key),
+    tourName: String(lb.tour_name),
+    eventName: String(lb.event_name),
+    courseName: String(lb.course_name ?? ''),
+    statusText: String(lb.status_text ?? ''),
+    eventDate: String(lb.event_date ?? ''),
+    updatedAt: String(lb.updated_at ?? ''),
+    leaders: JSON.parse(String(lb.leaders_json || '[]')),
+  }));
 
   const board = {
     lastNewsSync: lastNewsSync ?? null,
+    proLeaderboards,
     posts: postRows.map((p) => ({
       id: String(p.id),
       category: String(p.category),
+      newsTag: String(p.news_tag ?? ''),
+      newsLang: String(p.news_lang ?? 'en'),
       title: String(p.title),
       content: String(p.content),
       authorId: p.author_id ? String(p.author_id) : null,

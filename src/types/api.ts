@@ -186,9 +186,30 @@ export interface HistoryMilestone {
   mvpName: string | null;
 }
 
+export interface ProLeaderboardRow {
+  pos: number;
+  player: string;
+  country: string;
+  score: string;
+  rounds: string[];
+}
+
+export interface ProLeaderboard {
+  tourKey: string;
+  tourName: string;
+  eventName: string;
+  courseName: string;
+  statusText: string;
+  eventDate: string;
+  updatedAt: string;
+  leaders: ProLeaderboardRow[];
+}
+
 export interface BoardPost {
   id: string;
   category: string;
+  newsTag?: string;
+  newsLang?: string;
   title: string;
   content: string;
   authorId: string | null;
@@ -234,12 +255,12 @@ interface StaticBundle {
   tournaments: Tournament[];
   gallery: GalleryPhoto[];
   history: { leadership: LeadershipMember[]; milestones: HistoryMilestone[] };
-  board: { lastNewsSync: NewsSyncLog | null; posts: BoardPost[] };
+  board: { lastNewsSync: NewsSyncLog | null; proLeaderboards?: ProLeaderboard[]; posts: BoardPost[] };
   donations?: Donation[];
 }
 
-const STATIC_STORE_KEY = 'ocgb_static_store_v8';
-const STATIC_USER_KEY = 'ocgb_static_user_id_v8';
+const STATIC_STORE_KEY = 'ocgb_static_store_v9';
+const STATIC_USER_KEY = 'ocgb_static_user_id_v9';
 
 let backendModePromise: Promise<'backend' | 'static'> | null = null;
 let staticStoreCache: StaticBundle | null = null;
@@ -867,14 +888,21 @@ export const api = {
       if (params?.category && params.category !== 'all') qs.set('category', params.category);
       if (params?.q) qs.set('q', params.q);
       const suffix = qs.toString() ? `?${qs.toString()}` : '';
-      const res = await request<{ lastNewsSync: NewsSyncLog | null; posts: BoardPost[] }>(
-        `/api/board${suffix}`,
-      );
-      return { ...res, posts: res.posts.map(normalizePost) };
+      const res = await request<{
+        lastNewsSync: NewsSyncLog | null;
+        proLeaderboards?: ProLeaderboard[];
+        posts: BoardPost[];
+      }>(`/api/board${suffix}`);
+      return {
+        lastNewsSync: res.lastNewsSync,
+        proLeaderboards: res.proLeaderboards ?? [],
+        posts: res.posts.map(normalizePost),
+      };
     }
     const store = await loadStaticStore();
     return {
       lastNewsSync: store.board.lastNewsSync,
+      proLeaderboards: store.board.proLeaderboards ?? [],
       posts: store.board.posts.map(normalizePost),
     };
   },

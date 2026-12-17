@@ -1198,12 +1198,30 @@ app.get('/api/board', (req, res) => {
   const lastSync = db
     .prepare('SELECT ran_at, status, added_count, message FROM news_sync_logs ORDER BY id DESC LIMIT 1')
     .get();
+  const proLeaderboards = (
+    db.prepare('SELECT * FROM pro_leaderboards ORDER BY tour_key ASC').all() as Record<
+      string,
+      unknown
+    >[]
+  ).map((lb) => ({
+    tourKey: String(lb.tour_key),
+    tourName: String(lb.tour_name),
+    eventName: String(lb.event_name),
+    courseName: String(lb.course_name ?? ''),
+    statusText: String(lb.status_text ?? ''),
+    eventDate: String(lb.event_date ?? ''),
+    updatedAt: String(lb.updated_at ?? ''),
+    leaders: JSON.parse(String(lb.leaders_json || '[]')),
+  }));
 
   res.json({
     lastNewsSync: lastSync ?? null,
+    proLeaderboards,
     posts: posts.map((p) => ({
       id: String(p.id),
       category: String(p.category),
+      newsTag: String(p.news_tag ?? ''),
+      newsLang: String(p.news_lang ?? 'en'),
       title: String(p.title),
       content: String(p.content),
       authorId: p.author_id ? String(p.author_id) : null,
@@ -1328,7 +1346,7 @@ app.post('/api/board/:id/comments', requireAuth, (req, res) => {
 });
 
 app.post('/api/news/sync', async (_req, res) => {
-  const result = await syncExternalGolfNews(3);
+  const result = await syncExternalGolfNews();
   res.json(result);
 });
 
