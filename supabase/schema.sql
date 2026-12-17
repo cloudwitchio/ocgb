@@ -242,3 +242,19 @@ select
 from auth.users u
 order by u.created_at asc
 on conflict do nothing;
+
+-- 8. Explicit Table Privileges for anon & authenticated roles (required on modern Supabase)
+grant usage on schema public to anon, authenticated;
+
+grant select on public.ocgb_profiles to anon, authenticated;
+grant insert, update on public.ocgb_profiles to authenticated;
+
+grant select on public.ocgb_rsvps to anon, authenticated;
+grant insert, delete on public.ocgb_rsvps to authenticated;
+grant usage, select on sequence public.ocgb_rsvps_id_seq to authenticated;
+
+grant select on public.ocgb_board_posts to anon, authenticated;
+grant insert on public.ocgb_board_posts to authenticated;
+
+grant select on public.ocgb_board_comments to anon, authenticated;
+grant insert on public.ocgb_board_comments to authenticated;
