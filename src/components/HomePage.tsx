@@ -503,8 +503,8 @@ export const HomePage: React.FC<HomePageProps> = ({
               title: lang === 'kr' ? '역대 운영진 · 연혁' : 'History & Leadership',
               desc:
                 lang === 'kr'
-                  ? '1기~4기 역대 회장단 프로필과 사신수 컵 역사'
-                  : 'Past & present executive boards (1st–4th terms)',
+                  ? '2024~2027 역대 회장 및 운영진 프로필과 리그 역사'
+                  : 'Past & present executive boards (2024–2027)',
             },
             {
               tab: 'board' as NavTab,
