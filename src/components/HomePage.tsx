@@ -478,11 +478,14 @@ export const HomePage: React.FC<HomePageProps> = ({
             {
               tab: 'players' as NavTab,
               icon: Users,
-              title: lang === 'kr' ? '정회원 50인 & WITB' : '50 Members & WITB',
+              title:
+                lang === 'kr'
+                  ? `정회원 ${members.length}인 · GHIN & WITB`
+                  : `${members.length} Members · GHIN & WITB`,
               desc:
                 lang === 'kr'
-                  ? '전 회원 프로필 사진과 드라이버·아이언·퍼터 장비 보기'
-                  : 'Inspect all 50 player profiles & full bag setups',
+                  ? '전 회원 GHIN 핸디캡과 드라이버·아이언·퍼터 장비 보기'
+                  : 'Inspect all Oc Golfbang GHIN indexes & full bag setups',
             },
             {
               tab: 'gallery' as NavTab,

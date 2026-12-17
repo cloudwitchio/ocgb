@@ -819,9 +819,9 @@ export const MemberWitbModal: React.FC<MemberWitbModalProps> = ({
 };
 
 const SAMPLE_SCGA_CSV = `GHIN Number,First Name,Last Name,Korean Name,Handicap Index,Expiration Date,Team
-10483001,Daniel,Kim,김다니엘,1.1,2027-12-31,White Tigers
-10483002,Justin,Park,박저스틴,1.7,2027-12-31,Blue Dragons
-10483003,Kevin,Lee,이케빈,2.0,2027-12-31,White Tigers`;
+10483001,Steve,Yang,양스티브,0.2,2027-12-31,White Tigers
+10483002,Donghwan Patrick,Kim,김동환,1.6,2027-12-31,Blue Dragons
+10483003,Sukjoo,Hong,홍석주,2.0,2027-12-31,Red Phoenix`;
 
 interface GhinCsvImportModalProps {
   lang: Lang;

@@ -216,7 +216,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 }) => {
   const tr = TRANSLATIONS[lang];
   const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [email, setEmail] = useState('daniel.kim@ocgbgolf.org');
+  const [email, setEmail] = useState('steve.yang@ocgbgolf.org');
   const [password, setPassword] = useState('ocgb2025');
   const [rememberMe, setRememberMe] = useState(true);
   const [name, setName] = useState('');
@@ -457,22 +457,22 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    setEmail('daniel.kim@ocgbgolf.org');
+                    setEmail('steve.yang@ocgbgolf.org');
                     setPassword('ocgb2025');
                   }}
                   className="py-2 px-2.5 rounded-md bg-white border border-[#d6ccb9] hover:border-[#0e2847] text-[11px] font-bold text-[#0e2847] cursor-pointer"
                 >
-                  Daniel Kim (Admin)
+                  Steve Yang (Admin)
                 </button>
                 <button
                   type="button"
                   onClick={() => {
-                    setEmail('justin.park@ocgbgolf.org');
+                    setEmail('sukjoo.hong@ocgbgolf.org');
                     setPassword('ocgb2025');
                   }}
                   className="py-2 px-2.5 rounded-md bg-white border border-[#d6ccb9] hover:border-[#0e2847] text-[11px] font-bold text-[#0e2847] cursor-pointer"
                 >
-                  Justin Park (Captain)
+                  Sukjoo Hong (Captain)
                 </button>
               </div>
             </div>
