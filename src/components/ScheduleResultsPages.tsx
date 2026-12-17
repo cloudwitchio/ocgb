@@ -7,11 +7,14 @@ import {
   Clock,
   Flag,
   MapPin,
+  Medal,
+  Star,
   Trophy,
   Users,
 } from 'lucide-react';
 import type { Lang } from '../i18n/translations';
 import { formatToPar, type Team, type Tournament } from '../types/api';
+import { MONTHS_LIST, RESULTS_2026, type ScoreRow2026 } from '../data/results2026';
 
 interface SchedulePageProps {
   lang: Lang;
@@ -184,158 +187,537 @@ interface ResultsPageProps {
 
 export const ResultsPage: React.FC<ResultsPageProps> = ({ lang, teams, tournaments }) => {
   const teamMap = useMemo(() => new Map(teams.map((t) => [t.id, t])), [teams]);
-  const completed = useMemo(
+  const completed2027 = useMemo(
     () => [...tournaments.filter((t) => t.status === 'completed')].reverse(),
     [tournaments],
   );
-  const [activeId, setActiveId] = useState(completed[0]?.id ?? 't4-coto-de-caza');
+  const [seasonTab, setSeasonTab] = useState<'2026' | '2027'>('2026');
+  const [selectedMonth2026, setSelectedMonth2026] = useState<number>(
+    RESULTS_2026[RESULTS_2026.length - 1]?.month ?? 1,
+  );
+  const [sortMode2026, setSortMode2026] = useState<'net' | 'gross' | 'teetime'>('net');
+  const [activeId2027, setActiveId2027] = useState(completed2027[0]?.id ?? '');
+
+  const results2026Map = useMemo(
+    () => new Map(RESULTS_2026.map((r) => [r.month, r])),
+    [],
+  );
+  const current2026 = results2026Map.get(selectedMonth2026) ?? RESULTS_2026[0];
+
+  const sorted2026Scores = useMemo<ScoreRow2026[]>(() => {
+    if (!current2026) return [];
+    const list = [...current2026.scores];
+    if (sortMode2026 === 'teetime') return list;
+    if (sortMode2026 === 'gross') {
+      return list.sort((a, b) => a.grossScore - b.grossScore || (a.netScore ?? 999) - (b.netScore ?? 999));
+    }
+    // Default: sort by Net score ascending (official award winners on top when tied)
+    return list.sort((a, b) => {
+      if (a.netScore === null && b.netScore === null) return a.grossScore - b.grossScore;
+      if (a.netScore === null) return 1;
+      if (b.netScore === null) return -1;
+      if (a.netScore !== b.netScore) return a.netScore - b.netScore;
+      if (a.award === 'net2') return -1;
+      if (b.award === 'net2') return 1;
+      return a.grossScore - b.grossScore;
+    });
+  }, [current2026, sortMode2026]);
+
+  const formatSigned = (n: number, decimals = 0) => {
+    const fixed = decimals > 0 ? n.toFixed(decimals) : String(n);
+    if (n > 0) return `+${fixed}`;
+    if (n === 0) return 'E';
+    return fixed;
+  };
 
   return (
     <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28">
-      <div className="mb-6">
-        <span className="block w-9 h-[3px] bg-[#9b1c22] rounded-full mb-2" />
-        <h1 className="font-editorial italic font-extrabold text-3xl sm:text-4xl text-[#0e2847]">
-          {lang === 'kr' ? '2027 토너먼트 경기 결과' : '2027 Tournament Results'}
-        </h1>
-        <p className="text-sm text-[#39506a] mt-1 font-medium">
-          {lang === 'kr'
-            ? '완료된 정규 토너먼트의 최종 스코어카드, 팀 우승 및 개인 메달리스트 기록입니다.'
-            : 'Official final scorecards, team champions, and individual medalists across Orange County.'}
-        </p>
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <span className="block w-9 h-[3px] bg-[#9b1c22] rounded-full mb-2" />
+          <h1 className="font-editorial italic font-extrabold text-3xl sm:text-4xl text-[#0e2847]">
+            {lang === 'kr' ? '토너먼트 경기 결과' : 'Tournament Results'}
+          </h1>
+          <p className="text-sm text-[#39506a] mt-1 font-medium">
+            {seasonTab === '2026'
+              ? lang === 'kr'
+                ? '2026 시즌 월별 개인 스트로크 플레이 공식 스코어카드 (Gross & Net) 기록입니다.'
+                : '2026 Season monthly individual stroke-play official Gross & Net scorecards.'
+              : lang === 'kr'
+                ? '2027 시즌 4팀 리그 토너먼트 최종 스코어카드, 팀 우승 및 개인 메달리스트 기록입니다.'
+                : '2027 Season 4-team league official final scorecards, team champions, and individual medalists.'}
+          </p>
+        </div>
       </div>
 
-      <div className="space-y-5">
-        {completed.map((t) => {
-          const champTeam = t.teamChampionId ? teamMap.get(t.teamChampionId) : null;
-          const isOpen = activeId === t.id;
-          return (
-            <div key={t.id} className="ocgb-card rounded-[9px] overflow-hidden">
-              <button
-                type="button"
-                onClick={() => setActiveId(isOpen ? '' : t.id)}
-                className="w-full text-left bg-gradient-to-r from-[#0c2340] to-[#133259] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-4 cursor-pointer"
-              >
+      {/* Season Year Tabs: 2026 (Individual Stroke Play) vs 2027 (4-Team League) */}
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:max-w-lg">
+        <button
+          type="button"
+          onClick={() => setSeasonTab('2026')}
+          className={`min-h-[52px] px-4 py-2.5 rounded-xl border-2 flex items-center justify-center gap-2 font-extrabold text-sm transition-all cursor-pointer ${
+            seasonTab === '2026'
+              ? 'bg-[#0c2340] text-white border-[#0c2340] shadow-md'
+              : 'bg-white text-[#0e2847] border-[#d6ccb9] hover:border-[#0e2847]'
+          }`}
+        >
+          <Trophy
+            className={`w-4 h-4 shrink-0 ${
+              seasonTab === '2026' ? 'text-[#e6c98a]' : 'text-[#9b1c22]'
+            }`}
+          />
+          <span>{lang === 'kr' ? '2026 시즌 (개인전)' : '2026 Season (Individual)'}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSeasonTab('2027')}
+          className={`min-h-[52px] px-4 py-2.5 rounded-xl border-2 flex items-center justify-center gap-2 font-extrabold text-sm transition-all cursor-pointer ${
+            seasonTab === '2027'
+              ? 'bg-[#9b1c22] text-white border-[#9b1c22] shadow-md'
+              : 'bg-white text-[#0e2847] border-[#d6ccb9] hover:border-[#9b1c22]'
+          }`}
+        >
+          <Award
+            className={`w-4 h-4 shrink-0 ${
+              seasonTab === '2027' ? 'text-[#f1d9a4]' : 'text-[#9b1c22]'
+            }`}
+          />
+          <span>{lang === 'kr' ? '2027 시즌 (4팀 리그)' : '2027 Season (4-Team)'}</span>
+        </button>
+      </div>
+
+      {/* =====================================================================
+          2026 SEASON TAB: MONTHLY INDIVIDUAL STROKE PLAY (JAN – DEC)
+         ===================================================================== */}
+      {seasonTab === '2026' && (
+        <div className="space-y-6">
+          {/* 12-Month Selector Strip */}
+          <div className="ocgb-card rounded-xl p-3.5">
+            <div className="text-[11px] font-extrabold tracking-wider uppercase text-[#55677d] mb-2.5 px-1">
+              {lang === 'kr'
+                ? `2026년 월별 정기전 선택 (${RESULTS_2026.length} / 12개월 등록 완료)`
+                : `Select 2026 Monthly Tournament (${RESULTS_2026.length} of 12 Months Recorded)`}
+            </div>
+            <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1.5">
+              {MONTHS_LIST.map((m) => {
+                const hasData = results2026Map.has(m.month);
+                const isSelected = selectedMonth2026 === m.month && hasData;
+                return (
+                  <button
+                    key={m.month}
+                    type="button"
+                    disabled={!hasData}
+                    onClick={() => hasData && setSelectedMonth2026(m.month)}
+                    className={`min-h-[42px] px-2 py-1.5 rounded-lg text-xs font-extrabold transition-all flex flex-col items-center justify-center ${
+                      isSelected
+                        ? 'bg-[#9b1c22] text-white shadow-sm cursor-pointer'
+                        : hasData
+                          ? 'bg-[#0e2847] text-white hover:bg-[#193b63] cursor-pointer'
+                          : 'bg-[#f4efe4] text-[#9aa8b8] border border-dashed border-[#dcd3c2] cursor-not-allowed'
+                    }`}
+                  >
+                    <span>{lang === 'kr' ? m.kr : m.en}</span>
+                    {hasData && (
+                      <span className="text-[9px] font-bold opacity-85">
+                        {lang === 'kr' ? '완료' : 'Final'}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {current2026 && (
+            <div className="ocgb-card rounded-[11px] overflow-hidden">
+              {/* Tournament Header Banner */}
+              <div className="bg-gradient-to-r from-[#0c2340] to-[#15365f] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-[#e6c98a] uppercase">
                     <Calendar className="w-3.5 h-3.5" />
                     <span>
-                      #{t.number} &bull; {lang === 'kr' ? t.fullDateKr : t.fullDate}
+                      {lang === 'kr' ? current2026.dateLabelKr : current2026.dateLabelEn} &bull;{' '}
+                      {lang === 'kr' ? current2026.formatKr : current2026.formatEn}
                     </span>
                   </div>
-                  <h2 className="font-editorial italic font-bold text-2xl mt-0.5">
-                    {lang === 'kr' ? t.nameKr : t.name}
+                  <h2 className="font-editorial italic font-bold text-2xl sm:text-3xl mt-1">
+                    {lang === 'kr' ? current2026.courseKr : current2026.courseEn}
                   </h2>
-                  <p className="text-xs text-white/75 mt-0.5">
-                    {t.course} &middot; {t.location} (Par {t.par})
+                  <p className="text-xs text-white/80 mt-0.5 flex items-center gap-3 flex-wrap">
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5 text-[#e6c98a]" />
+                      {current2026.location}
+                    </span>
+                    <span>&bull; Par {current2026.par}</span>
+                    <span>
+                      &bull; {current2026.scores.length} {lang === 'kr' ? '명 참가' : 'Players'}
+                    </span>
                   </p>
                 </div>
+              </div>
 
-                <div className="flex flex-wrap items-center gap-4">
-                  {champTeam && (
-                    <div className="flex items-center gap-2 bg-white/10 rounded-md px-3 py-1.5">
-                      <img
-                        src={champTeam.emblem}
-                        alt={champTeam.name}
-                        className="w-7 h-7 object-contain bg-white rounded-full p-0.5"
-                      />
-                      <div>
-                        <div className="text-[9.5px] uppercase tracking-wider text-white/70 font-bold">
-                          {lang === 'kr' ? '팀 우승' : 'Team Champion'}
-                        </div>
-                        <div className="text-xs font-extrabold">
-                          {lang === 'kr' ? champTeam.koreanName : champTeam.name}
-                        </div>
-                      </div>
+              {/* Official Podium Winners Strip (Net 1st, Net 2nd, Gross 1st) */}
+              <div className="p-4 sm:p-5 bg-[#faf6ed] border-b border-[#e5decb] grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div className="rounded-xl bg-white border-2 border-emerald-600/40 px-4 py-3 flex items-center gap-3 shadow-xs">
+                  <div className="w-10 h-10 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                    <Trophy className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-emerald-700">
+                      {lang === 'kr' ? 'NET 1위 · 네트 우승' : 'NET 1ST · CHAMPION'}
                     </div>
-                  )}
-                  {t.individualChampion && (
-                    <div className="flex items-center gap-2 bg-white/10 rounded-md px-3 py-1.5">
-                      <Award className="w-5 h-5 text-[#e6c98a]" />
-                      <div>
-                        <div className="text-[9.5px] uppercase tracking-wider text-white/70 font-bold">
-                          {lang === 'kr' ? '개인 우승' : 'Medalist'}
-                        </div>
-                        <div className="text-xs font-extrabold">
-                          {t.individualChampion.name} ({formatToPar(t.individualChampion.toPar)})
-                        </div>
-                      </div>
+                    <div className="text-base font-extrabold text-[#0e2847]">
+                      {current2026.awards.net1.player}
                     </div>
-                  )}
+                    <div className="text-xs font-bold text-[#4a6078]">
+                      {current2026.awards.net1.scoreLabel}
+                    </div>
+                  </div>
                 </div>
-              </button>
 
-              {isOpen && (
-                <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  <div className="lg:col-span-7">
-                    <h3 className="font-condensed font-bold text-base tracking-[0.07em] uppercase text-[#0e2847] mb-3 flex items-center gap-2">
-                      <Trophy className="w-4 h-4 text-[#9b1c22]" />
-                      {lang === 'kr' ? '상위 성적' : 'Top Individual Finishers'}
-                    </h3>
-                    <table className="w-full text-left border-collapse">
-                      <thead>
-                        <tr className="border-b border-[#e5decb] text-[10.5px] font-bold tracking-wider text-[#55677d] uppercase">
-                          <th className="py-2 w-10">POS</th>
-                          <th className="py-2">{lang === 'kr' ? '선수' : 'PLAYER'}</th>
-                          <th className="py-2">{lang === 'kr' ? '팀' : 'TEAM'}</th>
-                          <th className="py-2 text-center">{lang === 'kr' ? '타수' : 'SCORE'}</th>
-                          <th className="py-2 text-right">{lang === 'kr' ? '파 대비' : 'TO PAR'}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#ede6d7]">
-                        {t.topScores.map((row) => {
-                          const team = teamMap.get(row.teamId);
-                          return (
-                            <tr key={`${t.id}-${row.player}`}>
-                              <td className="py-2.5 text-xs font-extrabold text-[#0e2847]">
-                                {row.rank}
-                              </td>
-                              <td className="py-2.5 text-sm font-bold text-[#0e2847]">
+                {current2026.awards.net2 && (
+                  <div className="rounded-xl bg-white border-2 border-amber-500/45 px-4 py-3 flex items-center gap-3 shadow-xs">
+                    <div className="w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center shrink-0">
+                      <Medal className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-amber-700">
+                        {lang === 'kr' ? 'NET 2위 · 네트 준우승' : 'NET 2ND · RUNNER-UP'}
+                      </div>
+                      <div className="text-base font-extrabold text-[#0e2847]">
+                        {current2026.awards.net2.player}
+                      </div>
+                      <div className="text-xs font-bold text-[#4a6078]">
+                        {current2026.awards.net2.scoreLabel}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div className="rounded-xl bg-white border-2 border-[#9b1c22]/40 px-4 py-3 flex items-center gap-3 shadow-xs">
+                  <div className="w-10 h-10 rounded-full bg-[#9b1c22] text-white flex items-center justify-center shrink-0">
+                    <Award className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#9b1c22]">
+                      {lang === 'kr' ? 'GROSS 1위 · 메달리스트' : 'GROSS 1ST · MEDALIST'}
+                    </div>
+                    <div className="text-base font-extrabold text-[#0e2847]">
+                      {current2026.awards.gross1.player}
+                    </div>
+                    <div className="text-xs font-bold text-[#4a6078]">
+                      {current2026.awards.gross1.scoreLabel}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Sort Controls Bar */}
+              <div className="px-5 py-3 bg-white border-b border-[#ece5d6] flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs font-extrabold text-[#0e2847]">
+                  {lang === 'kr' ? '전체 참가자 공식 스코어표' : 'Official Full Field Scorecard'}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {(
+                    [
+                      { id: 'net', label: lang === 'kr' ? 'Net 순위순' : 'Sort by Net' },
+                      { id: 'gross', label: lang === 'kr' ? 'Gross 순위순' : 'Sort by Gross' },
+                      { id: 'teetime', label: lang === 'kr' ? '티타임 조별' : 'By Tee Time' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setSortMode2026(opt.id)}
+                      className={`px-3 py-1 rounded-md text-xs font-extrabold cursor-pointer transition-colors ${
+                        sortMode2026 === opt.id
+                          ? 'bg-[#0c2340] text-white'
+                          : 'bg-[#f6f1e6] text-[#2c435e] hover:bg-[#eae2d1]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Full Scorecard Table */}
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse min-w-[640px]">
+                  <thead>
+                    <tr className="bg-[#f8f3e8] border-b border-[#e2d9c6] text-[11px] font-extrabold tracking-wider text-[#4d6278] uppercase">
+                      <th className="py-3 pl-5 w-14 text-center">
+                        {sortMode2026 === 'teetime' ? '#' : lang === 'kr' ? '순위' : 'RANK'}
+                      </th>
+                      <th className="py-3 w-20 text-center">
+                        {lang === 'kr' ? '티타임' : 'TEE TIME'}
+                      </th>
+                      <th className="py-3">{lang === 'kr' ? '선수명' : 'PLAYER'}</th>
+                      <th className="py-3 text-center">
+                        {lang === 'kr' ? 'GROSS (오버파)' : 'GROSS (+/-)'}
+                      </th>
+                      <th className="py-3 text-center">HCP INDEX</th>
+                      <th className="py-3 text-center">COURSE HCP</th>
+                      <th className="py-3 pr-5 text-right">NET SCORE</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#ede6d7]">
+                    {sorted2026Scores.map((row, idx) => {
+                      const isNet1 = row.award === 'net1';
+                      const isNet2 = row.award === 'net2';
+                      const isGross1 = row.award === 'gross1';
+                      return (
+                        <tr
+                          key={`${row.teeTime}-${row.player}`}
+                          className={`transition-colors hover:bg-[#f7f2e7]/80 ${
+                            isNet1
+                              ? 'bg-emerald-50/75'
+                              : isNet2
+                                ? 'bg-amber-50/75'
+                                : isGross1
+                                  ? 'bg-rose-50/55'
+                                  : 'bg-white'
+                          }`}
+                        >
+                          <td className="py-3 pl-5 text-center text-xs font-extrabold text-[#0e2847] tabular-nums">
+                            {sortMode2026 === 'net' && row.netScore === null ? '—' : idx + 1}
+                          </td>
+                          <td className="py-3 text-center text-xs font-bold text-[#5a6f86] tabular-nums">
+                            {row.teeTime}
+                          </td>
+                          <td className="py-3">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-[14.5px] font-bold text-[#0e2847]">
                                 {row.player}
-                              </td>
-                              <td className="py-2.5">
-                                {team && (
-                                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#384e68]">
-                                    <img
-                                      src={team.emblem}
-                                      alt=""
-                                      className="w-5 h-5 object-contain"
-                                    />
-                                    {lang === 'kr' ? team.koreanName : team.name}
-                                  </span>
-                                )}
-                              </td>
-                              <td className="py-2.5 text-center text-sm font-bold text-[#0e2847]">
-                                {row.score}
-                              </td>
-                              <td className="py-2.5 text-right text-sm font-extrabold text-[#9b1c22]">
-                                {formatToPar(row.toPar)}
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div className="lg:col-span-5 bg-[#faf7ef] border border-[#e5decb] rounded-lg p-4">
-                    <h3 className="font-condensed font-bold text-base tracking-[0.07em] uppercase text-[#0e2847] mb-2.5">
-                      {lang === 'kr' ? '대회 하이라이트' : 'Tournament Recap & Highlights'}
-                    </h3>
-                    <ul className="space-y-2 text-sm text-[#2d435e]">
-                      {t.highlights.map((h, i) => (
-                        <li key={i} className="flex items-start gap-2">
-                          <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#9b1c22] shrink-0" />
-                          <span>{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              )}
+                              </span>
+                              {row.star && (
+                                <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400 shrink-0" />
+                              )}
+                              {isNet1 && (
+                                <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-extrabold">
+                                  {lang === 'kr' ? 'Net 1위' : 'NET 1ST'}
+                                </span>
+                              )}
+                              {isNet2 && (
+                                <span className="px-2 py-0.5 rounded bg-amber-500 text-white text-[10px] font-extrabold">
+                                  {lang === 'kr' ? 'Net 2위' : 'NET 2ND'}
+                                </span>
+                              )}
+                              {isGross1 && (
+                                <span className="px-2 py-0.5 rounded bg-[#9b1c22] text-white text-[10px] font-extrabold">
+                                  {lang === 'kr' ? 'Gross 1위' : 'GROSS 1ST'}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="py-3 text-center">
+                            <span
+                              className={`inline-block px-2.5 py-0.5 rounded text-sm font-extrabold tabular-nums ${
+                                isGross1
+                                  ? 'bg-[#9b1c22] text-white'
+                                  : 'text-[#0e2847]'
+                              }`}
+                            >
+                              {formatSigned(row.grossScore)}
+                            </span>
+                          </td>
+                          <td className="py-3 text-center text-xs font-semibold text-[#4e647b] tabular-nums">
+                            {row.hcpIndex === null ? (
+                              <span className="px-2 py-0.5 rounded bg-[#ede7da] text-[#6d7f93] text-[10px] font-extrabold">
+                                NH
+                              </span>
+                            ) : (
+                              row.hcpIndex.toFixed(1)
+                            )}
+                          </td>
+                          <td className="py-3 text-center text-xs font-bold text-[#2b425c] tabular-nums">
+                            {row.courseHcp === null ? 'NH' : row.courseHcp.toFixed(1)}
+                          </td>
+                          <td className="py-3 pr-5 text-right">
+                            {row.netScore === null ? (
+                              <span className="text-xs font-bold text-[#8b9aab]">NH</span>
+                            ) : (
+                              <span
+                                className={`inline-block px-2.5 py-0.5 rounded text-sm font-extrabold tabular-nums ${
+                                  isNet1
+                                    ? 'bg-emerald-600 text-white'
+                                    : isNet2
+                                      ? 'bg-amber-500 text-white'
+                                      : row.netScore < 0
+                                        ? 'text-emerald-700'
+                                        : 'text-[#0e2847]'
+                                }`}
+                              >
+                                {formatSigned(row.netScore, 1)}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          );
-        })}
-      </div>
+          )}
+        </div>
+      )}
+
+      {/* =====================================================================
+          2027 SEASON TAB: 4-TEAM GUARDIAN CUP LEAGUE RESULTS
+         ===================================================================== */}
+      {seasonTab === '2027' && (
+        <div className="space-y-5">
+          {completed2027.length === 0 ? (
+            <div className="ocgb-card rounded-xl p-10 text-center">
+              <Trophy className="w-10 h-10 text-[#b48a3e] mx-auto mb-3" />
+              <h3 className="font-editorial italic font-bold text-2xl text-[#0e2847]">
+                {lang === 'kr'
+                  ? '2027 시즌 개막전 준비 중 (1월 16일 · Talega)'
+                  : '2027 Season Opener Coming Up (Jan 16 · Talega)'}
+              </h3>
+              <p className="mt-2 text-sm text-[#4c627a] max-w-md mx-auto">
+                {lang === 'kr'
+                  ? '2027년 1월 16일 탈레가 개막전이 종료되면 4팀 리그 경기 결과와 스코어카드가 이곳에 업데이트됩니다.'
+                  : 'Official 4-team league scorecards and champions will be posted here after the Jan 16, 2027 Talega Season Opener.'}
+              </p>
+            </div>
+          ) : (
+            completed2027.map((t) => {
+              const champTeam = t.teamChampionId ? teamMap.get(t.teamChampionId) : null;
+              const isOpen = activeId2027 === t.id;
+              return (
+                <div key={t.id} className="ocgb-card rounded-[9px] overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setActiveId2027(isOpen ? '' : t.id)}
+                    className="w-full text-left bg-gradient-to-r from-[#0c2340] to-[#133259] text-white px-5 py-4 flex flex-wrap items-center justify-between gap-4 cursor-pointer"
+                  >
+                    <div>
+                      <div className="flex items-center gap-2 text-[11px] font-bold tracking-[0.14em] text-[#e6c98a] uppercase">
+                        <Calendar className="w-3.5 h-3.5" />
+                        <span>
+                          #{t.number} &bull; {lang === 'kr' ? t.fullDateKr : t.fullDate}
+                        </span>
+                      </div>
+                      <h2 className="font-editorial italic font-bold text-2xl mt-0.5">
+                        {lang === 'kr' ? t.nameKr : t.name}
+                      </h2>
+                      <p className="text-xs text-white/75 mt-0.5">
+                        {t.course} &middot; {t.location} (Par {t.par})
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-4">
+                      {champTeam && (
+                        <div className="flex items-center gap-2 bg-white/10 rounded-md px-3 py-1.5">
+                          <img
+                            src={champTeam.emblem}
+                            alt={champTeam.name}
+                            className="w-7 h-7 object-contain bg-white rounded-full p-0.5"
+                          />
+                          <div>
+                            <div className="text-[9.5px] uppercase tracking-wider text-white/70 font-bold">
+                              {lang === 'kr' ? '팀 우승' : 'Team Champion'}
+                            </div>
+                            <div className="text-xs font-extrabold">
+                              {lang === 'kr' ? champTeam.koreanName : champTeam.name}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                      {t.individualChampion && (
+                        <div className="flex items-center gap-2 bg-white/10 rounded-md px-3 py-1.5">
+                          <Award className="w-5 h-5 text-[#e6c98a]" />
+                          <div>
+                            <div className="text-[9.5px] uppercase tracking-wider text-white/70 font-bold">
+                              {lang === 'kr' ? '개인 우승' : 'Medalist'}
+                            </div>
+                            <div className="text-xs font-extrabold">
+                              {t.individualChampion.name} ({formatToPar(t.individualChampion.toPar)})
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </button>
+
+                  {isOpen && (
+                    <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                      <div className="lg:col-span-7">
+                        <h3 className="font-condensed font-bold text-base tracking-[0.07em] uppercase text-[#0e2847] mb-3 flex items-center gap-2">
+                          <Trophy className="w-4 h-4 text-[#9b1c22]" />
+                          {lang === 'kr' ? '상위 성적' : 'Top Individual Finishers'}
+                        </h3>
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="border-b border-[#e5decb] text-[10.5px] font-bold tracking-wider text-[#55677d] uppercase">
+                              <th className="py-2 w-10">POS</th>
+                              <th className="py-2">{lang === 'kr' ? '선수' : 'PLAYER'}</th>
+                              <th className="py-2">{lang === 'kr' ? '팀' : 'TEAM'}</th>
+                              <th className="py-2 text-center">{lang === 'kr' ? '타수' : 'SCORE'}</th>
+                              <th className="py-2 text-right">{lang === 'kr' ? '파 대비' : 'TO PAR'}</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-[#ede6d7]">
+                            {t.topScores.map((row) => {
+                              const team = teamMap.get(row.teamId);
+                              return (
+                                <tr key={`${t.id}-${row.player}`}>
+                                  <td className="py-2.5 text-xs font-extrabold text-[#0e2847]">
+                                    {row.rank}
+                                  </td>
+                                  <td className="py-2.5 text-sm font-bold text-[#0e2847]">
+                                    {row.player}
+                                  </td>
+                                  <td className="py-2.5">
+                                    {team && (
+                                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#384e68]">
+                                        <img
+                                          src={team.emblem}
+                                          alt=""
+                                          className="w-5 h-5 object-contain"
+                                        />
+                                        {lang === 'kr' ? team.koreanName : team.name}
+                                      </span>
+                                    )}
+                                  </td>
+                                  <td className="py-2.5 text-center text-sm font-bold text-[#0e2847]">
+                                    {row.score}
+                                  </td>
+                                  <td className="py-2.5 text-right text-sm font-extrabold text-[#9b1c22]">
+                                    {formatToPar(row.toPar)}
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      <div className="lg:col-span-5 bg-[#faf7ef] border border-[#e5decb] rounded-lg p-4">
+                        <h3 className="font-condensed font-bold text-base tracking-[0.07em] uppercase text-[#0e2847] mb-2.5">
+                          {lang === 'kr' ? '대회 하이라이트' : 'Tournament Recap & Highlights'}
+                        </h3>
+                        <ul className="space-y-2 text-sm text-[#2d435e]">
+                          {t.highlights.map((h, i) => (
+                            <li key={i} className="flex items-start gap-2">
+                              <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#9b1c22] shrink-0" />
+                              <span>{h}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
     </div>
   );
 };
