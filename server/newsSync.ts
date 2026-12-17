@@ -357,16 +357,20 @@ export async function syncProTourLeaderboards(): Promise<number> {
   ];
 
   const upsertLb = db.prepare(`
-    INSERT INTO pro_leaderboards (tour_key, tour_name, event_name, course_name, status_text, event_date, leaders_json, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO pro_leaderboards (tour_key, tour_name, event_name, course_name, status_text, event_date, leaders_json, schedule_json, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(tour_key) DO UPDATE SET
       event_name = excluded.event_name,
       course_name = excluded.course_name,
       status_text = excluded.status_text,
       event_date = excluded.event_date,
       leaders_json = excluded.leaders_json,
+      schedule_json = excluded.schedule_json,
       updated_at = excluded.updated_at
   `);
+
+  const MAJOR_RE =
+    /\b(masters tournament|pga championship|u\.s\. open|the open|open championship|u\.s\. women's open|kpmg women's pga|chevron championship|amundi evian|aig women's open|the players championship|tour championship|cme group tour championship|dp world tour championship|ryder cup|solheim cup|presidents cup)\b/i;
 
   const results = await Promise.allSettled(
     tours.map(async (tour) => {
@@ -376,6 +380,13 @@ export async function syncProTourLeaderboards(): Promise<number> {
       });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const json = (await resp.json()) as {
+        leagues?: Array<{
+          calendar?: Array<{
+            label?: string;
+            startDate?: string;
+            endDate?: string;
+          }>;
+        }>;
         events?: Array<{
           name?: string;
           date?: string;
@@ -395,8 +406,33 @@ export async function syncProTourLeaderboards(): Promise<number> {
         }>;
       };
       const ev = json.events?.[0];
-      if (!ev) return false;
-      const comp = ev.competitions?.[0];
+      const cal = json.leagues?.[0]?.calendar ?? [];
+      if (!ev && cal.length === 0) return false;
+
+      const nowMs = Date.now();
+      const schedule = cal
+        .filter((c) => Boolean(c.label && c.startDate))
+        .map((c) => {
+          const startIso = String(c.startDate ?? '');
+          const endIso = String(c.endDate ?? startIso);
+          const startMs = Date.parse(startIso);
+          const endMs = Date.parse(endIso) + 24 * 60 * 60 * 1000;
+          const status: 'completed' | 'live' | 'upcoming' =
+            !Number.isNaN(endMs) && nowMs > endMs
+              ? 'completed'
+              : !Number.isNaN(startMs) && nowMs >= startMs
+                ? 'live'
+                : 'upcoming';
+          return {
+            name: String(c.label ?? '').trim(),
+            startDate: startIso.slice(0, 10),
+            endDate: endIso.slice(0, 10),
+            status,
+            isMajor: MAJOR_RE.test(String(c.label ?? '')),
+          };
+        });
+
+      const comp = ev?.competitions?.[0];
       const leaders = (comp?.competitors ?? []).slice(0, 15).map((c, idx) => ({
         pos: c.order ?? idx + 1,
         player: c.athlete?.displayName ?? 'Unknown',
@@ -411,11 +447,12 @@ export async function syncProTourLeaderboards(): Promise<number> {
       upsertLb.run(
         tour.key,
         tour.name,
-        ev.name ?? `${tour.name} Event`,
+        ev?.name ?? `${tour.name} Season`,
         comp?.venue?.fullName ?? '',
-        ev.status?.type?.detail ?? ev.status?.type?.description ?? 'Scheduled',
-        (ev.date ?? new Date().toISOString()).slice(0, 10),
+        ev?.status?.type?.detail ?? ev?.status?.type?.description ?? 'Scheduled',
+        (ev?.date ?? new Date().toISOString()).slice(0, 10),
         JSON.stringify(leaders),
+        JSON.stringify(schedule),
         new Date().toISOString(),
       );
       return true;

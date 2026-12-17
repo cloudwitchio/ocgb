@@ -251,6 +251,7 @@ export function initSchema() {
       status_text TEXT NOT NULL DEFAULT '',
       event_date TEXT NOT NULL DEFAULT '',
       leaders_json TEXT NOT NULL DEFAULT '[]',
+      schedule_json TEXT NOT NULL DEFAULT '[]',
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
 
@@ -284,5 +285,12 @@ export function initSchema() {
   }
   if (!postColNames.has('news_lang')) {
     db.exec("ALTER TABLE board_posts ADD COLUMN news_lang TEXT NOT NULL DEFAULT 'en';");
+  }
+
+  // Safe additive migration for pro_leaderboards schedule_json
+  const lbCols = db.prepare('PRAGMA table_info(pro_leaderboards)').all() as { name: string }[];
+  const lbColNames = new Set(lbCols.map((c) => c.name));
+  if (!lbColNames.has('schedule_json')) {
+    db.exec("ALTER TABLE pro_leaderboards ADD COLUMN schedule_json TEXT NOT NULL DEFAULT '[]';");
   }
 }

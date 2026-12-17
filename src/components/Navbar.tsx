@@ -91,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Desktop Navigation */}
           <nav
-            className="hidden xl:flex items-center gap-4 2xl:gap-5"
+            className="hidden xl:flex items-center gap-3 2xl:gap-4"
             aria-label="Primary Navigation"
           >
             {ALL_TABS.map((tabId) => {
@@ -101,7 +101,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   key={tabId}
                   type="button"
                   onClick={() => handleSelect(tabId)}
-                  className={`relative py-2 text-[13.5px] font-bold tracking-tight transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`relative py-2 text-[12.5px] 2xl:text-[13.5px] font-bold tracking-tight transition-colors cursor-pointer whitespace-nowrap ${
                     isActive
                       ? 'text-[#9b1c22]'
                       : 'text-[#142c4a] hover:text-[#9b1c22]'

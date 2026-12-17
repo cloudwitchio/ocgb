@@ -194,6 +194,14 @@ export interface ProLeaderboardRow {
   rounds: string[];
 }
 
+export interface ProTourScheduleItem {
+  name: string;
+  startDate: string;
+  endDate: string;
+  status: 'completed' | 'live' | 'upcoming';
+  isMajor: boolean;
+}
+
 export interface ProLeaderboard {
   tourKey: string;
   tourName: string;
@@ -203,6 +211,7 @@ export interface ProLeaderboard {
   eventDate: string;
   updatedAt: string;
   leaders: ProLeaderboardRow[];
+  schedule?: ProTourScheduleItem[];
 }
 
 export interface BoardPost {

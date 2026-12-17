@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T18:24:04.590Z",
+  "generatedAt": "2026-12-17T18:57:54.110Z",
   "teams": [
     {
       "id": "white-tigers",
@@ -2822,10 +2822,10 @@
   },
   "board": {
     "lastNewsSync": {
-      "ran_at": "2026-12-17T18:24:04.586Z",
+      "ran_at": "2026-12-17T18:57:54.098Z",
       "status": "partial",
-      "added_count": 64,
-      "message": "Checked 16 direct KR/US golf media feeds (13 ok), synced 64 full-text articles (64 new) & 3 pro leaderboards."
+      "added_count": 5,
+      "message": "Checked 16 direct KR/US golf media feeds (13 ok), synced 64 full-text articles (5 new) & 3 pro leaderboards."
     },
     "proLeaderboards": [
       {
@@ -2835,8 +2835,241 @@
         "courseName": "",
         "statusText": "Scheduled",
         "eventDate": "2027-01-21",
-        "updatedAt": "2026-12-17T18:24:02.679Z",
-        "leaders": []
+        "updatedAt": "2026-12-17T18:57:51.402Z",
+        "leaders": [],
+        "schedule": [
+          {
+            "name": "BMW Australian PGA Championship",
+            "startDate": "2026-11-26",
+            "endDate": "2026-11-29",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "Capital.com Australian Open",
+            "startDate": "2026-12-03",
+            "endDate": "2026-12-06",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Nedbank Golf Challenge",
+            "startDate": "2026-12-03",
+            "endDate": "2026-12-06",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "AfrAsia Bank Mauritius Open",
+            "startDate": "2026-12-10",
+            "endDate": "2026-12-13",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Team Cup",
+            "startDate": "2027-01-15",
+            "endDate": "2027-01-17",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Hero Dubai Desert Classic",
+            "startDate": "2027-01-21",
+            "endDate": "2027-01-24",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Bapco Energies Bahrain Championship",
+            "startDate": "2027-01-28",
+            "endDate": "2027-01-31",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Qatar Masters",
+            "startDate": "2027-02-03",
+            "endDate": "2027-02-06",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Magical Kenya Open",
+            "startDate": "2027-02-18",
+            "endDate": "2027-02-21",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Alfred Dunhill Championship",
+            "startDate": "2027-02-25",
+            "endDate": "2027-02-28",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Investec SA Open Championship",
+            "startDate": "2027-03-04",
+            "endDate": "2027-03-07",
+            "status": "upcoming",
+            "isMajor": true
+          },
+          {
+            "name": "Joburg Open",
+            "startDate": "2027-03-11",
+            "endDate": "2027-03-14",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "China Classic",
+            "startDate": "2027-03-25",
+            "endDate": "2027-03-28",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Deutsche Bank Singapore Open",
+            "startDate": "2027-04-15",
+            "endDate": "2027-04-18",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Volvo China Open",
+            "startDate": "2027-04-22",
+            "endDate": "2027-04-25",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Turkish Airlines Open",
+            "startDate": "2027-04-29",
+            "endDate": "2027-05-02",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Estrella Damm Catalunya Championship",
+            "startDate": "2027-05-06",
+            "endDate": "2027-05-09",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Open de Portugal | Cascais - Lisboa",
+            "startDate": "2027-05-13",
+            "endDate": "2027-05-16",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "BMW International Open",
+            "startDate": "2027-05-27",
+            "endDate": "2027-05-30",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Soudal Open",
+            "startDate": "2027-06-03",
+            "endDate": "2027-06-06",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "KLM Open",
+            "startDate": "2027-06-10",
+            "endDate": "2027-06-13",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "DS Automobiles 84° Open d'Italia",
+            "startDate": "2027-06-24",
+            "endDate": "2027-06-27",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Amgen Irish Open",
+            "startDate": "2027-07-01",
+            "endDate": "2027-07-04",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Husqvarna British Masters hosted by Sir Nick Faldo",
+            "startDate": "2027-08-19",
+            "endDate": "2027-08-22",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Omega European Masters",
+            "startDate": "2027-09-02",
+            "endDate": "2027-09-05",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "FedEx Open de France",
+            "startDate": "2027-09-09",
+            "endDate": "2027-09-12",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "BMW PGA Championship",
+            "startDate": "2027-09-23",
+            "endDate": "2027-09-26",
+            "status": "upcoming",
+            "isMajor": true
+          },
+          {
+            "name": "Alfred Dunhill Links Championship",
+            "startDate": "2027-09-30",
+            "endDate": "2027-10-03",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Open de España pres. by Madrid",
+            "startDate": "2027-10-07",
+            "endDate": "2027-10-10",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "DP World India Championship",
+            "startDate": "2027-10-14",
+            "endDate": "2027-10-17",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Hong Kong Open",
+            "startDate": "2027-10-21",
+            "endDate": "2027-10-24",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Abu Dhabi Championship",
+            "startDate": "2027-11-04",
+            "endDate": "2027-11-07",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "DP World Tour Championship",
+            "startDate": "2027-11-11",
+            "endDate": "2027-11-14",
+            "status": "upcoming",
+            "isMajor": true
+          }
+        ]
       },
       {
         "tourKey": "lpga",
@@ -2845,7 +3078,7 @@
         "courseName": "",
         "statusText": "Final",
         "eventDate": "2026-11-19",
-        "updatedAt": "2026-12-17T18:24:02.651Z",
+        "updatedAt": "2026-12-17T18:57:51.486Z",
         "leaders": [
           {
             "pos": 1,
@@ -3027,6 +3260,232 @@
               "-3"
             ]
           }
+        ],
+        "schedule": [
+          {
+            "name": "Hilton Grand Vacations Tournament of Champions",
+            "startDate": "2026-01-29",
+            "endDate": "2026-02-01",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Honda LPGA Thailand",
+            "startDate": "2026-02-19",
+            "endDate": "2026-02-22",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "HSBC Women's World Championship",
+            "startDate": "2026-02-26",
+            "endDate": "2026-03-01",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Blue Bay LPGA",
+            "startDate": "2026-03-05",
+            "endDate": "2026-03-08",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Fortinet Founders Cup",
+            "startDate": "2026-03-19",
+            "endDate": "2026-03-22",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Ford Championship pres. by Wild Horse Pass",
+            "startDate": "2026-03-26",
+            "endDate": "2026-03-29",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Aramco Championship",
+            "startDate": "2026-04-02",
+            "endDate": "2026-04-05",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "JM Eagle LA Championship pres. by Plastpro",
+            "startDate": "2026-04-16",
+            "endDate": "2026-04-19",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "The Chevron Championship",
+            "startDate": "2026-04-23",
+            "endDate": "2026-04-26",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "Riviera Maya Open at Mayakoba",
+            "startDate": "2026-04-30",
+            "endDate": "2026-05-03",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Mizuho Americas Open",
+            "startDate": "2026-05-07",
+            "endDate": "2026-05-10",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Kroger Queen City Championship pres by P&G",
+            "startDate": "2026-05-14",
+            "endDate": "2026-05-17",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "ShopRite LPGA Classic powered by Wakefern",
+            "startDate": "2026-05-29",
+            "endDate": "2026-05-31",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "U.S. Women's Open pres. by Ally",
+            "startDate": "2026-06-04",
+            "endDate": "2026-06-07",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "Dow Championship",
+            "startDate": "2026-06-11",
+            "endDate": "2026-06-14",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Meijer LPGA Classic for Simply Give",
+            "startDate": "2026-06-18",
+            "endDate": "2026-06-21",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "KPMG Women's PGA Championship",
+            "startDate": "2026-06-25",
+            "endDate": "2026-06-28",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "The Amundi Evian Championship",
+            "startDate": "2026-07-09",
+            "endDate": "2026-07-12",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "ISPS HANDA Women's Scottish Open",
+            "startDate": "2026-07-23",
+            "endDate": "2026-07-26",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "AIG Women's Open",
+            "startDate": "2026-07-30",
+            "endDate": "2026-08-02",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "The Standard Portland Classic",
+            "startDate": "2026-08-13",
+            "endDate": "2026-08-16",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "CPKC Women's Open",
+            "startDate": "2026-08-20",
+            "endDate": "2026-08-23",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "FM Championship",
+            "startDate": "2026-08-27",
+            "endDate": "2026-08-30",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Solheim Cup",
+            "startDate": "2026-09-11",
+            "endDate": "2026-09-13",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "Walmart NW Arkansas Championship pres. by P&G",
+            "startDate": "2026-09-25",
+            "endDate": "2026-09-27",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "LOTTE Championship pres. by Hoakalei",
+            "startDate": "2026-10-01",
+            "endDate": "2026-10-04",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Buick LPGA Shanghai",
+            "startDate": "2026-10-15",
+            "endDate": "2026-10-18",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "BMW Ladies Championship",
+            "startDate": "2026-10-22",
+            "endDate": "2026-10-25",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Maybank Championship",
+            "startDate": "2026-10-29",
+            "endDate": "2026-11-01",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "TOTO Japan Classic",
+            "startDate": "2026-11-05",
+            "endDate": "2026-11-08",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "The ANNIKA driven by Gainbridge at Pelican",
+            "startDate": "2026-11-12",
+            "endDate": "2026-11-15",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "CME Group Tour Championship",
+            "startDate": "2026-11-19",
+            "endDate": "2026-11-22",
+            "status": "completed",
+            "isMajor": true
+          }
         ]
       },
       {
@@ -3036,7 +3495,7 @@
         "courseName": "",
         "statusText": "Final",
         "eventDate": "2026-12-10",
-        "updatedAt": "2026-12-17T18:24:02.664Z",
+        "updatedAt": "2026-12-17T18:57:51.500Z",
         "leaders": [
           {
             "pos": 1,
@@ -3218,6 +3677,351 @@
               "-4"
             ]
           }
+        ],
+        "schedule": [
+          {
+            "name": "The Sentry",
+            "startDate": "2026-01-08",
+            "endDate": "2026-01-11",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Sony Open in Hawaii",
+            "startDate": "2026-01-15",
+            "endDate": "2026-01-18",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "The American Express",
+            "startDate": "2026-01-22",
+            "endDate": "2026-01-25",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Farmers Insurance Open",
+            "startDate": "2026-01-29",
+            "endDate": "2026-02-01",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "WM Phoenix Open",
+            "startDate": "2026-02-05",
+            "endDate": "2026-02-08",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "AT&T Pebble Beach Pro-Am",
+            "startDate": "2026-02-12",
+            "endDate": "2026-02-15",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "The Genesis Invitational",
+            "startDate": "2026-02-19",
+            "endDate": "2026-02-22",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Cognizant Classic in The Palm Beaches",
+            "startDate": "2026-02-26",
+            "endDate": "2026-03-01",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Arnold Palmer Invitational pres. by Mastercard",
+            "startDate": "2026-03-05",
+            "endDate": "2026-03-08",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Puerto Rico Open",
+            "startDate": "2026-03-05",
+            "endDate": "2026-03-08",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "THE PLAYERS Championship",
+            "startDate": "2026-03-12",
+            "endDate": "2026-03-15",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "Valspar Championship",
+            "startDate": "2026-03-19",
+            "endDate": "2026-03-22",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Texas Children's Houston Open",
+            "startDate": "2026-03-26",
+            "endDate": "2026-03-29",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Valero Texas Open",
+            "startDate": "2026-04-02",
+            "endDate": "2026-04-05",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Masters Tournament",
+            "startDate": "2026-04-09",
+            "endDate": "2026-04-12",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "RBC Heritage",
+            "startDate": "2026-04-16",
+            "endDate": "2026-04-19",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Zurich Classic of New Orleans",
+            "startDate": "2026-04-23",
+            "endDate": "2026-04-26",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Cadillac Championship",
+            "startDate": "2026-04-30",
+            "endDate": "2026-05-03",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Truist Championship",
+            "startDate": "2026-05-07",
+            "endDate": "2026-05-10",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "ONEflight Myrtle Beach Classic",
+            "startDate": "2026-05-07",
+            "endDate": "2026-05-10",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "PGA Championship",
+            "startDate": "2026-05-14",
+            "endDate": "2026-05-17",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "THE CJ CUP Byron Nelson",
+            "startDate": "2026-05-21",
+            "endDate": "2026-05-24",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Charles Schwab Challenge",
+            "startDate": "2026-05-28",
+            "endDate": "2026-05-31",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "the Memorial Tournament pres. by Workday",
+            "startDate": "2026-06-04",
+            "endDate": "2026-06-07",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "RBC Canadian Open",
+            "startDate": "2026-06-11",
+            "endDate": "2026-06-14",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "U.S. Open",
+            "startDate": "2026-06-18",
+            "endDate": "2026-06-21",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "Travelers Championship",
+            "startDate": "2026-06-25",
+            "endDate": "2026-06-29",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "John Deere Classic",
+            "startDate": "2026-07-02",
+            "endDate": "2026-07-05",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Genesis Scottish Open",
+            "startDate": "2026-07-09",
+            "endDate": "2026-07-12",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "ISCO Championship",
+            "startDate": "2026-07-09",
+            "endDate": "2026-07-12",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "The Open",
+            "startDate": "2026-07-16",
+            "endDate": "2026-07-19",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "Corales Puntacana Championship",
+            "startDate": "2026-07-16",
+            "endDate": "2026-07-19",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "3M Open",
+            "startDate": "2026-07-23",
+            "endDate": "2026-07-26",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Rocket Classic",
+            "startDate": "2026-07-30",
+            "endDate": "2026-08-02",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Wyndham Championship",
+            "startDate": "2026-08-06",
+            "endDate": "2026-08-09",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "FedEx St. Jude Championship",
+            "startDate": "2026-08-13",
+            "endDate": "2026-08-16",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "BMW Championship",
+            "startDate": "2026-08-20",
+            "endDate": "2026-08-23",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "TOUR Championship",
+            "startDate": "2026-08-27",
+            "endDate": "2026-08-30",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "Biltmore Championship Asheville",
+            "startDate": "2026-09-17",
+            "endDate": "2026-09-20",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Presidents Cup",
+            "startDate": "2026-09-24",
+            "endDate": "2026-09-27",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "Bank of Utah Championship",
+            "startDate": "2026-10-01",
+            "endDate": "2026-10-04",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Baycurrent Classic",
+            "startDate": "2026-10-08",
+            "endDate": "2026-10-11",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Butterfield Bermuda Championship",
+            "startDate": "2026-10-22",
+            "endDate": "2026-10-26",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "VidantaWorld Mexico Open",
+            "startDate": "2026-10-29",
+            "endDate": "2026-11-01",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "World Wide Technology Championship",
+            "startDate": "2026-11-05",
+            "endDate": "2026-11-08",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Austin Championship pres. by Compliance Solutions",
+            "startDate": "2026-11-12",
+            "endDate": "2026-11-16",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "The RSM Classic",
+            "startDate": "2026-11-19",
+            "endDate": "2026-11-23",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Hero World Challenge",
+            "startDate": "2026-12-03",
+            "endDate": "2026-12-06",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "PGA Tour Q-School presented by Korn Ferry",
+            "startDate": "2026-12-10",
+            "endDate": "2026-12-13",
+            "status": "completed",
+            "isMajor": false
+          }
         ]
       }
     ],
@@ -3249,6 +4053,55 @@
             "createdAt": "2026-12-17 18:24:02"
           }
         ]
+      },
+      {
+        "id": "post-gear-1",
+        "category": "gear_witb",
+        "newsTag": "",
+        "newsLang": "en",
+        "title": "2027 시즌 대비 L.A.B. DF3 퍼터 실전 사용기 (강력 추천)",
+        "content": "제로토크 퍼터로 바꾸고 나서 6피트 이내 쇼트퍼트 성공률이 체감상 20% 이상 올라갔습니다. 처음 어드레스할 때만 약간 어색하고, 2라운드 정도 치고 나니 스트로크가 정말 편해지네요. 궁금하신 분들은 1월 16일 탈레가 연습 그린에서 시타해 보세요!",
+        "authorId": "sukjoo-hong",
+        "authorName": "Sukjoo Hong",
+        "authorTeamId": "red-phoenix",
+        "sourceName": null,
+        "sourceUrl": null,
+        "imageUrl": "/assets/gallery-witb.jpg",
+        "isPinned": false,
+        "isAutoNews": false,
+        "views": 51,
+        "publishedAt": "2026-12-10T20:15:00.000Z",
+        "likesCount": 0,
+        "likedByMe": false,
+        "comments": [
+          {
+            "id": "bc-2",
+            "authorName": "Kiho Choi",
+            "content": "토요일 아침 퍼팅그린에서 꼭 시타해 보고 싶습니다!",
+            "createdAt": "2026-12-17 18:24:02"
+          }
+        ]
+      },
+      {
+        "id": "post-review-1",
+        "category": "round_review",
+        "newsTag": "",
+        "newsLang": "en",
+        "title": "Coto de Caza Invitational 65타(-7) 라운드 후기 & 코스 공략 팁",
+        "content": "코토 드 카자 노스 코스는 그린 스피드가 빨라서 오르막 퍼트를 남기는 전략이 주효했습니다.\n\n특히 파5 6번 홀과 14번 홀에서 3번 우드 세컨샷이 잘 맞아주면서 버디 찬스를 많이 만들 수 있었네요. 1월 16일 탈레가 개막전에서도 좋은 라운드 기대합니다!",
+        "authorId": "steve-yang",
+        "authorName": "Steve Yang",
+        "authorTeamId": "blue-dragons",
+        "sourceName": null,
+        "sourceUrl": null,
+        "imageUrl": "/assets/gallery-canyon.jpg",
+        "isPinned": false,
+        "isAutoNews": false,
+        "views": 62,
+        "publishedAt": "2026-11-16T18:30:00.000Z",
+        "likesCount": 0,
+        "likedByMe": false,
+        "comments": []
       },
       {
         "id": "news-d0b78867ab29e2",
@@ -3351,6 +4204,111 @@
         "isAutoNews": true,
         "views": 0,
         "publishedAt": "2026-12-17T18:35:00.000Z",
+        "likesCount": 0,
+        "likedByMe": false,
+        "comments": []
+      },
+      {
+        "id": "news-f6f77f44335b2a",
+        "category": "golf_news",
+        "newsTag": "pga",
+        "newsLang": "en",
+        "title": "McIlroy Starts Work On 2031 Ryder Cup Course North Of Barcelona",
+        "content": "Rory McIlroy has stepped off the fairway and onto the drawing board. The world No. 2 will help architects Gil Hanse and Jim Wagner build the golf course for the 2031 Ryder Cup in Spain. This marks his first venture into golf course design. Ryder Cup Europe and the Camiral Golf Resort announced on Wednesday that preliminary work has already begun. This new layout plans to open in 2029, which is two years before the matches happen. The project sits north of Barcelona on the Costa Brava.\n\nMcIlroy’s involvement brings a unique voice to the architectural team. He has taken part in eight Ryder Cup matches and joined the winning side six times. That experience informs his approach to the layout. “Our goal is to create genuine drama at the Ryder Cup and to design a course that golfers around the world will want to enjoy for years to come,” McIlroy said, according to the Seoul Economic Daily. The Associated Press reported the same details on Wednesday. His company, Firethorn Productions, will also produce a documentary on the building process.\n\nA Rare Perspective for the Design Team\n\nHanse Golf Course Design brings its own heavy hitters to the table. The company designed the Olympic golf venue for the 2016 Rio de Janeiro Games. They also created the East course at PGA Frisco in Texas, which will host the PGA Championship in 2027. This location has previously held the KPMG Women’s PGA Championship as well as the Senior PGA Championship. Hanse sees a specific value in adding McIlroy to the team. “Rory has a perspective that is extremely rare in golf,” Hanse said, per the Seoul Economic Daily. ESPN reported Hanse added that McIlroy “brings a perspective that very few people in golf can offer.”\n\nThe architect noted that McIlroy understands what makes a hole compelling under pressure. He has competed at the top level in every major championship. The design work features a short course plus practice greens at the Camiral resort. The resort was previously known as PGA Catalunya. McIlroy noted his long-standing relationship with the resort’s owner, Denis O’Brien. He also cited his respect for Hanse as a key factor in taking the job.\n\nThe Stakes of the 2031 Project\n\nThis project carries significant weight for the Northern Irishman. He has had other offers to design courses but chose this one for three specific reasons. “It’s a big project to take on as your first dive into this world, but I have a lot of comfort in that I’m doing it with Gil, and it’ll be an educational process for me along the way,” said McIlroy, according to Yahoo Sports . He wants to avoid the path taken by Jack Nicklaus, who captained on a course he designed in 1987. McIlroy told Golfweek he hopes to be playing rather than captaining in 2031. He will be 42 by then, and his fitness remains a key variable for his continued participation.\n\nThe timeline for the 2031 event is tight but clear. The 2027 Ryder Cup will occur at Adare Manor in Ireland. The 2029 matches are set for Hazeltine in Minnesota. The new Spanish course must be ready by 2029 to host the event two years later. McIlroy’s role extends beyond just sketching holes. He will help build the practice facilities and a short course. The goal is to create a venue that remains relevant long after the trophy is lifted. “I’ve had offers before to do courses. The appeal of this one is a combination of three things. It’s working with Gil, an architect that I’ve got to know over the past 10 years that I really respect,” McIlroy said, per Yahoo Sports.\n\nLooking Ahead to Completion\n\nThe design phase is already underway as of Wednesday. The course is scheduled to open in late 2029. This timeline allows for testing and refinement before the 2031 Ryder Cup. The collaboration between a top player and a top architect aims to set a new standard. McIlroy’s history in the blue-and-gold team room gives him insight into the pressure points of the competition. The project represents a shift from his role as a competitor to a creator of the stage itself. The final layout will be a blend of Hanse’s architectural vision and McIlroy’s competitive experience.",
+        "authorId": null,
+        "authorName": "Yahoo Sports Golf",
+        "authorTeamId": null,
+        "sourceName": "Yahoo Sports Golf",
+        "sourceUrl": "https://sports.yahoo.com/golf/articles/mcilroy-starts-2031-ryder-cup-183500506.html",
+        "imageUrl": "https://media.zenfs.com/en/golfer_insight_356/74ec93cc379cdc388b8ac05ec6c5282f.jpg",
+        "isPinned": false,
+        "isAutoNews": true,
+        "views": 0,
+        "publishedAt": "2026-12-17T18:35:00.000Z",
+        "likesCount": 0,
+        "likedByMe": false,
+        "comments": []
+      },
+      {
+        "id": "news-76df618884c964",
+        "category": "golf_news",
+        "newsTag": "pga",
+        "newsLang": "en",
+        "title": "What Brandel Chamblee thinks Scottie Scheffler and Rory McIlroy do better than Tiger Woods and Phil Mickelson",
+        "content": "Brandel Chamblee has outlined how good Scottie Scheffler and Rory McIlroy are for the game of golf, with the pair taking a different stance when it comes to handling the media to Phil Mickelson and Tiger Woods.\n\nScheffler and McIlroy were certainly given incredibly tough acts to follow in their golfing careers, with Woods arguably the greatest player the game has ever seen, and Mickelson potentially his greatest rival.\n\nWoods, in particular, rarely refused to speak to the media after a round. However, it is surely fair to say that he knew exactly how to give lengthy answers that did not actually reveal a lot.\n\nMickelson, meanwhile, has been involved in some interesting press conferences in recent years, particularly when he made his return to the game following a sabbatical at the 2022 US Open and when he faced the media ahead of LIV Golf’s opening event.\n\nBrandel Chamblee praises Scottie Scheffler and Rory McIlroy for the way they handle the media\n\nMany players in the current era are much more willing to peel back the curtain and showcase more of their personalities. This week saw both Scottie Scheffler and Rory McIlroy take part in the Golf Channel Games.\n\nOne of the most memorable moments of the world number one’s career actually came ahead of The Open Championship in 2025, with Scheffler giving an incredible answer about what golf means to him.\n\nMcIlroy has also rarely shied away from speaking his mind, particularly when it comes to his frustration with LIV Golf. McIlroy also criticised Bryson DeChambeau at The Open in the summer after the American threatened to withdraw from the tournament.\n\nAnd speaking on Inside Scoop , Brandel Chamblee explained just how important it is that the stars of the game use their platform to attract people to the sport.\n\n“I don’t think you have to look any further than Arnold Palmer to answer that question. What did Arnold do that was so good for the game? Why does his legacy resonate so loudly presently? Because he left the game better than he found it. And the players that are trying to leave the game better than they found it, which means to me, and not just because I do this job for a living, it means there’s a reciprocal cooperation that is inherent in what they do. I don’t think they get to take the money and run. People say: ‘look, they’re playing, they don’t owe the game anything’. Okay, I’ll listen to somebody say that. I disagree. I couldn’t disagree more,” Chamblee said.\n\n“There’s a thing called media rights. Media rights pay a substantial portion of what they’re playing for. Those media rights say you don’t get to take the money and run. You need to cooperate with the media. By the way, we’re pretty easy. If a guy or girl tells one joke, they’re Robin Williams. If they read one book, they’re Einstein. If they are socially adroit in any way, they’re Oprah Winfrey. The bar is low. We are accepting a lot. All we want to do is tell good stories. It behooves them if we tell good stories, and it behooves us.\n\n“You want to tell the audience why should you pull for this person? Why should you be interested? Because they kiss babies, and help old ladies across the street, and they pet dogs. These are good stories. I mean, I’m trivialising a little bit, being a little reductive here, but it’s being reciprocal. Commit early to golf tournaments, help the sponsors out, talk to the media. You have a responsibility to give them a little bit and tell the story.\n\n“And for the most part, I say we’re very lucky right now because we have that in Scottie Scheffler, we have that in Rory McIlroy. You go down the list and it’s better now than the previous generation, I would say, because there was an antagonistic element between Phil and Tiger, and the media. And I get it, maybe they had their own reasons. But I wouldn’t argue that was necessarily great for the game, the way Arnold and Jack were great for the game, and the way I think Scottie and Rory are great for the game now.”\n\nWhat Arnold Palmer did at the 1994 US Open that amazed Phil Mickelson\n\nPalmer was part of golf’s greatest rivalry alongside Jack Nicklaus and Gary Player . He was the least successful of the trio when it came to major wins,...",
+        "authorId": null,
+        "authorName": "Yahoo Sports Golf",
+        "authorTeamId": null,
+        "sourceName": "Yahoo Sports Golf",
+        "sourceUrl": "https://sports.yahoo.com/golf/articles/brandel-chamblee-thinks-scottie-scheffler-183000494.html",
+        "imageUrl": "https://media.zenfs.com/en/hitc_articles_832/6946c369cb86e05a77139bd2bc189744.jpg",
+        "isPinned": false,
+        "isAutoNews": true,
+        "views": 0,
+        "publishedAt": "2026-12-17T18:30:00.000Z",
+        "likesCount": 0,
+        "likedByMe": false,
+        "comments": []
+      },
+      {
+        "id": "news-7a88ff24f41f7a",
+        "category": "golf_news",
+        "newsTag": "pga",
+        "newsLang": "en",
+        "title": "‘Going To Be a Harder Watch’: Kevin Kisner Raises Red Flag Over Rory McIlroy’s Role in 2031 Ryder Cup Course Design",
+        "content": "In 1987, Jack Nicklaus seemed to have every advantage at the Ryder Cup. He was leading Team USA in his home state of Ohio, at Muirfield Village, a course he had designed with Desmond Muirhead. But Europe had other plans. They won 15-13, securing their first Ryder Cup victory on American soil and showing that even Nicklaus could not guarantee a home win. Now, almost 40 years later, golf could see a similar story unfold. Rory McIlroy has never designed a golf course, but his first design project will host the 2031 Ryder Cup. He could even be playing in the tournament himself. The unusual situation has already raised questions about whether the course could give Europe an advantage.\n\nHowever, Kevin Kisner has raised a different concern. While many are discussing whether McIlroy could make the course more suitable for the European team, Kisner believes fans may struggle to connect with a course they have never seen or followed before.\n\nSpeaking on the Fore Play podcast, he said: “I don’t like the part that it’s going to be a course no one’s played. I think the Ryder Cup is great because it’s iconic golf courses that we all know the holes. And we know what We have a history, and we understand it, so we can understand how good the guys are playing or how great team golf is. You take me to a random course like the Olympic course, the first one the golf was in a while; I think Justin Rose won the gold. Can we just play a random course? It just didn’t do anything for me. I had no idea what hole it was. The great thing about the Masters is we all know the 12th hole, and we all know when they go to 16, and we go to Pebble Beach and Bethpage Black, and wherever else we go. For me, it’s going to be a harder watch to not ever have any tradition or history with the golf course.”\n\nRyder Cup Europe and Camiral announced the project this week. McIlroy will work with golf course designers Gil Hanse and Jim Wagner to build a new championship course at the resort, which is about an hour from Barcelona. The course is expected to open in late 2029. McIlroy will also help design a short course, a putting course and practice facilities. His company, Firethorn Productions, will document the entire project, from the early design stages to the first shot.\n\nRory's influence on the 2031 Ryder Cup is already sparking debate among the game's elite. Subscribe to stay ahead of golf's biggest strategic shifts and controversies.\n\nMcIlroy has also admitted that he is new to golf course design. Speaking to Golfweek, he said it was a big first project but explained that working with Hanse made him feel more comfortable. He expects to learn a lot during the process. Still, McIlroy brings something that most course designers do not have. He has played in eight Ryder Cups, won six of them and knows what it feels like to face the pressure of the competition.\n\nHas it been done before? For McIlroy, no. He has shaped plenty of Ryder Cups with a club in his hand, but never with a routing plan.\n\nFor golf, there are close parallels. Nicklaus is the standout, with Muirfield Village in 1987 and later the PGA Centenary Course at Gleneagles, which hosted the 2014 matches. New or purpose-built venues aren’t unheard of either. Pete Dye’s Ocean Course at Kiawah had barely opened when it staged the “War by the Shore” in 1991, and Celtic Manor’s Twenty Ten Course was designed specifically with the Ryder Cup in mind.\n\nThese examples also raise questions about Kisner’s argument. Kiawah Island had very little history before the Americans and Europeans arrived for the Ryder Cup. Yet, the 1991 event became one of the most memorable in the competition’s history. Sometimes, the Ryder Cup itself gives a golf course its identity and makes it special.\n\nThere is, however, an interesting connection in Kisner’s argument. He was not impressed by the Olympic course in Rio, which was designed by Hanse and Wagner. They are the same designers now working with McIlroy. This means the team has more to do than simply build a good golf course at Camiral. They need to create holes that fans can remember, recognise and talk about for years.\n\nAugusta’s famous 12th hole took decades to become one of golf’...",
+        "authorId": null,
+        "authorName": "Yahoo Sports Golf",
+        "authorTeamId": null,
+        "sourceName": "Yahoo Sports Golf",
+        "sourceUrl": "https://sports.yahoo.com/golf/articles/going-harder-watch-kevin-kisner-180717383.html",
+        "imageUrl": "https://media.zenfs.com/en/essentiallysports_articles_591/29540904939fd97676f02697a913e7d7.jpg",
+        "isPinned": false,
+        "isAutoNews": true,
+        "views": 0,
+        "publishedAt": "2026-12-17T18:07:17.000Z",
+        "likesCount": 0,
+        "likedByMe": false,
+        "comments": []
+      },
+      {
+        "id": "news-ca8e149b4542ac",
+        "category": "golf_news",
+        "newsTag": "pga",
+        "newsLang": "en",
+        "title": "Rory McIlroy Announces Personal News Ahead of Uncertain 2027 PGA Tour Season",
+        "content": "Rory McIlroy announced a personal first Wednesday. The six-time major champion will help design the course that hosts the 2031 Ryder Cup.\n\nRyder Cup Europe and Camiral jointly announced the project. McIlroy will work with architect Gil Hanse and Hanse’s design partner, Jim Wagner.\n\n“Some of the greatest moments of my career have come at the Ryder Cup,” he said. “I never imagined I’d get the chance to help build the stage for one.”\n\nHe is 37 and faces an uncertain 2027 season. He has openly floated stepping away from the game after next September’s Ryder Cup at Adare Manor. Is McIlroy’s time on the course nearing an end?\n\nHis Ryder Cup story started in his family’s den in Northern Ireland. On Sundays, he and his father, Gerry, watched European Tour golf on a small, boxy TV.\n\nIn September 1999, that den hosted his first Ryder Cup. It was the Battle of Brookline. The Americans stormed a late comeback to win it. McIlroy described that night in an essay for The Players’ Tribune.\n\n“With our den illuminated by just a single lamp, I watched the Americans snatch the Ryder Cup from our grasp,” McIlroy wrote . “There I was — 10 years old and an entire ocean away — completely gutted. I was truly distraught. I went to bed in pieces, as if the European’s collapse was the end of the world.”\n\nThe 2009 Comment That Sparked Backlash\n\nView this post on Instagram\n\nCut to 2009. The boy from that den was now a rising European Tour star. Then he said something he still hears about.\n\nAt the 2009 Irish Open, a 20-year-old McIlroy downplayed the Ryder Cup.\n\n“It’s not a huge goal of mine,” McIlroy said . “It’s an exhibition at the end of the day. In the big scheme of things it’s not that important an event for me.”\n\nHe has since owned the old remark. At Hazeltine in 2016, he admitted those 2009 comments “seem very stupid now.”\n\nBefore the 2023 Ryder Cup in Rome, he could not get through it without laughing at himself.\n\nHow Rory McIlroy Met His Wife at the Ryder Cup?\n\nSlowly, the story changed. Medinah in 2012 introduced McIlroy to his future wife.\n\nOn Sept. 30, 2012, McIlroy faced Keegan Bradley in Sunday singles. He saw his tee time listed as 12:25 p.m. That time was Eastern. Medinah sits in the Central time zone. McIlroy actually teed off at 11:25 a.m.\n\nErica Stoll, a PGA of America transportation staffer, noticed McIlroy hadn’t arrived in the official car. She raised the alarm. A police officer then rushed him from the team hotel to the course.\n\nMcIlroy reached Medinah about 10 minutes before his tee time. A late arrival could have cost him a hole or even the match.\n\nStoll and McIlroy became friends after that week. McIlroy later explained how the relationship grew in an interview with Cool FM.\n\n“We were friends for a couple of years and we knew each other sort of from the golf circuit, and in summer 2014, towards the end of the summer, started to spend a bit more time together and it went from there,” McIlroy said.\n\nThe pair began dating in late 2014. McIlroy proposed in Paris in December 2015.\n\nIn September 2016, they attended the Ryder Cup opening ceremony at Hazeltine together. They married April 22, 2017, at Ashford Castle in County Mayo, Ireland.\n\nTheir daughter, Poppy, arrived on Aug. 31, 2020. She is now 6.\n\nIs Rory McIlroy Nearing the End?\n\nNow life has come full circle, and McIlroy is taking Poppy through the wonders of golf. In August, he missed Poppy’s first day of school while at the BMW Championship.\n\n“I would have loved to have been home for that, but I’m here,” McIlroy lamented. Earlier this month, he went further. After the Australian Open, McIlroy said he has it “half in my head” to take a sabbatical.\n\nHe floated not returning after the 2027 Ryder Cup until 2028. If 2027 goes to plan, he said, “disappearing for a few months sounds like a pretty nice thing to do.”\n\nHis priority list has five events: the four majors and the home Ryder Cup. A third straight Masters title would make him the first player to win three in a row at Augusta.\n\nAnd McIlroy wants to play the course he is now designing. He turns 42 in May 2031. “Hopefully I’ll be playing rather than be captain at that point,” he told Golfweek.\n\nMcIlroy hopes to stay on till...",
+        "authorId": null,
+        "authorName": "Yahoo Sports Golf",
+        "authorTeamId": null,
+        "sourceName": "Yahoo Sports Golf",
+        "sourceUrl": "https://sports.yahoo.com/golf/articles/rory-mcilroy-announces-personal-news-180642388.html",
+        "imageUrl": "https://media.zenfs.com/en/heavy_214/7b0f35133f837a694222c3d19578d938.jpg",
+        "isPinned": false,
+        "isAutoNews": true,
+        "views": 0,
+        "publishedAt": "2026-12-17T18:06:42.000Z",
+        "likesCount": 0,
+        "likedByMe": false,
+        "comments": []
+      },
+      {
+        "id": "news-6b25a948f1624e",
+        "category": "golf_news",
+        "newsTag": "pga",
+        "newsLang": "en",
+        "title": "Jackson Koivun signs with Revelyst Golf Technology",
+        "content": "Few golfers have made the transition from amateur to professional golf as seamlessly as Jackson Koivun . Now, following an impressive start to his PGA Tour career, the 21-year-old is taking the next step in a longstanding golf technology partnership.\n\nRevelyst has announced a multi-year endorsement agreement with Koivun, who will serve as a global brand ambassador for Revelyst Golf Technology. As part of the partnership, Koivun will continue to utilize technology from the company's flagship golf brands, Foresight Sports and Bushnell Golf .\n\nWhy Jackson Koivun's unorthodox swing is so effective\n\nBefore turning professional, Koivun put together one of the most decorated careers in collegiate golf history. During his three seasons at Auburn University, he helped the Tigers capture two NCAA team championships and recorded 11 individual victories. He also became the first collegiate golfer to sweep the Haskins, Jack Nicklaus, Ben Hogan and Phil Mickelson awards.\n\nThe former world No. 1 amateur earned his PGA Tour membership through the PGA Tour University Accelerated program. In just his third start as a professional, Koivun captured his first PGA Tour victory a t the 3M Open , setting a tournament scoring record at 25 under par.\n\nHe went on to earn a captain's pick for the 2026 Presidents Cup, contributing to Team USA's historic comeback with an undefeated 2-0-1 record. Most recently, Koivun partnered with fellow former world No. 1 amateur Kiara Romero at the Grant Thornton Invitational. The duo opened with a 14-under 58 before finishing T4 at 24 under.\n\nHowever, Koivun's relationship with Revelyst Golf Technology predates those accomplishments. He participated in Foresight Sports' UpNext junior golf program before continuing his relationship with the company through an NIL agreement at Auburn.\n\n\"Precision data and exact yardages have been the foundation of how I prepare and compete at every level, and no one does it better than Foresight and Bushnell,\" Koivun said.\n\nFrom collecting performance data with Foresight Sports launch monitors to managing on-course distances with Bushnell Golf rangefinders , technology has played an integral role in Koivun's development. His new role as a Revelyst Golf Technology ambassador is a natural extension of the tools and processes that have supported his success at every level of competitive golf.\n\nBushnell Pro X3+ Laser Rangefinder\n\nPrecision Perfected: Next Level Performance with Wind. Pro X3+ is the most powerful, precise laser rangefinder to date – packing all of the market-leading innovations you have come to expect from the #1 Rangefinder in Golf.\n\n$599.99 from Fairway Jockey\n\nBushnell GC3 Golf Launch Pro\n\n#1 Rated Launch Monitor by Tour-level accuracy both indoor and out. Capture club and ball data for industry-leading performance insights. Experience everything Launch Pro has to offer your game by adding our Gold subscription, Awesome Golf, GS Pro and more! Note: Subscription and 3rd party connectors sold separately Accuracy Above All Launch Pro delivers unmatched precision and reliability both indoors and outdoors. You can now practice any aspect of your game anywhere, anytime you want. We measure what matters, and we do it with the most accuracy and consistency of any personal launch monitor. Carry distance, clubhead speed*, launch, spin, when you know your number, you can take your practice sessions and performance on the course to the next level. Launch Pro gives you true-to-life simulation and lets you enjoy the best of both worlds by allowing you to play on the world's best courses and dialing in your game on the range. Whether you want a basic setup in your garage or a custom indoor simulator room, Launch Pro is the answer. Additional Information Includes 14-day free trial of Club Data* and Gold Software Software subscription sold separately. FSX Play available in Gold software subscription NOTE: Gaming-optimized PC and TV Monitor required for simulation. Sold separately. NOTE: Device will not work outside U.S.\n\n$3,499.99 from Fairway Jockey\n\nView Product The post Jackson Koivun signs with Revelyst Golf Technology appeared first on Golf .",
+        "authorId": null,
+        "authorName": "Yahoo Sports Golf",
+        "authorTeamId": null,
+        "sourceName": "Yahoo Sports Golf",
+        "sourceUrl": "https://sports.yahoo.com/golf/articles/jackson-koivun-signs-revelyst-golf-180442563.html",
+        "imageUrl": "https://media.zenfs.com/en/golf_articles_613/180fdeb39b7da274fc0f2332067b3f78",
+        "isPinned": false,
+        "isAutoNews": true,
+        "views": 0,
+        "publishedAt": "2026-12-17T18:04:42.000Z",
         "likesCount": 0,
         "likedByMe": false,
         "comments": []
@@ -4322,34 +5280,6 @@
         "comments": []
       },
       {
-        "id": "post-gear-1",
-        "category": "gear_witb",
-        "newsTag": "",
-        "newsLang": "en",
-        "title": "2027 시즌 대비 L.A.B. DF3 퍼터 실전 사용기 (강력 추천)",
-        "content": "제로토크 퍼터로 바꾸고 나서 6피트 이내 쇼트퍼트 성공률이 체감상 20% 이상 올라갔습니다. 처음 어드레스할 때만 약간 어색하고, 2라운드 정도 치고 나니 스트로크가 정말 편해지네요. 궁금하신 분들은 1월 16일 탈레가 연습 그린에서 시타해 보세요!",
-        "authorId": "sukjoo-hong",
-        "authorName": "Sukjoo Hong",
-        "authorTeamId": "red-phoenix",
-        "sourceName": null,
-        "sourceUrl": null,
-        "imageUrl": "/assets/gallery-witb.jpg",
-        "isPinned": false,
-        "isAutoNews": false,
-        "views": 51,
-        "publishedAt": "2026-12-10T20:15:00.000Z",
-        "likesCount": 0,
-        "likedByMe": false,
-        "comments": [
-          {
-            "id": "bc-2",
-            "authorName": "Kiho Choi",
-            "content": "토요일 아침 퍼팅그린에서 꼭 시타해 보고 싶습니다!",
-            "createdAt": "2026-12-17 18:24:02"
-          }
-        ]
-      },
-      {
         "id": "news-e1112891a463d9",
         "category": "golf_news",
         "newsTag": "lpga",
@@ -4429,27 +5359,6 @@
         "isAutoNews": true,
         "views": 0,
         "publishedAt": "2026-11-20T23:16:54Z",
-        "likesCount": 0,
-        "likedByMe": false,
-        "comments": []
-      },
-      {
-        "id": "post-review-1",
-        "category": "round_review",
-        "newsTag": "",
-        "newsLang": "en",
-        "title": "Coto de Caza Invitational 65타(-7) 라운드 후기 & 코스 공략 팁",
-        "content": "코토 드 카자 노스 코스는 그린 스피드가 빨라서 오르막 퍼트를 남기는 전략이 주효했습니다.\n\n특히 파5 6번 홀과 14번 홀에서 3번 우드 세컨샷이 잘 맞아주면서 버디 찬스를 많이 만들 수 있었네요. 1월 16일 탈레가 개막전에서도 좋은 라운드 기대합니다!",
-        "authorId": "steve-yang",
-        "authorName": "Steve Yang",
-        "authorTeamId": "blue-dragons",
-        "sourceName": null,
-        "sourceUrl": null,
-        "imageUrl": "/assets/gallery-canyon.jpg",
-        "isPinned": false,
-        "isAutoNews": false,
-        "views": 62,
-        "publishedAt": "2026-11-16T18:30:00.000Z",
         "likesCount": 0,
         "likedByMe": false,
         "comments": []
@@ -4555,90 +5464,6 @@
         "isAutoNews": true,
         "views": 0,
         "publishedAt": "2026-07-09T06:00:39.000Z",
-        "likesCount": 0,
-        "likedByMe": false,
-        "comments": []
-      },
-      {
-        "id": "news-63e128e578a76f",
-        "category": "golf_news",
-        "newsTag": "general",
-        "newsLang": "en",
-        "title": "Here are the best ways to rock the stars and stripes this weekend",
-        "content": "Welcome to Gimme That, a GOLF.com column where we’ll highlight one notable item we think you might like. Whether it’s an article of clothing, an intriguing electronic device or anything in between, we want to share these items with you because they’ve generated a bit of chatter by our water cooler (or, these days, on our Slack channel). So sit back, scroll down and keep up with the latest gear golf has to offer.\n\nWhether you're on or off the course this weekend, you should try to rock the red, white and blue. Below, we've linked a few of our favorite ways for both men and women to rep the stars and stripes. Whether it's through a T-shirt or your golf bag itself, there are plenty of ways to show your patriotism this Fourth of July.",
-        "authorId": null,
-        "authorName": "Golf.com",
-        "authorTeamId": null,
-        "sourceName": "Golf.com",
-        "sourceUrl": "https://golf.com/rock-stars-stripes-this-weekend/",
-        "imageUrl": "https://golf.com/wp-content/uploads/2022/07/starsandstripes.jpg",
-        "isPinned": false,
-        "isAutoNews": true,
-        "views": 0,
-        "publishedAt": "2022-07-02T02:05:09Z",
-        "likesCount": 0,
-        "likedByMe": false,
-        "comments": []
-      },
-      {
-        "id": "news-aac518eb35bb0c",
-        "category": "golf_news",
-        "newsTag": "general",
-        "newsLang": "en",
-        "title": "2 training aids that can improve your tempo and your swing speed",
-        "content": "When you step onto the first tee and pull out the driver, most golfers want to two things: to swing easy, but to hit the ball far. There's nothing worse than the feeling of a rushed golf swing — and the ensuing shots almost never turn out well.\n\nThat's where the Orange Whip comes in. The training aid has become a mainstay in the golf world among amateur golfers and professionals alike. The aid features a longer shaft that's more flexible and heavier than you might expect, which helps exaggerate the feeling of your driver while also allowing you to build your golf muscles.\n\nAnd that's why we're pairing with GOLF Teacher to Watch and Orange Whip ambassador Erika Larkin for our upcoming Home Practice series, where she'll be explaining how to use Orange Whip's two products for your own game.\n\nThe Orange Whip LightSpeed\n\nThe longest and most popular version, the Orange Whip Trainer provides the greatest feedback for tempo, balance, and swing plane training.\n\nBuy Now from orangewhipgolf.com\n\nThe original Orange Whip Trainer was designed to synchronize your golf swing and the new Orange Whip LightSpeed was designed specifically to increase your clubhead speed while maintaining control. It's the perfect combination of power and accuracy.",
-        "authorId": null,
-        "authorName": "Golf.com",
-        "authorTeamId": null,
-        "sourceName": "Golf.com",
-        "sourceUrl": "https://golf.com/orange-whip-golf-training-aid-tempo-swing-speed/",
-        "imageUrl": "https://golf.com/wp-content/uploads/2020/06/Untitled-1-5.jpg",
-        "isPinned": false,
-        "isAutoNews": true,
-        "views": 0,
-        "publishedAt": "2020-06-10T16:03:45Z",
-        "likesCount": 0,
-        "likedByMe": false,
-        "comments": []
-      },
-      {
-        "id": "news-94bf089e548802",
-        "category": "golf_news",
-        "newsTag": "pga",
-        "newsLang": "en",
-        "title": "Tom Brady is struggling mightily in The Match, and Twitter is roasting him",
-        "content": "The much-anticipated Match II kicked off after a short rain delay on Sunday at Medalist Golf Club in Hobe Sound, Fla. Tiger Woods and Peyton Manning vs. Phil Mickelson and Tom Brady teed off around 4 p.m. and battled heavy rains right away.\n\nBrady, the six-time Super Bowl champion, has also battled something else: his own game.\n\nBrady missed the fairway on the par-4 opener and made a bogey, and later on the green he had to figure out how many strokes he had taken (looking like every weekend hacker).\n\nOn the 2nd hole, he missed the fairway way right but avoided serious trouble. Not so much at the 3rd, when he hit one out of bounds and then chunked a chip by the green. He missed his putt for a 7 and then picked up. Brady felt a lot better when he got to the 4th tee box.\n\n\"It's a miracle that I have a shot from the grass,\" he told on-course reporter Amanda Balinois when he stepped to the tee box on the 4th, a par-3.\n\nAnalyst Charles Barkley got in on the action after that, telling Brady he'd give him $50,000 to donate to his charity if he hit the green on the 4th. Brady missed well left.\n\n\"I should have just said keep it on the planet,\" Barkley said.\n\n\"When does football season start?\" Brady said. \"I'm ready.\"\n\nBrady, who is listed as an 8.1 handicap , then chunked his next shot, and on 5 he hit into the hazard. The Twitter world has had fun with Brady's rough start. ( Follow along with the action here. )",
-        "authorId": null,
-        "authorName": "Golf.com",
-        "authorTeamId": null,
-        "sourceName": "Golf.com",
-        "sourceUrl": "https://golf.com/tom-brady-struggling-match-twitter-roasting-him/",
-        "imageUrl": "https://golf.com/wp-content/uploads/2020/05/tom-brady-shot.jpg",
-        "isPinned": false,
-        "isAutoNews": true,
-        "views": 0,
-        "publishedAt": "2020-05-24T21:45:16Z",
-        "likesCount": 0,
-        "likedByMe": false,
-        "comments": []
-      },
-      {
-        "id": "news-50e5701c0e3e97",
-        "category": "golf_news",
-        "newsTag": "pga",
-        "newsLang": "en",
-        "title": "The true meaning of Tiger Woods' iconic ‘Better than Most' putt",
-        "content": "Welcome back to the Tiger Woods YouTube Project , where we're in our 18th episode — but we've only reached 2001. Good news, right?! It means we've got plenty more in the tank. The number 18 is good in golf, though 17 would have been more relevant for today's subject matter. Either way, we're on track for 36 total before long. Enjoy!\n\nHere at the TWYP, we like to dive deep on the mainstream Tiger videos, like his juggling commercial or the interview with Curtis Strange, but we mostly stick to videos you likely never saw or already forgot about, like Woods' appearance on Larry King or this interview with his high school teammates. But this week we're going full mainstream with one of the most-viewed shots in the history of golf, period. It's a transcendent call on the broadcast for a transcendent player on what is arguably the most famous golf hole in the world.\n\nTiger Woods YouTube Project, Chapter 18: Better than Most\n\nThis week, I've enlisted the help of D.J. Piehowski, one of the five \"fanalysts\" who comprise No Laying Up. In addition to being a pioneer in the golf content game, D.J.'s credentials for inclusion here include his status as a resident of Greater Jacksonville. I was hoping this would inspire some extra local insight.\n\nYour job, dear reader, is to watch this Tiger Woods video one more time — even though it's likely already seared in your mind — and then read Piehowski's fantastic analysis. There's even a bonus appearance from one of the stars of NLU's Strapped series, Neil Schuster. First, the video:\n\nHere's where I turn it over to D.J., who will sneak in references to the Matrix, Seve Ballesteros' visor, Westworld, witness protection and more. Enjoy!\n\nD.J. Piehowski, No Laying Up ( @djpie ): I know the acclaimed “Tiger Woods YouTube Project” has brought forth a number of rarely-seen, illuminating moments from the life and times of the most famous person to ever regularly hit a golf ball. And that’s great.\n\n(Editor's note: He wrote this, not me, I promise. But I would have to agree.)\n\nYou may be rolling your eyes today at Dylan’s seemingly-uninspired inclusion of such a well-known and well-worn moment as “Better than Most.”\n\nBut today, live from Jacksonville, Florida, I’d like to proclaim with “DUUUUUVALLLLLL”-level volume that “Better than Most” is not only the most obvious inclusion for this project, it might be the most YouTube pick of them all.\n\nI’m 32 years old and I’m a lifelong golf fan. I can remember watching an astronomical amount of golf shots from countless tournaments on TV the past 15 years. And thanks to YouTube, I also have context on shots and events that happened well before I was born. The 1986 Masters happened 20 months before I existed, but all the details, down to Seve Ballesteros’ weird homemade Nike visor, have been incepted into my memory as if I watched it the day it happened. Golf YouTube is The Matrix and I now know kung-fu.\n\nBut somewhere in the middle, there’s a strange inflection point where YouTube and my memory melt together. And there is no better example for me – and, I would guess, the rest of my generation – than “Better than Most.”\n\nYou see, I know every frame of this shot but I genuinely have no idea if I actually watched the moment live on TV. Maybe I did? Or maybe, as a 13-year-old on a Midwestern Saturday afternoon (Ed. note: D.J. was not always a son of Jacksonville) I was doing literally anything else. But the point is that I have now watched the shot on repeat so many times that it’s impossible to tell.\n\n(Is this good or bad? I have no idea; feel free to watch “ Westworld ” or “ Devs ” if you’d like to unpack that further.)\n\nMy comprehensive understanding of Woods’ career probably includes more of this digital patchwork than I’d care to admit. I swear to you, I remember exactly where I was when I saw the “Mack Daddy Santa” tweet . But the Tiger Slam , driver-6-iron at the Canadian Open, the shot in the dark at Firestone – they’re all different. I can tell you everything about those moments (and countless others!), but I can’t tell you which ones I actually watched.\n\n“Better than Most” was such a laboratory-perfect sports moment that it feels like it was made for th...",
-        "authorId": null,
-        "authorName": "Golf.com",
-        "authorTeamId": null,
-        "sourceName": "Golf.com",
-        "sourceUrl": "https://golf.com/tiger-woods-tpc-sawgrass-better-than-most/",
-        "imageUrl": "https://golf.com/wp-content/uploads/2020/04/tiger-woods-putt.jpg",
-        "isPinned": false,
-        "isAutoNews": true,
-        "views": 0,
-        "publishedAt": "2020-04-27T20:09:03Z",
         "likesCount": 0,
         "likedByMe": false,
         "comments": []

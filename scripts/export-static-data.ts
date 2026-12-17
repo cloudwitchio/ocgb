@@ -282,6 +282,7 @@ async function main() {
     eventDate: String(lb.event_date ?? ''),
     updatedAt: String(lb.updated_at ?? ''),
     leaders: JSON.parse(String(lb.leaders_json || '[]')),
+    schedule: JSON.parse(String(lb.schedule_json || '[]')),
   }));
 
   const board = {

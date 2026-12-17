@@ -42,6 +42,9 @@ export const App: React.FC = () => {
   );
 
   const [activeTab, setActiveTab] = useState<NavTab>('home');
+  const [boardSection, setBoardSection] = useState<'news' | 'leaderboard'>('news');
+  const [boardTourKey, setBoardTourKey] = useState<string>('pga');
+  const [boardInitialPostId, setBoardInitialPostId] = useState<string | null>(null);
   const [selectedTeamId, setSelectedTeamId] = useState<TeamId>('white-tigers');
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [activeTournamentId, setActiveTournamentId] = useState<string | null>(null);
@@ -145,6 +148,21 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleOpenNewsSection = (postId?: string) => {
+    setBoardSection('news');
+    setBoardInitialPostId(postId ?? null);
+    setActiveTab('board');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenTourLeaderboard = (tourKey?: string) => {
+    setBoardSection('leaderboard');
+    if (tourKey) setBoardTourKey(tourKey);
+    setBoardInitialPostId(null);
+    setActiveTab('board');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleToggleRegister = async (tournamentId: string) => {
     const res = await api.toggleRsvp(tournamentId);
     await refreshTournaments();
@@ -230,10 +248,13 @@ export const App: React.FC = () => {
               members={members}
               tournaments={tournaments}
               latestNews={latestNews}
+              proLeaderboards={proLeaderboards}
               onNavigate={setActiveTab}
               onSelectTeam={handleSelectTeam}
               onOpenTournament={(t) => setActiveTournamentId(t.id)}
               onSelectMember={handleSelectMember}
+              onOpenNewsSection={handleOpenNewsSection}
+              onOpenTourLeaderboard={handleOpenTourLeaderboard}
             />
           )}
           {activeTab === 'leaderboard' && (
@@ -304,6 +325,10 @@ export const App: React.FC = () => {
               proLeaderboards={proLeaderboards}
               lastNewsSync={lastNewsSync}
               currentUser={currentUser}
+              initialSection={boardSection}
+              initialTourKey={boardTourKey}
+              initialPostId={boardInitialPostId}
+              onClearInitialPost={() => setBoardInitialPostId(null)}
               onRefresh={refreshBoard}
               onRequireLogin={() => setLoginOpen(true)}
               onNotify={notify}

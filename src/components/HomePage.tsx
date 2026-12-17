@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -17,6 +17,7 @@ import {
   type BoardPost,
   type Member,
   type NavTab,
+  type ProLeaderboard,
   type Team,
   type TeamId,
   type Tournament,
@@ -34,11 +35,25 @@ interface HomePageProps {
   members: Member[];
   tournaments: Tournament[];
   latestNews: BoardPost[];
+  proLeaderboards: ProLeaderboard[];
   onNavigate: (tab: NavTab) => void;
   onSelectTeam: (teamId: TeamId) => void;
   onOpenTournament: (tournament: Tournament) => void;
   onSelectMember: (member: Member) => void;
+  onOpenNewsSection: (postId?: string) => void;
+  onOpenTourLeaderboard: (tourKey?: string) => void;
 }
+
+const HOME_NEWS_TAG_LABELS: Record<string, { en: string; kr: string; cls: string }> = {
+  general: { en: 'General', kr: '일반', cls: 'bg-[#0e2847] text-white' },
+  equipment: { en: 'Gear', kr: '장비', cls: 'bg-[#9b1c22] text-white' },
+  leaderboard: { en: 'Tour', kr: '투어', cls: 'bg-[#b48a3e] text-white' },
+  pga: { en: 'PGA', kr: 'PGA', cls: 'bg-[#123c73] text-white' },
+  lpga: { en: 'LPGA', kr: 'LPGA', cls: 'bg-[#7c2d6e] text-white' },
+  klpga: { en: 'KLPGA', kr: 'KLPGA', cls: 'bg-[#b8326a] text-white' },
+  kpga: { en: 'KPGA', kr: 'KPGA', cls: 'bg-[#1d5b4c] text-white' },
+  dp_world: { en: 'DP World', kr: '유럽', cls: 'bg-[#2c4a6b] text-white' },
+};
 
 export const HomePage: React.FC<HomePageProps> = ({
   lang,
@@ -46,12 +61,43 @@ export const HomePage: React.FC<HomePageProps> = ({
   members,
   tournaments,
   latestNews,
+  proLeaderboards,
   onNavigate,
   onSelectTeam,
   onOpenTournament,
   onSelectMember,
+  onOpenNewsSection,
+  onOpenTourLeaderboard,
 }) => {
   const tr = TRANSLATIONS[lang];
+  const [homeNewsLang, setHomeNewsLang] = useState<'all' | 'kr' | 'en'>('all');
+  const [homeTourKey, setHomeTourKey] = useState<string>('pga');
+
+  const homeNewsRows = useMemo(() => {
+    const filtered =
+      homeNewsLang === 'all'
+        ? latestNews
+        : latestNews.filter((n) => (n.newsLang || 'en') === homeNewsLang);
+    return filtered.slice(0, 8);
+  }, [latestNews, homeNewsLang]);
+
+  const activeHomeLb = useMemo(() => {
+    return (
+      proLeaderboards.find((lb) => lb.tourKey === homeTourKey) ??
+      proLeaderboards.find((lb) => lb.leaders.length > 0) ??
+      proLeaderboards[0] ??
+      null
+    );
+  }, [proLeaderboards, homeTourKey]);
+
+  const formatShortDate = (iso: string) => {
+    try {
+      const d = new Date(iso);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    } catch {
+      return iso.slice(5, 10);
+    }
+  };
   const teamMap = new Map(teams.map((t) => [t.id, t]));
   const topFivePlayers = members.slice(0, 5);
   const upcomingTournament =
@@ -509,13 +555,13 @@ export const HomePage: React.FC<HomePageProps> = ({
             {
               tab: 'board' as NavTab,
               icon: Newspaper,
-              title: lang === 'kr' ? '데일리 골프뉴스 · 게시판' : 'Daily Golf News & Board',
+              title: lang === 'kr' ? '뉴스 & 투어 리더보드' : 'News & Tour Leaderboard',
               desc:
                 latestNews[0]?.title
                   ? latestNews[0].title.slice(0, 48) + '...'
                   : lang === 'kr'
-                    ? '매일 자동 수집되는 골프 뉴스 및 동아리 소통 공간'
-                    : 'Auto-synced daily golf news & club forum',
+                    ? '매일 자동 수집되는 골프 뉴스 및 프로 투어 리더보드'
+                    : 'Daily golf news bulletin board & pro tour leaderboards',
             },
           ].map((card) => {
             const Icon = card.icon;
@@ -541,6 +587,210 @@ export const HomePage: React.FC<HomePageProps> = ({
               </button>
             );
           })}
+        </div>
+
+        {/* SEPARATE HOME EXPOSURE: 1. DAILY GOLF NEWS (BULLETIN BOARD) & 2. PRO TOUR LEADERBOARD */}
+        <div className="mt-7 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-5 items-stretch">
+          {/* HOME SECTION A: LATEST GOLF NEWS (BULLETIN LIST) */}
+          <div className="ocgb-card rounded-[9px] overflow-hidden flex flex-col">
+            <div className="bg-gradient-to-r from-[#0c2340] to-[#15365f] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Newspaper className="w-4 h-4 text-[#e2c685] shrink-0" />
+                <h3 className="font-condensed font-bold text-[17px] tracking-[0.06em] uppercase">
+                  {lang === 'kr' ? '최신 골프 뉴스 게시판' : 'DAILY GOLF NEWS'}
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {(
+                  [
+                    { id: 'all', label: lang === 'kr' ? '전체' : 'All' },
+                    { id: 'kr', label: lang === 'kr' ? '한국' : 'KR' },
+                    { id: 'en', label: lang === 'kr' ? '미국' : 'US' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setHomeNewsLang(opt.id)}
+                    className={`px-2.5 py-0.5 rounded text-[11px] font-extrabold transition-colors cursor-pointer ${
+                      homeNewsLang === opt.id
+                        ? 'bg-[#9b1c22] text-white'
+                        : 'bg-white/12 text-white/80 hover:bg-white/22'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex-1 divide-y divide-[#ede6d7]">
+              {homeNewsRows.length === 0 ? (
+                <p className="py-10 text-center text-sm text-[#55677d] font-semibold">
+                  {lang === 'kr' ? '표시할 뉴스가 없습니다.' : 'No golf news available yet.'}
+                </p>
+              ) : (
+                homeNewsRows.map((item) => {
+                  const tagInfo =
+                    HOME_NEWS_TAG_LABELS[item.newsTag || 'general'] ?? HOME_NEWS_TAG_LABELS.general;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => onOpenNewsSection(item.id)}
+                      className="w-full text-left px-4 py-2.5 hover:bg-[#f5efe2]/85 transition-colors cursor-pointer flex items-center gap-2.5 group"
+                    >
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase shrink-0 min-w-[46px] text-center ${tagInfo.cls}`}
+                      >
+                        {lang === 'kr' ? tagInfo.kr : tagInfo.en}
+                      </span>
+                      <span className="flex-1 min-w-0 text-[13.5px] font-bold text-[#0e2847] group-hover:text-[#9b1c22] truncate">
+                        {item.title}
+                      </span>
+                      <span className="hidden sm:inline-block text-[11px] font-semibold text-[#5a6f86] shrink-0 max-w-[115px] truncate">
+                        {item.sourceName}
+                      </span>
+                      <span className="text-[11px] font-bold text-[#75889c] shrink-0 tabular-nums w-9 text-right">
+                        {formatShortDate(item.publishedAt)}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="px-4 py-2.5 bg-[#faf6ed] border-t border-[#e7dfd0] flex items-center justify-between">
+              <span className="text-[11px] font-semibold text-[#5a6f86]">
+                {lang === 'kr'
+                  ? `총 ${latestNews.length}건 · 클릭 시 사이트 내 전문 보기`
+                  : `${latestNews.length} full articles · Click any headline to read`}
+              </span>
+              <button
+                type="button"
+                onClick={() => onOpenNewsSection()}
+                className="inline-flex items-center gap-1 text-xs font-extrabold text-[#9b1c22] hover:text-[#0e2847] transition-colors cursor-pointer"
+              >
+                <span>{lang === 'kr' ? '전체 뉴스 보기' : 'View All News'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* HOME SECTION B: LIVE PRO TOUR LEADERBOARD */}
+          <div className="ocgb-card rounded-[9px] overflow-hidden flex flex-col">
+            <div className="bg-gradient-to-r from-[#0c2340] to-[#15365f] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-[#e2c685] shrink-0" />
+                <h3 className="font-condensed font-bold text-[17px] tracking-[0.06em] uppercase">
+                  {lang === 'kr' ? '프로 투어 리더보드' : 'PRO TOUR LEADERBOARD'}
+                </h3>
+              </div>
+
+              <div className="flex items-center gap-1">
+                {proLeaderboards.map((lb) => (
+                  <button
+                    key={lb.tourKey}
+                    type="button"
+                    onClick={() => setHomeTourKey(lb.tourKey)}
+                    className={`px-2 py-0.5 rounded text-[10.5px] font-extrabold transition-colors cursor-pointer ${
+                      activeHomeLb?.tourKey === lb.tourKey
+                        ? 'bg-[#9b1c22] text-white'
+                        : 'bg-white/12 text-white/80 hover:bg-white/22'
+                    }`}
+                  >
+                    {lb.tourKey === 'pga' ? 'PGA' : lb.tourKey === 'lpga' ? 'LPGA' : 'DP'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {activeHomeLb ? (
+              <div className="flex-1 flex flex-col">
+                <div className="px-4 py-2 bg-[#f8f3e8] border-b border-[#e7dfd0] flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[13px] font-extrabold text-[#0e2847] truncate">
+                      {activeHomeLb.eventName}
+                    </div>
+                    <div className="text-[10.5px] font-bold text-[#5a6f86] uppercase tracking-wider">
+                      {activeHomeLb.tourName} &bull; {activeHomeLb.statusText}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex-1 px-3 py-1.5 overflow-x-auto">
+                  {activeHomeLb.leaders.length === 0 ? (
+                    <p className="py-10 text-center text-xs font-semibold text-[#55677d]">
+                      {lang === 'kr'
+                        ? '현재 공식 투어 대회가 휴식기입니다. 다른 투어를 선택해 보세요.'
+                        : 'Between official events. Select PGA or LPGA above.'}
+                    </p>
+                  ) : (
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-[#e5decb] text-[10px] font-bold tracking-wider text-[#55677d] uppercase">
+                          <th className="py-1.5 w-9">POS</th>
+                          <th className="py-1.5">{lang === 'kr' ? '선수' : 'PLAYER'}</th>
+                          <th className="py-1.5 hidden sm:table-cell">{lang === 'kr' ? '국가' : 'CTRY'}</th>
+                          <th className="py-1.5 text-right">SCORE</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#ede6d7]">
+                        {activeHomeLb.leaders.slice(0, 8).map((row) => (
+                          <tr
+                            key={`${activeHomeLb.tourKey}-${row.player}`}
+                            className="hover:bg-[#f5efe2]/75"
+                          >
+                            <td className="py-1.5 text-xs font-extrabold text-[#0e2847]">
+                              {row.pos === 1 ? (
+                                <span className="inline-flex items-center justify-center w-5 h-5 rounded bg-[#9b1c22] text-white text-[11px]">
+                                  1
+                                </span>
+                              ) : (
+                                row.pos
+                              )}
+                            </td>
+                            <td className="py-1.5 text-[13px] font-bold text-[#0e2847] truncate max-w-[165px]">
+                              {row.player}
+                            </td>
+                            <td className="py-1.5 text-[11px] font-semibold text-[#5a6f86] hidden sm:table-cell">
+                              {row.country || '—'}
+                            </td>
+                            <td
+                              className={`py-1.5 text-right text-[13px] font-extrabold tabular-nums ${
+                                row.score.startsWith('-') ? 'text-[#9b1c22]' : 'text-[#0e2847]'
+                              }`}
+                            >
+                              {row.score}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="flex-1 flex items-center justify-center p-8 text-xs font-semibold text-[#55677d]">
+                {lang === 'kr' ? '리더보드 데이터를 불러오는 중입니다.' : 'Loading leaderboards...'}
+              </div>
+            )}
+
+            <div className="px-4 py-2.5 bg-[#faf6ed] border-t border-[#e7dfd0] flex items-center justify-between">
+              <span className="text-[11px] font-semibold text-[#5a6f86]">
+                {lang === 'kr' ? 'PGA · LPGA · 유러피안 투어' : 'PGA · LPGA · DP World Tour'}
+              </span>
+              <button
+                type="button"
+                onClick={() => onOpenTourLeaderboard(activeHomeLb?.tourKey)}
+                className="inline-flex items-center gap-1 text-xs font-extrabold text-[#9b1c22] hover:text-[#0e2847] transition-colors cursor-pointer"
+              >
+                <span>{lang === 'kr' ? '전체 리더보드 보기' : 'Full Leaderboard'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
