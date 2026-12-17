@@ -12,9 +12,9 @@ interface FooterProps {
 const FOOTER_TABS: NavTab[] = [
   'home',
   'history',
-  'leaderboard',
-  'teams',
   'players',
+  'teams',
+  'leaderboard',
   'schedule',
   'results',
   'gallery',

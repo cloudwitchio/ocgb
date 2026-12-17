@@ -32,9 +32,9 @@ interface NavbarProps {
 const ALL_TABS: NavTab[] = [
   'home',
   'history',
-  'leaderboard',
-  'teams',
   'players',
+  'teams',
+  'leaderboard',
   'schedule',
   'results',
   'gallery',
