@@ -12,6 +12,7 @@ import { PlayersPage } from './components/PlayersPage';
 import { ResultsPage, SchedulePage } from './components/ScheduleResultsPages';
 import { TeamsPage } from './components/TeamsPage';
 import { TRANSLATIONS, type Lang } from './i18n/translations';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { assetUrl } from './utils/assetUrl';
 import {
   api,
@@ -112,6 +113,19 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     void loadAll();
+  }, [loadAll]);
+
+  // Keep user session synchronized when returning from email verification or signing in/out
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'SIGNED_OUT') {
+        void loadAll();
+      }
+    });
+    return () => {
+      sub.subscription.unsubscribe();
+    };
   }, [loadAll]);
 
   const refreshGallery = useCallback(async () => {
@@ -352,6 +366,7 @@ export const App: React.FC = () => {
       <LoginModal
         lang={lang}
         open={loginOpen}
+        members={members}
         onClose={() => setLoginOpen(false)}
         onAuthenticated={handleAuthenticated}
       />

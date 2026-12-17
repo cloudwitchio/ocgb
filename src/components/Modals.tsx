@@ -204,6 +204,7 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
 interface LoginModalProps {
   lang: Lang;
   open: boolean;
+  members?: Member[];
   onClose: () => void;
   onAuthenticated: (user: Member) => void;
 }
@@ -211,31 +212,74 @@ interface LoginModalProps {
 export const LoginModal: React.FC<LoginModalProps> = ({
   lang,
   open,
+  members = [],
   onClose,
   onAuthenticated,
 }) => {
   const tr = TRANSLATIONS[lang];
-  const [mode, setMode] = useState<'login' | 'register'>('login');
-  const [email, setEmail] = useState('ilam.park@ocgbgolf.org');
-  const [password, setPassword] = useState('ocgb2025');
+  const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
+  const [linkedMemberId, setLinkedMemberId] = useState('');
   const [name, setName] = useState('');
   const [teamId, setTeamId] = useState<TeamId>('white-tigers');
   const [handicap, setHandicap] = useState('12.0');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [infoMessage, setInfoMessage] = useState('');
 
   if (!open) return null;
+
+  const sortedRoster = [...members].sort((a, b) => a.name.localeCompare(b.name));
+
+  const handleSelectRosterMember = (id: string) => {
+    setLinkedMemberId(id);
+    if (!id) return;
+    const found = members.find((m) => m.id === id);
+    if (found) {
+      setName(found.name);
+      setTeamId(found.teamId);
+      setHandicap(found.handicap.toFixed(1));
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
+    setInfoMessage('');
     try {
+      if (mode === 'reset') {
+        await api.resetPassword(email);
+        setInfoMessage(
+          lang === 'kr'
+            ? '비밀번호 재설정 링크를 이메일로 보냈습니다. 받은편지함을 확인해 주세요.'
+            : 'Password reset link sent! Please check your email inbox.',
+        );
+        return;
+      }
+
       if (mode === 'login') {
         const res = await api.login(email, password, rememberMe);
         onAuthenticated(res.user);
+        onClose();
       } else {
+        if (password.length < 6) {
+          throw new Error(
+            lang === 'kr'
+              ? '비밀번호는 최소 6자 이상 입력해 주세요.'
+              : 'Password must be at least 6 characters.',
+          );
+        }
+        if (password !== confirmPassword) {
+          throw new Error(
+            lang === 'kr'
+              ? '비밀번호 확인이 일치하지 않습니다.'
+              : 'Passwords do not match.',
+          );
+        }
         const res = await api.register({
           name,
           koreanName: name,
@@ -243,10 +287,22 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           password,
           teamId,
           handicap: Number(handicap) || 14.0,
+          linkedMemberId: linkedMemberId || undefined,
         });
+        if (res.needsEmailConfirm || !res.authenticated || !res.user) {
+          setInfoMessage(
+            lang === 'kr'
+              ? '회원가입 완료! 입력하신 이메일로 인증 링크를 보냈습니다. 메일함에서 인증 링크를 클릭하신 후 로그인해 주세요.'
+              : 'Account created! Please click the verification link sent to your email inbox, then sign in.',
+          );
+          setMode('login');
+          setPassword('');
+          setConfirmPassword('');
+          return;
+        }
         onAuthenticated(res.user);
+        onClose();
       }
-      onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed');
     } finally {
@@ -299,7 +355,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               setError('');
             }}
             className={`py-3 text-sm font-extrabold cursor-pointer transition-colors ${
-              mode === 'login'
+              mode === 'login' || mode === 'reset'
                 ? 'text-[#9b1c22] border-b-2 border-[#9b1c22]'
                 : 'text-[#5a6d82] hover:text-[#0e2847]'
             }`}
@@ -311,6 +367,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             onClick={() => {
               setMode('register');
               setError('');
+              setInfoMessage('');
             }}
             className={`py-3 text-sm font-extrabold cursor-pointer transition-colors ${
               mode === 'register'
@@ -324,13 +381,46 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-bold text-red-700">
+            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-bold text-red-700 leading-relaxed">
               {error}
+            </div>
+          )}
+
+          {infoMessage && (
+            <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-300 text-xs font-bold text-emerald-800 leading-relaxed flex items-start gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <span>{infoMessage}</span>
             </div>
           )}
 
           {mode === 'register' && (
             <>
+              {sortedRoster.length > 0 && (
+                <div>
+                  <label className="block text-xs font-bold uppercase text-[#334b66] mb-1">
+                    {lang === 'kr'
+                      ? '기존 OCGB 48명 정회원 프로필 연결 (선택)'
+                      : 'Link Existing OCGB Roster Profile (Optional)'}
+                  </label>
+                  <select
+                    value={linkedMemberId}
+                    onChange={(e) => handleSelectRosterMember(e.target.value)}
+                    className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#fffdf7] border border-[#c9bda6] text-sm font-semibold text-[#0e2847]"
+                  >
+                    <option value="">
+                      {lang === 'kr'
+                        ? '— 신규 회원 직접 입력 —'
+                        : '— New Member (Enter Manually) —'}
+                    </option>
+                    {sortedRoster.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name} (HCP {m.handicap.toFixed(1)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
               <div>
                 <label className="block text-xs font-bold uppercase text-[#334b66] mb-1">
                   {tr.auth.fullName}
@@ -342,7 +432,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Jinsoo Park"
+                    placeholder="e.g. Paul Kim"
                     className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847]"
                   />
                 </div>
@@ -389,77 +479,111 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               <input
                 type="email"
                 required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
                 className="w-full min-h-[46px] pl-9 pr-3 py-2.5 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847] focus:outline-none focus:border-[#0e2847]"
               />
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-[#334b66] mb-1.5">
-              {tr.auth.password}
-            </label>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-[#62758a] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full min-h-[46px] pl-9 pr-3 py-2.5 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847] focus:outline-none focus:border-[#0e2847]"
-              />
+          {mode !== 'reset' && (
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#334b66] mb-1.5">
+                {tr.auth.password}
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-[#62758a] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={lang === 'kr' ? '6자 이상 입력' : 'At least 6 characters'}
+                  className="w-full min-h-[46px] pl-9 pr-3 py-2.5 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847] focus:outline-none focus:border-[#0e2847]"
+                />
+              </div>
             </div>
-          </div>
+          )}
+
+          {mode === 'register' && (
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-[#334b66] mb-1.5">
+                {lang === 'kr' ? '비밀번호 확인' : 'Confirm Password'}
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-[#62758a] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder={lang === 'kr' ? '비밀번호 다시 입력' : 'Re-enter password'}
+                  className="w-full min-h-[46px] pl-9 pr-3 py-2.5 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847] focus:outline-none focus:border-[#0e2847]"
+                />
+              </div>
+            </div>
+          )}
 
           {mode === 'login' && (
-            <label className="flex items-center gap-2.5 text-sm font-bold text-[#0e2847] cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 accent-[#9b1c22] rounded"
-              />
-              <span>{tr.auth.rememberMe}</span>
-            </label>
+            <div className="flex items-center justify-between gap-2">
+              <label className="flex items-center gap-2 text-xs sm:text-sm font-bold text-[#0e2847] cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="w-4 h-4 accent-[#9b1c22] rounded"
+                />
+                <span>{tr.auth.rememberMe}</span>
+              </label>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('reset');
+                  setError('');
+                  setInfoMessage('');
+                }}
+                className="text-xs font-bold text-[#9b1c22] hover:underline cursor-pointer shrink-0"
+              >
+                {lang === 'kr' ? '비밀번호 찾기' : 'Forgot password?'}
+              </button>
+            </div>
           )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full min-h-[48px] rounded-lg bg-gradient-to-b from-[#9e1f25] to-[#7f1419] hover:from-[#b0252c] hover:to-[#8f181d] text-white text-sm font-extrabold tracking-wide shadow-sm transition-all cursor-pointer"
+            className="w-full min-h-[48px] rounded-lg bg-gradient-to-b from-[#9e1f25] to-[#7f1419] hover:from-[#b0252c] hover:to-[#8f181d] text-white text-sm font-extrabold tracking-wide shadow-sm transition-all cursor-pointer disabled:opacity-55"
           >
-            {loading ? '...' : mode === 'login' ? tr.auth.signInBtn : tr.auth.registerBtn}
+            {loading
+              ? '...'
+              : mode === 'reset'
+                ? lang === 'kr'
+                  ? '비밀번호 재설정 메일 보내기'
+                  : 'Send Password Reset Email'
+                : mode === 'login'
+                  ? tr.auth.signInBtn
+                  : tr.auth.registerBtn}
           </button>
 
-          {mode === 'login' && (
-            <div className="pt-3 border-t border-[#e3dac9]">
-              <p className="text-[11px] font-bold text-[#5e7186] mb-2 text-center">
-                {tr.auth.quickDemo}
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail('ilam.park@ocgbgolf.org');
-                    setPassword('ocgb2025');
-                  }}
-                  className="py-2 px-2.5 rounded-md bg-white border border-[#d6ccb9] hover:border-[#0e2847] text-[11px] font-bold text-[#0e2847] cursor-pointer"
-                >
-                  Ilam Park (Capt · Admin)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail('eric.lee@ocgbgolf.org');
-                    setPassword('ocgb2025');
-                  }}
-                  className="py-2 px-2.5 rounded-md bg-white border border-[#d6ccb9] hover:border-[#0e2847] text-[11px] font-bold text-[#0e2847] cursor-pointer"
-                >
-                  Eric Lee (Team B Capt)
-                </button>
-              </div>
-            </div>
+          {mode === 'reset' && (
+            <button
+              type="button"
+              onClick={() => {
+                setMode('login');
+                setError('');
+                setInfoMessage('');
+              }}
+              className="w-full text-center text-xs font-bold text-[#354c66] hover:text-[#0e2847] cursor-pointer"
+            >
+              {lang === 'kr' ? '← 로그인으로 돌아가기' : '← Back to Sign In'}
+            </button>
           )}
         </form>
       </div>

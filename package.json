@@ -24,6 +24,7 @@
     "vite": "^8.4.3"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "@tailwindcss/vite": "^4.3.5",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

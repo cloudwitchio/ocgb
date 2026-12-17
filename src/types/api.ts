@@ -1,3 +1,5 @@
+import type { User as SupabaseUser } from '@supabase/supabase-js';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { assetUrl } from '../utils/assetUrl';
 
 export type TeamId = 'white-tigers' | 'blue-dragons' | 'red-phoenix' | 'black-tortoises';
@@ -409,6 +411,96 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
+function resolveSupabaseMember(authUser: SupabaseUser, store: StaticBundle): Member {
+  const meta = (authUser.user_metadata ?? {}) as Record<string, unknown>;
+  const linkedId = typeof meta.member_id === 'string' ? meta.member_id : '';
+  const metaName = typeof meta.full_name === 'string' ? meta.full_name.trim() : '';
+  const email = (authUser.email ?? '').toLowerCase();
+
+  let base =
+    (linkedId ? store.members.find((m) => m.id === linkedId) : undefined) ??
+    store.members.find((m) => m.email.toLowerCase() === email) ??
+    (metaName
+      ? store.members.find((m) => m.name.toLowerCase() === metaName.toLowerCase())
+      : undefined);
+
+  const metaWitb = (meta.witb ?? null) as Partial<MemberWitb> | null;
+  const metaPhoto = typeof meta.profile_photo === 'string' && meta.profile_photo ? meta.profile_photo : '';
+  const metaHandicap =
+    typeof meta.handicap === 'number' && Number.isFinite(meta.handicap) ? meta.handicap : undefined;
+
+  if (base) {
+    return normalizeMember({
+      ...base,
+      email: email || base.email,
+      handicap: metaHandicap ?? base.handicap,
+      favoriteCourse:
+        typeof meta.favorite_course === 'string' && meta.favorite_course
+          ? meta.favorite_course
+          : base.favoriteCourse,
+      bioEn: typeof meta.bio_en === 'string' && meta.bio_en ? meta.bio_en : base.bioEn,
+      bioKr: typeof meta.bio_kr === 'string' && meta.bio_kr ? meta.bio_kr : base.bioKr,
+      profilePhoto: metaPhoto || base.profilePhoto,
+      witb: metaWitb ? { ...base.witb, ...metaWitb } : base.witb,
+    });
+  }
+
+  const displayName = metaName || email.split('@')[0] || 'OCGB Member';
+  const teamId = (
+    ['white-tigers', 'blue-dragons', 'red-phoenix', 'black-tortoises'].includes(String(meta.team_id))
+      ? String(meta.team_id)
+      : 'white-tigers'
+  ) as TeamId;
+  const hcp = metaHandicap ?? 14.0;
+
+  return normalizeMember({
+    id: `sb-${authUser.id.slice(0, 12)}`,
+    memberNo: 2000 + store.members.length,
+    email,
+    role: meta.role === 'admin' ? 'admin' : 'member',
+    rank: store.members.length + 1,
+    name: displayName,
+    koreanName: displayName,
+    teamId,
+    titleEn: '',
+    titleKr: '',
+    joinedYear: 2027,
+    profilePhoto: metaPhoto || '/assets/emblem-ocgb.png',
+    handicap: hcp,
+    rounds: 0,
+    total: 0,
+    toPar: 0,
+    avgScore: 0,
+    bestRound: 0,
+    birdies: 0,
+    roundScores: [],
+    favoriteCourse:
+      typeof meta.favorite_course === 'string' && meta.favorite_course
+        ? meta.favorite_course
+        : 'Talega Golf Club',
+    bioEn: typeof meta.bio_en === 'string' && meta.bio_en ? meta.bio_en : 'OCGB Registered Member',
+    bioKr: typeof meta.bio_kr === 'string' && meta.bio_kr ? meta.bio_kr : 'OCGB 등록 정회원',
+    witb: {
+      driver: metaWitb?.driver || 'Titleist GT2 10°',
+      wood: metaWitb?.wood || 'Titleist GT2 15° 3W',
+      hybrid: metaWitb?.hybrid || 'Titleist TSR2 21°',
+      irons: metaWitb?.irons || 'Titleist T150 5-PW',
+      wedges: metaWitb?.wedges || 'Vokey SM10 52°/56°/60°',
+      putter: metaWitb?.putter || 'Scotty Cameron Newport 2',
+      ball: metaWitb?.ball || 'Titleist Pro V1',
+      bag: metaWitb?.bag || 'Vessel Player IV Stand',
+    },
+    ghin: {
+      number: '',
+      index: hcp,
+      club: 'Oc Golfbang (SCGA)',
+      expireDate: '2027-12-31',
+      status: 'unlinked',
+      lastSynced: new Date().toISOString(),
+    },
+  });
+}
+
 export const api = {
   getMe: async () => {
     if ((await detectMode()) === 'backend') {
@@ -416,6 +508,18 @@ export const api = {
       return { ...res, user: res.user ? normalizeMember(res.user) : null };
     }
     const store = await loadStaticStore();
+    if (isSupabaseConfigured) {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (data.session?.user) {
+          const resolved = resolveSupabaseMember(data.session.user, store);
+          return { authenticated: true, user: resolved };
+        }
+      } catch {
+        // Fall through to unauthenticated
+      }
+      return { authenticated: false, user: null };
+    }
     const uid = getStaticUserId();
     const user = uid ? store.members.find((m) => m.id === uid) ?? null : null;
     return { authenticated: Boolean(user), user: user ? normalizeMember(user) : null };
@@ -433,9 +537,34 @@ export const api = {
       return { ...res, user: normalizeMember(res.user) };
     }
     const store = await loadStaticStore();
+    if (isSupabaseConfigured) {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+      if (error) {
+        if (/email not confirmed/i.test(error.message)) {
+          throw new Error(
+            '이메일 인증이 아직 완료되지 않았습니다. 가입하신 이메일함에서 인증 링크를 먼저 클릭해 주세요. (Please verify your email link first.)',
+          );
+        }
+        if (/invalid login credentials/i.test(error.message)) {
+          throw new Error(
+            '이메일 또는 비밀번호가 올바르지 않습니다. (Invalid email or password.)',
+          );
+        }
+        throw new Error(error.message);
+      }
+      if (!data.user) {
+        throw new Error('Login failed.');
+      }
+      const user = resolveSupabaseMember(data.user, store);
+      return { authenticated: true, rememberMe, user };
+    }
+
     const found = store.members.find((m) => m.email.toLowerCase() === email.trim().toLowerCase());
     if (!found || password.length < 4) {
-      throw new Error('Invalid email or password. (Demo password: ocgb2025)');
+      throw new Error('Invalid email or password.');
     }
     if (rememberMe) {
       localStorage.setItem(STATIC_USER_KEY, found.id);
@@ -454,7 +583,8 @@ export const api = {
     password: string;
     teamId: TeamId;
     handicap: number;
-  }) => {
+    linkedMemberId?: string;
+  }): Promise<{ authenticated: boolean; needsEmailConfirm?: boolean; user: Member | null }> => {
     if ((await detectMode()) === 'backend') {
       const res = await request<{ authenticated: boolean; user: Member }>('/api/auth/register', {
         method: 'POST',
@@ -463,6 +593,62 @@ export const api = {
       return { ...res, user: normalizeMember(res.user) };
     }
     const store = await loadStaticStore();
+    if (isSupabaseConfigured) {
+      const cleanEmail = payload.email.trim().toLowerCase();
+      const cleanName = payload.name.trim();
+      const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL || '/'}`;
+      const { data, error } = await supabase.auth.signUp({
+        email: cleanEmail,
+        password: payload.password,
+        options: {
+          emailRedirectTo: redirectTo,
+          data: {
+            full_name: cleanName,
+            member_id: payload.linkedMemberId || '',
+            team_id: payload.teamId,
+            handicap: payload.handicap,
+            role: 'member',
+          },
+        },
+      });
+      if (error) {
+        if (/already registered/i.test(error.message)) {
+          throw new Error(
+            '이미 가입된 이메일입니다. 로그인 탭에서 로그인해 주세요. (This email is already registered.)',
+          );
+        }
+        throw new Error(error.message);
+      }
+
+      // If Supabase returned a live session immediately (autoconfirm ON), also upsert profile table if created
+      if (data.session && data.user) {
+        try {
+          await supabase.from('ocgb_profiles').upsert({
+            user_id: data.user.id,
+            member_id: payload.linkedMemberId || null,
+            email: cleanEmail,
+            full_name: cleanName,
+            team_id: payload.teamId,
+            handicap: payload.handicap,
+            updated_at: new Date().toISOString(),
+          });
+        } catch {
+          // Optional table not yet created — auth user_metadata already stores everything!
+        }
+        return {
+          authenticated: true,
+          needsEmailConfirm: false,
+          user: resolveSupabaseMember(data.user, store),
+        };
+      }
+
+      return {
+        authenticated: false,
+        needsEmailConfirm: true,
+        user: data.user ? resolveSupabaseMember(data.user, store) : null,
+      };
+    }
+
     const newMember: Member = {
       id: `${payload.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${Date.now().toString(36).slice(-4)}`,
       memberNo: 1051 + store.members.length,
@@ -474,7 +660,7 @@ export const api = {
       teamId: payload.teamId,
       titleEn: '',
       titleKr: '',
-      joinedYear: 2025,
+      joinedYear: 2027,
       profilePhoto: '/assets/emblem-ocgb.png',
       handicap: payload.handicap,
       rounds: 0,
@@ -484,9 +670,9 @@ export const api = {
       bestRound: 0,
       birdies: 0,
       roundScores: [],
-      favoriteCourse: 'Pelican Hill Golf Club',
-      bioEn: 'New 2025 OCGB member!',
-      bioKr: '2025년 OCGB 신규 정회원입니다!',
+      favoriteCourse: 'Talega Golf Club',
+      bioEn: 'New 2027 OCGB member!',
+      bioKr: '2027년 OCGB 신규 정회원입니다!',
       witb: {
         driver: 'Titleist GT2 10°',
         wood: 'Titleist GT2 15° 3W',
@@ -500,7 +686,7 @@ export const api = {
       ghin: {
         number: String(10490000 + store.members.length),
         index: payload.handicap,
-        club: 'OCGB Korean Golf League (SCGA)',
+        club: 'Oc Golfbang (SCGA)',
         expireDate: '2027-12-31',
         status: 'active',
         lastSynced: new Date().toISOString(),
@@ -512,9 +698,24 @@ export const api = {
     return { authenticated: true, user: normalizeMember(newMember) };
   },
 
+  resetPassword: async (email: string) => {
+    if (!isSupabaseConfigured) {
+      throw new Error('Password reset requires cloud auth.');
+    }
+    const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL || '/'}`;
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  },
+
   logout: async () => {
     if ((await detectMode()) === 'backend') {
       return request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' });
+    }
+    if (isSupabaseConfigured) {
+      await supabase.auth.signOut().catch(() => {});
     }
     localStorage.removeItem(STATIC_USER_KEY);
     sessionStorage.removeItem(STATIC_USER_KEY);
@@ -562,6 +763,56 @@ export const api = {
       return normalizeMember(updated);
     }
     const store = await loadStaticStore();
+    if (isSupabaseConfigured) {
+      const { data: sess } = await supabase.auth.getSession();
+      const authUser = sess.session?.user;
+      if (!authUser) throw new Error('Please sign in first.');
+      const witb: MemberWitb = {
+        driver: payload.driver,
+        wood: payload.wood,
+        hybrid: payload.hybrid,
+        irons: payload.irons,
+        wedges: payload.wedges,
+        putter: payload.putter,
+        ball: payload.ball,
+        bag: payload.bag,
+      };
+      const { data: updatedAuth, error } = await supabase.auth.updateUser({
+        data: {
+          favorite_course: payload.favoriteCourse,
+          bio_en: payload.bioEn,
+          bio_kr: payload.bioKr,
+          handicap: payload.handicap,
+          witb,
+        },
+      });
+      if (error) throw new Error(error.message);
+      const resolved = resolveSupabaseMember(updatedAuth.user ?? authUser, store);
+      // Optional cloud table upsert for cross-member visibility
+      try {
+        await supabase.from('ocgb_profiles').upsert({
+          user_id: authUser.id,
+          member_id: resolved.id.startsWith('sb-') ? null : resolved.id,
+          email: resolved.email,
+          full_name: resolved.name,
+          team_id: resolved.teamId,
+          handicap: payload.handicap,
+          favorite_course: payload.favoriteCourse,
+          bio_en: payload.bioEn,
+          bio_kr: payload.bioKr,
+          witb_json: witb,
+          updated_at: new Date().toISOString(),
+        });
+      } catch {
+        // Optional table not yet created
+      }
+      const idx = store.members.findIndex((m) => m.id === resolved.id);
+      if (idx !== -1) {
+        store.members[idx] = resolved;
+        saveStaticStore(store);
+      }
+      return resolved;
+    }
     const uid = getStaticUserId();
     const idx = store.members.findIndex((m) => m.id === uid);
     if (idx === -1) throw new Error('Please sign in first.');
@@ -594,10 +845,37 @@ export const api = {
       return normalizeMember(updated);
     }
     const store = await loadStaticStore();
+    const dataUrl = await fileToDataUrl(file);
+    if (isSupabaseConfigured) {
+      const { data: sess } = await supabase.auth.getSession();
+      const authUser = sess.session?.user;
+      if (!authUser) throw new Error('Please sign in first.');
+      const resolved = resolveSupabaseMember(authUser, store);
+      const updatedMember = normalizeMember({ ...resolved, profilePhoto: dataUrl });
+      const idx = store.members.findIndex((m) => m.id === resolved.id);
+      if (idx !== -1) {
+        store.members[idx] = updatedMember;
+        saveStaticStore(store);
+      }
+      try {
+        await supabase.from('ocgb_profiles').upsert({
+          user_id: authUser.id,
+          member_id: resolved.id.startsWith('sb-') ? null : resolved.id,
+          email: resolved.email,
+          full_name: resolved.name,
+          team_id: resolved.teamId,
+          handicap: resolved.handicap,
+          profile_photo: dataUrl,
+          updated_at: new Date().toISOString(),
+        });
+      } catch {
+        // Optional table not yet created
+      }
+      return updatedMember;
+    }
     const uid = getStaticUserId();
     const idx = store.members.findIndex((m) => m.id === uid);
     if (idx === -1) throw new Error('Please sign in first.');
-    const dataUrl = await fileToDataUrl(file);
     store.members[idx] = { ...store.members[idx], profilePhoto: dataUrl };
     saveStaticStore(store);
     return normalizeMember(store.members[idx]);
@@ -943,8 +1221,18 @@ export const api = {
       return normalizePost(post);
     }
     const store = await loadStaticStore();
-    const uid = getStaticUserId();
-    const me = store.members.find((m) => m.id === uid);
+    let me: Member | undefined;
+    let authUserId: string | null = null;
+    if (isSupabaseConfigured) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user) {
+        authUserId = data.session.user.id;
+        me = resolveSupabaseMember(data.session.user, store);
+      }
+    } else {
+      const uid = getStaticUserId();
+      me = store.members.find((m) => m.id === uid);
+    }
     const post: BoardPost = {
       id: `post-${Date.now().toString(36)}`,
       category: payload.category,
@@ -964,6 +1252,22 @@ export const api = {
       likedByMe: false,
       comments: [],
     };
+    if (isSupabaseConfigured && authUserId) {
+      try {
+        await supabase.from('ocgb_board_posts').insert({
+          id: post.id,
+          category: post.category,
+          title: post.title,
+          content: post.content,
+          author_id: authUserId,
+          author_name: post.authorName,
+          author_team_id: post.authorTeamId,
+          published_at: post.publishedAt,
+        });
+      } catch {
+        // Optional cloud table not created yet
+      }
+    }
     store.board.posts.unshift(post);
     saveStaticStore(store);
     return normalizePost(post);
@@ -1000,8 +1304,18 @@ export const api = {
       });
     }
     const store = await loadStaticStore();
-    const uid = getStaticUserId();
-    const me = store.members.find((m) => m.id === uid);
+    let me: Member | undefined;
+    let authUserId: string | null = null;
+    if (isSupabaseConfigured) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user) {
+        authUserId = data.session.user.id;
+        me = resolveSupabaseMember(data.session.user, store);
+      }
+    } else {
+      const uid = getStaticUserId();
+      me = store.members.find((m) => m.id === uid);
+    }
     const p = store.board.posts.find((x) => x.id === postId);
     if (!p) throw new Error('Post not found.');
     const c: GalleryComment = {
@@ -1010,6 +1324,20 @@ export const api = {
       content,
       createdAt: new Date().toISOString(),
     };
+    if (isSupabaseConfigured && authUserId) {
+      try {
+        await supabase.from('ocgb_board_comments').insert({
+          id: c.id,
+          post_id: postId,
+          author_id: authUserId,
+          author_name: c.authorName,
+          content: c.content,
+          created_at: c.createdAt,
+        });
+      } catch {
+        // Optional cloud table not created yet
+      }
+    }
     p.comments.push(c);
     saveStaticStore(store);
     return c;
