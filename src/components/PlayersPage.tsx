@@ -34,9 +34,7 @@ interface PlayersPageProps {
   teams: Team[];
   members: Member[];
   currentUser: Member | null;
-  selectedMember: Member | null;
   onSelectMember: (member: Member | null) => void;
-  onMemberUpdated: (member: Member) => void;
   onRefreshAll: () => Promise<void>;
   onNotify: (msg: string) => void;
 }
@@ -84,9 +82,7 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
   teams,
   members,
   currentUser,
-  selectedMember,
   onSelectMember,
-  onMemberUpdated,
   onRefreshAll,
   onNotify,
 }) => {
@@ -379,25 +375,6 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
             );
           })}
         </div>
-      )}
-
-      {/* Member Detail + GHIN + WITB Modal */}
-      {selectedMember && (
-        <MemberWitbModal
-          lang={lang}
-          member={selectedMember}
-          team={selectedMember.teamId ? teamMap.get(selectedMember.teamId) : undefined}
-          canEdit={currentUser?.id === selectedMember.id || currentUser?.role === 'admin'}
-          onClose={() => onSelectMember(null)}
-          onSaved={(updated, customMsg) => {
-            onMemberUpdated(updated);
-            onSelectMember(updated);
-            onNotify(
-              customMsg ??
-                (lang === 'kr' ? '프로필 및 WITB가 저장되었습니다!' : 'Profile & WITB saved!'),
-            );
-          }}
-        />
       )}
 
       {/* Admin SCGA / GHIN Roster CSV Bulk Importer Modal */}

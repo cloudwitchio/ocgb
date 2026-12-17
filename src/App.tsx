@@ -8,7 +8,7 @@ import { HomePage } from './components/HomePage';
 import { LeaderboardPage } from './components/LeaderboardPage';
 import { LoginModal, TournamentModal } from './components/Modals';
 import { Navbar } from './components/Navbar';
-import { PlayersPage } from './components/PlayersPage';
+import { MemberWitbModal, PlayersPage } from './components/PlayersPage';
 import { ResultsPage, SchedulePage } from './components/ScheduleResultsPages';
 import { TeamsPage } from './components/TeamsPage';
 import { TRANSLATIONS, type Lang } from './i18n/translations';
@@ -158,8 +158,6 @@ export const App: React.FC = () => {
 
   const handleSelectMember = (member: Member) => {
     setSelectedMember(member);
-    setActiveTab('players');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenNewsSection = (postId?: string) => {
@@ -297,9 +295,7 @@ export const App: React.FC = () => {
               teams={teams}
               members={members}
               currentUser={currentUser}
-              selectedMember={selectedMember}
               onSelectMember={setSelectedMember}
-              onMemberUpdated={handleMemberUpdated}
               onRefreshAll={loadAll}
               onNotify={notify}
             />
@@ -364,6 +360,25 @@ export const App: React.FC = () => {
         onToggleRegister={handleToggleRegister}
         onRequireLogin={() => setLoginOpen(true)}
       />
+
+      {selectedMember && (
+        <MemberWitbModal
+          key={selectedMember.id}
+          lang={lang}
+          member={selectedMember}
+          team={selectedMember.teamId ? teams.find((t) => t.id === selectedMember.teamId) : undefined}
+          canEdit={currentUser?.id === selectedMember.id || currentUser?.role === 'admin'}
+          onClose={() => setSelectedMember(null)}
+          onSaved={(updated, customMsg) => {
+            handleMemberUpdated(updated);
+            setSelectedMember(updated);
+            notify(
+              customMsg ??
+                (lang === 'kr' ? '프로필 및 WITB가 저장되었습니다!' : 'Profile & WITB saved!'),
+            );
+          }}
+        />
+      )}
 
       <LoginModal
         lang={lang}
