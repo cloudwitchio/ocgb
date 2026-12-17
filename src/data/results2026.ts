@@ -29,10 +29,11 @@ export interface TeamPairScore2026 {
 
 export interface MatchPlayPairing2026 {
   teeTime: string;
-  teamAPlayers: [string, string];
+  teamAPlayers: string[];
   teamAPoints: number | null;
-  teamBPlayers: [string, string];
+  teamBPlayers: string[];
   teamBPoints: number | null;
+  halved?: boolean;
 }
 
 export interface MatchPlayResult2026 {
@@ -41,7 +42,16 @@ export interface MatchPlayResult2026 {
   teamATotal: number;
   teamBTotal: number;
   winner: 'A' | 'B' | 'tie';
+  scoreLabelEn?: string;
+  scoreLabelKr?: string;
   matches: MatchPlayPairing2026[];
+  summaryRows?: {
+    labelEn: string;
+    labelKr: string;
+    teamAPts: number;
+    teamBPts: number;
+    isFinal?: boolean;
+  }[];
 }
 
 export interface MonthlyResult2026 {
@@ -783,6 +793,69 @@ export const RESULTS_2026: MonthlyResult2026[] = [
           teamBPlayers: ['Nathan Yun', 'Wongu Kim'],
           teamBPoints: null,
         },
+      ],
+    },
+  },
+
+  // =========================================================================
+  // 10월 — 골방대전 2차전 개인 홀 매치 (Talega Golf Club)
+  // =========================================================================
+  {
+    month: 10,
+    monthLabelEn: 'OCT',
+    monthLabelKr: '10월',
+    courseEn: 'Talega Golf Club · Golbang Daejeon Round 2 (Singles Match)',
+    courseKr: '2026 골방대전 2차전 · 탈레가 골프클럽 (개인 1:1 홀 매치)',
+    location: 'San Clemente, CA',
+    par: 72,
+    dateLabelEn: 'October 2026',
+    dateLabelKr: '2026년 10월 골방대전 2차전',
+    formatEn: 'Singles Hole Match Play · Final Aggregate (Team Paul vs Team JJ)',
+    formatKr: '개인 1:1 홀 매치플레이 · 1·2차전 최종 합산 (Team Paul vs Team JJ)',
+    isMatchPlay: true,
+    awards: {
+      slot1TitleEn: '2026 GOLBANG DAEJEON CHAMPIONS',
+      slot1TitleKr: '골방대전 최종 우승 (합산)',
+      slot1Player: 'Team Paul',
+      slot1Score: 'Final 39.0 pts (R1 15 + R2 24)',
+      slot2TitleEn: 'RUNNER-UP TEAM',
+      slot2TitleKr: '준우승 팀 (합산)',
+      slot2Player: 'Team JJ',
+      slot2Score: 'Final 24.5 pts (R1 8.5 + R2 16)',
+      slot3TitleEn: 'BIGGEST SINGLES WIN',
+      slot3TitleKr: '2차전 최다 홀 승 (9 pts)',
+      slot3Player: 'Heeyoung Na (Team JJ)',
+      slot3Score: '9 pts · Chaechun Yun (6 pts)',
+    },
+    scores: [],
+    matchPlay: {
+      teamAName: 'Team Paul',
+      teamBName: 'Team JJ',
+      teamATotal: 39,
+      teamBTotal: 24.5,
+      winner: 'A',
+      scoreLabelEn: 'FINAL AGGREGATE (R1 + R2)',
+      scoreLabelKr: '1·2차전 최종 합산 우승',
+      matches: [
+        { teeTime: '11:30', teamAPlayers: ['John Park'], teamAPoints: 4, teamBPlayers: ['JJ Kang'], teamBPoints: null },
+        { teeTime: '11:30', teamAPlayers: ['Paul Kim'], teamAPoints: 1, teamBPlayers: ['Jehyung Kim'], teamBPoints: null },
+        { teeTime: '11:40', teamAPlayers: ['Hyun Kyu Lim'], teamAPoints: null, teamBPlayers: ['Kiho Choi'], teamBPoints: 1 },
+        { teeTime: '11:40', teamAPlayers: ['Michael Choi'], teamAPoints: 5, teamBPlayers: ['Steve Kang'], teamBPoints: null },
+        { teeTime: '11:50', teamAPlayers: ['Ilam Park'], teamAPoints: null, teamBPlayers: ['Raymond Sun'], teamBPoints: 2 },
+        { teeTime: '11:50', teamAPlayers: ['EJ Jeon'], teamAPoints: 5, teamBPlayers: ['Philip Ahn'], teamBPoints: null },
+        { teeTime: '12:00', teamAPlayers: ['Jay Kim'], teamAPoints: null, teamBPlayers: ['Ray Sung'], teamBPoints: 1 },
+        { teeTime: '12:00', teamAPlayers: ['Dong Hoon Lee'], teamAPoints: 2, teamBPlayers: ['Michael Tae'], teamBPoints: null },
+        { teeTime: '12:10', teamAPlayers: ['Jeongeun Seo'], teamAPoints: null, teamBPlayers: ['Heeyoung Na'], teamBPoints: 9 },
+        { teeTime: '12:10', teamAPlayers: ['Jonathan Cho'], teamAPoints: null, teamBPlayers: ['Eric Lee'], teamBPoints: null, halved: true },
+        { teeTime: '12:20', teamAPlayers: ['Sungjin Song'], teamAPoints: null, teamBPlayers: ['Nathan Yun'], teamBPoints: 1 },
+        { teeTime: '12:20', teamAPlayers: ['Jimmy Choi'], teamAPoints: 1, teamBPlayers: ['Wongu Kim'], teamBPoints: null },
+        { teeTime: '12:30', teamAPlayers: ['Hugo Kim'], teamAPoints: null, teamBPlayers: ['Richard Kuk'], teamBPoints: 2 },
+        { teeTime: '12:30', teamAPlayers: ['Chaechun Yun'], teamAPoints: 6, teamBPlayers: ['Richard Kuk'], teamBPoints: null },
+      ],
+      summaryRows: [
+        { labelEn: 'Round 2 (Talega Singles)', labelKr: '2차전 결과 (탈레가 개인 매치)', teamAPts: 24, teamBPts: 16 },
+        { labelEn: 'Round 1 (El Dorado Team)', labelKr: '1차전 결과 (엘도라도 팀 매치)', teamAPts: 15, teamBPts: 8.5 },
+        { labelEn: 'FINAL AGGREGATE', labelKr: '최종 합산 결과', teamAPts: 39, teamBPts: 24.5, isFinal: true },
       ],
     },
   },

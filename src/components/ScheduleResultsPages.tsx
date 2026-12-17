@@ -370,8 +370,8 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ lang, teams, tournamen
                       &bull;{' '}
                       {current2026.isMatchPlay && current2026.matchPlay
                         ? lang === 'kr'
-                          ? `${current2026.matchPlay.matches.length}조 매치 (${current2026.matchPlay.matches.length * 4}명 참가)`
-                          : `${current2026.matchPlay.matches.length} Matches (${current2026.matchPlay.matches.length * 4} Players)`
+                          ? `${current2026.matchPlay.matches.length}매치 (${current2026.matchPlay.matches.reduce((s, m) => s + m.teamAPlayers.length + m.teamBPlayers.length, 0)}명 출전)`
+                          : `${current2026.matchPlay.matches.length} Matches`
                         : current2026.isTeamEvent
                           ? lang === 'kr'
                             ? `${current2026.teamScores?.length ?? 0}팀 (${(current2026.teamScores?.length ?? 0) * 2}명 참가)`
@@ -535,8 +535,8 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ lang, teams, tournamen
                         <div className="text-[10px] font-extrabold tracking-widest uppercase text-emerald-100">
                           {current2026.matchPlay.winner === 'A'
                             ? lang === 'kr'
-                              ? '🏆 최종 우승'
-                              : '🏆 CHAMPIONS'
+                              ? `🏆 ${current2026.matchPlay.scoreLabelKr ?? '최종 우승'}`
+                              : `🏆 ${current2026.matchPlay.scoreLabelEn ?? 'CHAMPIONS'}`
                             : 'TEAM A'}
                         </div>
                         <div className="font-editorial italic font-extrabold text-2xl sm:text-3xl">
@@ -630,7 +630,13 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ lang, teams, tournamen
                                 )}
                               </td>
                               <td className="py-3.5 text-center text-[10px] font-extrabold text-[#9aa8b8]">
-                                VS
+                                {m.halved ? (
+                                  <span className="px-1.5 py-0.5 rounded bg-[#ede7da] text-[#55677d] text-[10px] font-extrabold">
+                                    AS
+                                  </span>
+                                ) : (
+                                  'VS'
+                                )}
                               </td>
                               <td className={`py-3.5 px-3 ${bWon ? 'bg-sky-50/80' : ''}`}>
                                 <div className="space-y-0.5">
@@ -660,20 +666,68 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ lang, teams, tournamen
                         })}
                       </tbody>
                       <tfoot>
-                        <tr className="bg-[#0c2340] text-white font-extrabold">
-                          <td className="py-3.5 pl-4 text-center text-xs tracking-wider uppercase">
-                            TOTAL
-                          </td>
-                          <td className="py-3.5 px-3 text-sm">{current2026.matchPlay.teamAName}</td>
-                          <td className="py-3.5 text-center text-lg font-black text-emerald-300 tabular-nums">
-                            {current2026.matchPlay.teamATotal}
-                          </td>
-                          <td className="py-3.5 text-center text-xs text-white/50">:</td>
-                          <td className="py-3.5 px-3 text-sm">{current2026.matchPlay.teamBName}</td>
-                          <td className="py-3.5 pr-4 text-center text-lg font-black text-sky-300 tabular-nums">
-                            {current2026.matchPlay.teamBTotal}
-                          </td>
-                        </tr>
+                        {current2026.matchPlay.summaryRows ? (
+                          current2026.matchPlay.summaryRows.map((sr, sIdx) => (
+                            <tr
+                              key={sIdx}
+                              className={
+                                sr.isFinal
+                                  ? 'bg-[#0c2340] text-white font-extrabold'
+                                  : 'bg-[#f4eee0] text-[#0e2847] font-bold border-t border-[#ddd3c0]'
+                              }
+                            >
+                              <td
+                                colSpan={2}
+                                className="py-3 pl-4 text-xs sm:text-sm tracking-wide"
+                              >
+                                {lang === 'kr' ? sr.labelKr : sr.labelEn}
+                              </td>
+                              <td
+                                className={`py-3 text-center tabular-nums ${
+                                  sr.isFinal
+                                    ? 'text-lg font-black text-emerald-300'
+                                    : 'text-sm font-extrabold text-emerald-700'
+                                }`}
+                              >
+                                {sr.teamAPts}
+                              </td>
+                              <td
+                                className={`py-3 text-center text-xs ${
+                                  sr.isFinal ? 'text-white/50' : 'text-[#8a99aa]'
+                                }`}
+                              >
+                                :
+                              </td>
+                              <td className="py-3 px-3 text-xs sm:text-sm">
+                                {sr.isFinal ? current2026.matchPlay?.teamBName : ''}
+                              </td>
+                              <td
+                                className={`py-3 pr-4 text-center tabular-nums ${
+                                  sr.isFinal
+                                    ? 'text-lg font-black text-sky-300'
+                                    : 'text-sm font-extrabold text-[#1b5a96]'
+                                }`}
+                              >
+                                {sr.teamBPts}
+                              </td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr className="bg-[#0c2340] text-white font-extrabold">
+                            <td className="py-3.5 pl-4 text-center text-xs tracking-wider uppercase">
+                              TOTAL
+                            </td>
+                            <td className="py-3.5 px-3 text-sm">{current2026.matchPlay.teamAName}</td>
+                            <td className="py-3.5 text-center text-lg font-black text-emerald-300 tabular-nums">
+                              {current2026.matchPlay.teamATotal}
+                            </td>
+                            <td className="py-3.5 text-center text-xs text-white/50">:</td>
+                            <td className="py-3.5 px-3 text-sm">{current2026.matchPlay.teamBName}</td>
+                            <td className="py-3.5 pr-4 text-center text-lg font-black text-sky-300 tabular-nums">
+                              {current2026.matchPlay.teamBTotal}
+                            </td>
+                          </tr>
+                        )}
                       </tfoot>
                     </table>
                   </div>
