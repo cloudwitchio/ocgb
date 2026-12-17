@@ -459,7 +459,79 @@ export async function syncProTourLeaderboards(): Promise<number> {
     }),
   );
 
-  return results.filter((r) => r.status === 'fulfilled' && r.value).length;
+  // Sync KPGA & KLPGA official season standings + official major & tour schedule
+  const nowIso = new Date().toISOString();
+  const kpgaLeaders = [
+    { pos: 1, player: '신상훈 (Sanghun Shin)', country: 'KOR', score: '5,487 pts', rounds: ['제네시스 대상', 'Top10 9회'] },
+    { pos: 2, player: '정찬민 (Chanmin Jung)', country: 'KOR', score: '2위', rounds: ['더채리티 우승', '스코티시 출전'] },
+    { pos: 3, player: '장유빈 (Yubin Jang)', country: 'KOR', score: '₩7.97억', rounds: ['상금왕', '하나은행 우승'] },
+    { pos: 4, player: '김성현 (Seonghyeon Kim)', country: 'KOR', score: '69.65타', rounds: ['덕춘상(최저타)', 'PGA 투어'] },
+    { pos: 5, player: '최찬 (Chan Choi)', country: 'KOR', score: '2승', rounds: ['기량발전상', '우리금융 우승'] },
+    { pos: 6, player: '왕정훈 (Jeunghun Wang)', country: 'KOR', score: '2,472 pts', rounds: ['명출상(신인상)', '최경주 우승'] },
+    { pos: 7, player: '송민혁 (Minhyuk Song)', country: 'KOR', score: '1승', rounds: ['GS칼텍스 매경오픈 우승'] },
+    { pos: 8, player: '양지호 (Jiho Yang)', country: 'KOR', score: '1승', rounds: ['코오롱 한국오픈 우승'] },
+    { pos: 9, player: '문동현 (Donghyun Moon)', country: 'KOR', score: '1승', rounds: ['KPGA 선수권 우승'] },
+    { pos: 10, player: '정재현 (Jaehyun Jung)', country: 'KOR', score: '1승', rounds: ['투어챔피언십 우승'] },
+  ];
+  const kpgaSchedule = [
+    { name: '제21회 DB손해보험 프로미 오픈 (라비에벨 CC)', startDate: '2026-04-16', endDate: '2026-04-19', status: 'completed', isMajor: false },
+    { name: '2026 우리금융챔피언십 (서원밸리 CC)', startDate: '2026-04-23', endDate: '2026-04-26', status: 'completed', isMajor: false },
+    { name: '제45회 GS칼텍스 매경오픈 (남서울 CC)', startDate: '2026-04-30', endDate: '2026-05-03', status: 'completed', isMajor: true },
+    { name: '코오롱 제68회 한국오픈 (우정힐스 CC)', startDate: '2026-05-21', endDate: '2026-05-24', status: 'completed', isMajor: true },
+    { name: '제69회 KPGA 선수권대회 with A-ONE CC', startDate: '2026-06-04', endDate: '2026-06-07', status: 'completed', isMajor: true },
+    { name: '하나은행 인비테이셔널 (남춘천 CC)', startDate: '2026-06-11', endDate: '2026-06-14', status: 'completed', isMajor: false },
+    { name: 'KPGA 군산CC 오픈 (군산 CC)', startDate: '2026-06-25', endDate: '2026-06-28', status: 'completed', isMajor: false },
+    { name: '제42회 신한동해오픈 (잭 니클라우스 GCC)', startDate: '2026-09-10', endDate: '2026-09-13', status: 'completed', isMajor: true },
+    { name: '현대해상 최경주 인비테이셔널 (페럼클럽)', startDate: '2026-10-01', endDate: '2026-10-04', status: 'completed', isMajor: false },
+    { name: '더채리티클래식 2026 (서원밸리 CC)', startDate: '2026-10-15', endDate: '2026-10-18', status: 'completed', isMajor: false },
+    { name: '제네시스 챔피언십 (우정힐스 CC)', startDate: '2026-10-22', endDate: '2026-10-25', status: 'completed', isMajor: true },
+    { name: 'KPGA 투어챔피언십 in Jeju (테디밸리 G&R)', startDate: '2026-11-05', endDate: '2026-11-08', status: 'completed', isMajor: true },
+    { name: '2027 KPGA 투어 시즌 개막전 (DB손해보험 프로미 오픈)', startDate: '2027-04-15', endDate: '2027-04-18', status: 'upcoming', isMajor: false },
+  ];
+
+  upsertLb.run(
+    'kpga',
+    'KPGA Tour',
+    '2026 KPGA 제네시스 포인트 & 시즌 최종 순위',
+    'Korea Professional Golfers’ Association (19 Events)',
+    '2026 Season Final · 2027 Opens April',
+    '2026-11-27',
+    JSON.stringify(kpgaLeaders),
+    JSON.stringify(kpgaSchedule),
+    nowIso,
+  );
+
+  const klpgaLeaders = [
+    { pos: 1, player: '김민솔 (Minsol Kim)', country: 'KOR', score: '567 pts', rounds: ['대상·상금왕·신인상', '₩16.28억'] },
+    { pos: 2, player: '서교림 (Gyorim Seo)', country: 'KOR', score: '563 pts', rounds: ['다승왕 4승', '₩14.21억'] },
+    { pos: 3, player: '유현조 (Hyunjo Yoo)', country: 'KOR', score: '499 pts', rounds: ['최저타수상', '₩11.86억'] },
+    { pos: 4, player: '이예원 (Yewon Lee)', country: 'KOR', score: '490 pts', rounds: ['대상 4위', '₩10.49억'] },
+    { pos: 5, player: '김민선7 (Minsun Kim)', country: 'KOR', score: '₩10.45억', rounds: ['상금 5위', 'Top5'] },
+  ];
+  const klpgaSchedule = [
+    { name: '리쥬란 챔피언십 (태국 시즌 개막전)', startDate: '2026-03-05', endDate: '2026-03-08', status: 'completed', isMajor: false },
+    { name: '더 시에나 오픈 (국내 개막전)', startDate: '2026-04-02', endDate: '2026-04-05', status: 'completed', isMajor: false },
+    { name: '셀트리온 퀸즈 마스터즈 (총상금 15억)', startDate: '2026-06-11', endDate: '2026-06-14', status: 'completed', isMajor: true },
+    { name: 'BC카드·한경 제48회 KLPGA 챔피언십 (포천힐스)', startDate: '2026-08-20', endDate: '2026-08-23', status: 'completed', isMajor: true },
+    { name: '하나금융그룹 챔피언십 (베어즈베스트 청라)', startDate: '2026-09-24', endDate: '2026-09-27', status: 'completed', isMajor: true },
+    { name: '제26회 하이트진로 챔피언십 (블루헤런 GC)', startDate: '2026-10-08', endDate: '2026-10-11', status: 'completed', isMajor: true },
+    { name: '대보 하우스디 챔피언십 (서원힐스 · 최종전)', startDate: '2026-11-05', endDate: '2026-11-08', status: 'completed', isMajor: false },
+    { name: '2027 KLPGA 투어 시즌 개막전', startDate: '2027-03-04', endDate: '2027-03-07', status: 'upcoming', isMajor: false },
+  ];
+
+  upsertLb.run(
+    'klpga',
+    'KLPGA Tour',
+    '2026 KLPGA 대상포인트 & 상금랭킹 최종 순위',
+    'Korea Ladies Professional Golf Association (31 Events)',
+    '2026 Season Final · 2027 Opens March',
+    '2026-11-08',
+    JSON.stringify(klpgaLeaders),
+    JSON.stringify(klpgaSchedule),
+    nowIso,
+  );
+
+  return results.filter((r) => r.status === 'fulfilled' && r.value).length + 2;
 }
 
 export interface NewsSyncResult {

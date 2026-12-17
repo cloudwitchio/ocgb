@@ -688,7 +688,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </h3>
               </div>
 
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1 flex-wrap">
                 {proLeaderboards.map((lb) => (
                   <button
                     key={lb.tourKey}
@@ -700,7 +700,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                         : 'bg-white/12 text-white/80 hover:bg-white/22'
                     }`}
                   >
-                    {lb.tourKey === 'pga' ? 'PGA' : lb.tourKey === 'lpga' ? 'LPGA' : 'DP'}
+                    {lb.tourKey === 'pga'
+                      ? 'PGA'
+                      : lb.tourKey === 'lpga'
+                        ? 'LPGA'
+                        : lb.tourKey === 'kpga'
+                          ? 'KPGA'
+                          : lb.tourKey === 'klpga'
+                            ? 'KLPGA'
+                            : 'DP'}
                   </button>
                 ))}
               </div>
@@ -779,7 +787,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
             <div className="px-4 py-2.5 bg-[#faf6ed] border-t border-[#e7dfd0] flex items-center justify-between">
               <span className="text-[11px] font-semibold text-[#5a6f86]">
-                {lang === 'kr' ? 'PGA · LPGA · 유러피안 투어' : 'PGA · LPGA · DP World Tour'}
+                PGA · LPGA · KPGA · KLPGA · DP
               </span>
               <button
                 type="button"

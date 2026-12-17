@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T19:06:22.685Z",
+  "generatedAt": "2026-12-17T19:09:44.078Z",
   "teams": [
     {
       "id": "white-tigers",
@@ -3055,672 +3055,12 @@
   },
   "board": {
     "lastNewsSync": {
-      "ran_at": "2026-12-17T19:06:22.677Z",
+      "ran_at": "2026-12-17T19:09:44.063Z",
       "status": "partial",
-      "added_count": 64,
-      "message": "Checked 16 direct KR/US golf media feeds (13 ok), synced 64 full-text articles (64 new) & 3 pro leaderboards."
+      "added_count": 0,
+      "message": "Checked 16 direct KR/US golf media feeds (13 ok), synced 64 full-text articles (0 new) & 5 pro leaderboards."
     },
     "proLeaderboards": [
-      {
-        "tourKey": "dp_world",
-        "tourName": "DP World Tour (European)",
-        "eventName": "Hero Dubai Desert Classic",
-        "courseName": "",
-        "statusText": "Scheduled",
-        "eventDate": "2027-01-21",
-        "updatedAt": "2026-12-17T19:06:20.377Z",
-        "leaders": [],
-        "schedule": [
-          {
-            "name": "BMW Australian PGA Championship",
-            "startDate": "2026-11-26",
-            "endDate": "2026-11-29",
-            "status": "completed",
-            "isMajor": true
-          },
-          {
-            "name": "Capital.com Australian Open",
-            "startDate": "2026-12-03",
-            "endDate": "2026-12-06",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "Nedbank Golf Challenge",
-            "startDate": "2026-12-03",
-            "endDate": "2026-12-06",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "AfrAsia Bank Mauritius Open",
-            "startDate": "2026-12-10",
-            "endDate": "2026-12-13",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "Team Cup",
-            "startDate": "2027-01-15",
-            "endDate": "2027-01-17",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Hero Dubai Desert Classic",
-            "startDate": "2027-01-21",
-            "endDate": "2027-01-24",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Bapco Energies Bahrain Championship",
-            "startDate": "2027-01-28",
-            "endDate": "2027-01-31",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Qatar Masters",
-            "startDate": "2027-02-03",
-            "endDate": "2027-02-06",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Magical Kenya Open",
-            "startDate": "2027-02-18",
-            "endDate": "2027-02-21",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Alfred Dunhill Championship",
-            "startDate": "2027-02-25",
-            "endDate": "2027-02-28",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Investec SA Open Championship",
-            "startDate": "2027-03-04",
-            "endDate": "2027-03-07",
-            "status": "upcoming",
-            "isMajor": true
-          },
-          {
-            "name": "Joburg Open",
-            "startDate": "2027-03-11",
-            "endDate": "2027-03-14",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "China Classic",
-            "startDate": "2027-03-25",
-            "endDate": "2027-03-28",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Deutsche Bank Singapore Open",
-            "startDate": "2027-04-15",
-            "endDate": "2027-04-18",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Volvo China Open",
-            "startDate": "2027-04-22",
-            "endDate": "2027-04-25",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Turkish Airlines Open",
-            "startDate": "2027-04-29",
-            "endDate": "2027-05-02",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Estrella Damm Catalunya Championship",
-            "startDate": "2027-05-06",
-            "endDate": "2027-05-09",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Open de Portugal | Cascais - Lisboa",
-            "startDate": "2027-05-13",
-            "endDate": "2027-05-16",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "BMW International Open",
-            "startDate": "2027-05-27",
-            "endDate": "2027-05-30",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Soudal Open",
-            "startDate": "2027-06-03",
-            "endDate": "2027-06-06",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "KLM Open",
-            "startDate": "2027-06-10",
-            "endDate": "2027-06-13",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "DS Automobiles 84° Open d'Italia",
-            "startDate": "2027-06-24",
-            "endDate": "2027-06-27",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Amgen Irish Open",
-            "startDate": "2027-07-01",
-            "endDate": "2027-07-04",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Husqvarna British Masters hosted by Sir Nick Faldo",
-            "startDate": "2027-08-19",
-            "endDate": "2027-08-22",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Omega European Masters",
-            "startDate": "2027-09-02",
-            "endDate": "2027-09-05",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "FedEx Open de France",
-            "startDate": "2027-09-09",
-            "endDate": "2027-09-12",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "BMW PGA Championship",
-            "startDate": "2027-09-23",
-            "endDate": "2027-09-26",
-            "status": "upcoming",
-            "isMajor": true
-          },
-          {
-            "name": "Alfred Dunhill Links Championship",
-            "startDate": "2027-09-30",
-            "endDate": "2027-10-03",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Open de España pres. by Madrid",
-            "startDate": "2027-10-07",
-            "endDate": "2027-10-10",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "DP World India Championship",
-            "startDate": "2027-10-14",
-            "endDate": "2027-10-17",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Hong Kong Open",
-            "startDate": "2027-10-21",
-            "endDate": "2027-10-24",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "Abu Dhabi Championship",
-            "startDate": "2027-11-04",
-            "endDate": "2027-11-07",
-            "status": "upcoming",
-            "isMajor": false
-          },
-          {
-            "name": "DP World Tour Championship",
-            "startDate": "2027-11-11",
-            "endDate": "2027-11-14",
-            "status": "upcoming",
-            "isMajor": true
-          }
-        ]
-      },
-      {
-        "tourKey": "lpga",
-        "tourName": "LPGA Tour",
-        "eventName": "CME Group Tour Championship",
-        "courseName": "",
-        "statusText": "Final",
-        "eventDate": "2026-11-19",
-        "updatedAt": "2026-12-17T19:06:20.379Z",
-        "leaders": [
-          {
-            "pos": 1,
-            "player": "Jeeno Thitikul",
-            "country": "Thailand",
-            "score": "-24",
-            "rounds": [
-              "-7",
-              "-5",
-              "-5",
-              "-7"
-            ]
-          },
-          {
-            "pos": 2,
-            "player": "Aki Iwai",
-            "country": "Japan",
-            "score": "-22",
-            "rounds": [
-              "-4",
-              "-6",
-              "-5",
-              "-7"
-            ]
-          },
-          {
-            "pos": 3,
-            "player": "Nelly Korda",
-            "country": "USA",
-            "score": "-20",
-            "rounds": [
-              "-4",
-              "-5",
-              "-7",
-              "-4"
-            ]
-          },
-          {
-            "pos": 4,
-            "player": "Pajaree Anannarukarn",
-            "country": "Thailand",
-            "score": "-19",
-            "rounds": [
-              "-2",
-              "-6",
-              "-2",
-              "-9"
-            ]
-          },
-          {
-            "pos": 5,
-            "player": "Yan Liu",
-            "country": "China",
-            "score": "-19",
-            "rounds": [
-              "-5",
-              "-6",
-              "-2",
-              "-6"
-            ]
-          },
-          {
-            "pos": 6,
-            "player": "Alison Lee",
-            "country": "USA",
-            "score": "-19",
-            "rounds": [
-              "-3",
-              "-5",
-              "-6",
-              "-5"
-            ]
-          },
-          {
-            "pos": 7,
-            "player": "Sei Young Kim",
-            "country": "South Korea",
-            "score": "-18",
-            "rounds": [
-              "-1",
-              "-7",
-              "-5",
-              "-5"
-            ]
-          },
-          {
-            "pos": 8,
-            "player": "Yuri Yoshida",
-            "country": "Japan",
-            "score": "-18",
-            "rounds": [
-              "-4",
-              "-7",
-              "-6",
-              "-1"
-            ]
-          },
-          {
-            "pos": 9,
-            "player": "A Lim Kim",
-            "country": "South Korea",
-            "score": "-18",
-            "rounds": [
-              "-7",
-              "-8",
-              "-3",
-              "E"
-            ]
-          },
-          {
-            "pos": 10,
-            "player": "Hye-Jin Choi",
-            "country": "South Korea",
-            "score": "-17",
-            "rounds": [
-              "-6",
-              "-2",
-              "-1",
-              "-8"
-            ]
-          },
-          {
-            "pos": 11,
-            "player": "Maja Stark",
-            "country": "Sweden",
-            "score": "-16",
-            "rounds": [
-              "-3",
-              "-7",
-              "-1",
-              "-5"
-            ]
-          },
-          {
-            "pos": 12,
-            "player": "Rio Takeda",
-            "country": "Japan",
-            "score": "-16",
-            "rounds": [
-              "-2",
-              "-3",
-              "-7",
-              "-4"
-            ]
-          },
-          {
-            "pos": 13,
-            "player": "Somi Lee",
-            "country": "South Korea",
-            "score": "-16",
-            "rounds": [
-              "-6",
-              "-3",
-              "-3",
-              "-4"
-            ]
-          },
-          {
-            "pos": 14,
-            "player": "Arpichaya Yubol",
-            "country": "Thailand",
-            "score": "-16",
-            "rounds": [
-              "-4",
-              "-5",
-              "-4",
-              "-3"
-            ]
-          },
-          {
-            "pos": 15,
-            "player": "Ina Yoon",
-            "country": "South Korea",
-            "score": "-16",
-            "rounds": [
-              "-4",
-              "-7",
-              "-2",
-              "-3"
-            ]
-          }
-        ],
-        "schedule": [
-          {
-            "name": "Hilton Grand Vacations Tournament of Champions",
-            "startDate": "2026-01-29",
-            "endDate": "2026-02-01",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "Honda LPGA Thailand",
-            "startDate": "2026-02-19",
-            "endDate": "2026-02-22",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "HSBC Women's World Championship",
-            "startDate": "2026-02-26",
-            "endDate": "2026-03-01",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "Blue Bay LPGA",
-            "startDate": "2026-03-05",
-            "endDate": "2026-03-08",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "Fortinet Founders Cup",
-            "startDate": "2026-03-19",
-            "endDate": "2026-03-22",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "Ford Championship pres. by Wild Horse Pass",
-            "startDate": "2026-03-26",
-            "endDate": "2026-03-29",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "Aramco Championship",
-            "startDate": "2026-04-02",
-            "endDate": "2026-04-05",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "JM Eagle LA Championship pres. by Plastpro",
-            "startDate": "2026-04-16",
-            "endDate": "2026-04-19",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "The Chevron Championship",
-            "startDate": "2026-04-23",
-            "endDate": "2026-04-26",
-            "status": "completed",
-            "isMajor": true
-          },
-          {
-            "name": "Riviera Maya Open at Mayakoba",
-            "startDate": "2026-04-30",
-            "endDate": "2026-05-03",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "Mizuho Americas Open",
-            "startDate": "2026-05-07",
-            "endDate": "2026-05-10",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "Kroger Queen City Championship pres by P&G",
-            "startDate": "2026-05-14",
-            "endDate": "2026-05-17",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "ShopRite LPGA Classic powered by Wakefern",
-            "startDate": "2026-05-29",
-            "endDate": "2026-05-31",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "U.S. Women's Open pres. by Ally",
-            "startDate": "2026-06-04",
-            "endDate": "2026-06-07",
-            "status": "completed",
-            "isMajor": true
-          },
-          {
-            "name": "Dow Championship",
-            "startDate": "2026-06-11",
-            "endDate": "2026-06-14",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "Meijer LPGA Classic for Simply Give",
-            "startDate": "2026-06-18",
-            "endDate": "2026-06-21",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "KPMG Women's PGA Championship",
-            "startDate": "2026-06-25",
-            "endDate": "2026-06-28",
-            "status": "completed",
-            "isMajor": true
-          },
-          {
-            "name": "The Amundi Evian Championship",
-            "startDate": "2026-07-09",
-            "endDate": "2026-07-12",
-            "status": "completed",
-            "isMajor": true
-          },
-          {
-            "name": "ISPS HANDA Women's Scottish Open",
-            "startDate": "2026-07-23",
-            "endDate": "2026-07-26",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "AIG Women's Open",
-            "startDate": "2026-07-30",
-            "endDate": "2026-08-02",
-            "status": "completed",
-            "isMajor": true
-          },
-          {
-            "name": "The Standard Portland Classic",
-            "startDate": "2026-08-13",
-            "endDate": "2026-08-16",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "CPKC Women's Open",
-            "startDate": "2026-08-20",
-            "endDate": "2026-08-23",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "FM Championship",
-            "startDate": "2026-08-27",
-            "endDate": "2026-08-30",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "Solheim Cup",
-            "startDate": "2026-09-11",
-            "endDate": "2026-09-13",
-            "status": "completed",
-            "isMajor": true
-          },
-          {
-            "name": "Walmart NW Arkansas Championship pres. by P&G",
-            "startDate": "2026-09-25",
-            "endDate": "2026-09-27",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "LOTTE Championship pres. by Hoakalei",
-            "startDate": "2026-10-01",
-            "endDate": "2026-10-04",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "Buick LPGA Shanghai",
-            "startDate": "2026-10-15",
-            "endDate": "2026-10-18",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "BMW Ladies Championship",
-            "startDate": "2026-10-22",
-            "endDate": "2026-10-25",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "Maybank Championship",
-            "startDate": "2026-10-29",
-            "endDate": "2026-11-01",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "TOTO Japan Classic",
-            "startDate": "2026-11-05",
-            "endDate": "2026-11-08",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "The ANNIKA driven by Gainbridge at Pelican",
-            "startDate": "2026-11-12",
-            "endDate": "2026-11-15",
-            "status": "completed",
-            "isMajor": false
-          },
-          {
-            "name": "CME Group Tour Championship",
-            "startDate": "2026-11-19",
-            "endDate": "2026-11-22",
-            "status": "completed",
-            "isMajor": true
-          }
-        ]
-      },
       {
         "tourKey": "pga",
         "tourName": "PGA Tour",
@@ -3728,7 +3068,7 @@
         "courseName": "",
         "statusText": "Final",
         "eventDate": "2026-12-10",
-        "updatedAt": "2026-12-17T19:06:20.390Z",
+        "updatedAt": "2026-12-17T19:09:38.263Z",
         "leaders": [
           {
             "pos": 1,
@@ -4254,6 +3594,985 @@
             "endDate": "2026-12-13",
             "status": "completed",
             "isMajor": false
+          }
+        ]
+      },
+      {
+        "tourKey": "lpga",
+        "tourName": "LPGA Tour",
+        "eventName": "CME Group Tour Championship",
+        "courseName": "",
+        "statusText": "Final",
+        "eventDate": "2026-11-19",
+        "updatedAt": "2026-12-17T19:09:38.247Z",
+        "leaders": [
+          {
+            "pos": 1,
+            "player": "Jeeno Thitikul",
+            "country": "Thailand",
+            "score": "-24",
+            "rounds": [
+              "-7",
+              "-5",
+              "-5",
+              "-7"
+            ]
+          },
+          {
+            "pos": 2,
+            "player": "Aki Iwai",
+            "country": "Japan",
+            "score": "-22",
+            "rounds": [
+              "-4",
+              "-6",
+              "-5",
+              "-7"
+            ]
+          },
+          {
+            "pos": 3,
+            "player": "Nelly Korda",
+            "country": "USA",
+            "score": "-20",
+            "rounds": [
+              "-4",
+              "-5",
+              "-7",
+              "-4"
+            ]
+          },
+          {
+            "pos": 4,
+            "player": "Pajaree Anannarukarn",
+            "country": "Thailand",
+            "score": "-19",
+            "rounds": [
+              "-2",
+              "-6",
+              "-2",
+              "-9"
+            ]
+          },
+          {
+            "pos": 5,
+            "player": "Yan Liu",
+            "country": "China",
+            "score": "-19",
+            "rounds": [
+              "-5",
+              "-6",
+              "-2",
+              "-6"
+            ]
+          },
+          {
+            "pos": 6,
+            "player": "Alison Lee",
+            "country": "USA",
+            "score": "-19",
+            "rounds": [
+              "-3",
+              "-5",
+              "-6",
+              "-5"
+            ]
+          },
+          {
+            "pos": 7,
+            "player": "Sei Young Kim",
+            "country": "South Korea",
+            "score": "-18",
+            "rounds": [
+              "-1",
+              "-7",
+              "-5",
+              "-5"
+            ]
+          },
+          {
+            "pos": 8,
+            "player": "Yuri Yoshida",
+            "country": "Japan",
+            "score": "-18",
+            "rounds": [
+              "-4",
+              "-7",
+              "-6",
+              "-1"
+            ]
+          },
+          {
+            "pos": 9,
+            "player": "A Lim Kim",
+            "country": "South Korea",
+            "score": "-18",
+            "rounds": [
+              "-7",
+              "-8",
+              "-3",
+              "E"
+            ]
+          },
+          {
+            "pos": 10,
+            "player": "Hye-Jin Choi",
+            "country": "South Korea",
+            "score": "-17",
+            "rounds": [
+              "-6",
+              "-2",
+              "-1",
+              "-8"
+            ]
+          },
+          {
+            "pos": 11,
+            "player": "Maja Stark",
+            "country": "Sweden",
+            "score": "-16",
+            "rounds": [
+              "-3",
+              "-7",
+              "-1",
+              "-5"
+            ]
+          },
+          {
+            "pos": 12,
+            "player": "Rio Takeda",
+            "country": "Japan",
+            "score": "-16",
+            "rounds": [
+              "-2",
+              "-3",
+              "-7",
+              "-4"
+            ]
+          },
+          {
+            "pos": 13,
+            "player": "Somi Lee",
+            "country": "South Korea",
+            "score": "-16",
+            "rounds": [
+              "-6",
+              "-3",
+              "-3",
+              "-4"
+            ]
+          },
+          {
+            "pos": 14,
+            "player": "Arpichaya Yubol",
+            "country": "Thailand",
+            "score": "-16",
+            "rounds": [
+              "-4",
+              "-5",
+              "-4",
+              "-3"
+            ]
+          },
+          {
+            "pos": 15,
+            "player": "Ina Yoon",
+            "country": "South Korea",
+            "score": "-16",
+            "rounds": [
+              "-4",
+              "-7",
+              "-2",
+              "-3"
+            ]
+          }
+        ],
+        "schedule": [
+          {
+            "name": "Hilton Grand Vacations Tournament of Champions",
+            "startDate": "2026-01-29",
+            "endDate": "2026-02-01",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Honda LPGA Thailand",
+            "startDate": "2026-02-19",
+            "endDate": "2026-02-22",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "HSBC Women's World Championship",
+            "startDate": "2026-02-26",
+            "endDate": "2026-03-01",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Blue Bay LPGA",
+            "startDate": "2026-03-05",
+            "endDate": "2026-03-08",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Fortinet Founders Cup",
+            "startDate": "2026-03-19",
+            "endDate": "2026-03-22",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Ford Championship pres. by Wild Horse Pass",
+            "startDate": "2026-03-26",
+            "endDate": "2026-03-29",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Aramco Championship",
+            "startDate": "2026-04-02",
+            "endDate": "2026-04-05",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "JM Eagle LA Championship pres. by Plastpro",
+            "startDate": "2026-04-16",
+            "endDate": "2026-04-19",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "The Chevron Championship",
+            "startDate": "2026-04-23",
+            "endDate": "2026-04-26",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "Riviera Maya Open at Mayakoba",
+            "startDate": "2026-04-30",
+            "endDate": "2026-05-03",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Mizuho Americas Open",
+            "startDate": "2026-05-07",
+            "endDate": "2026-05-10",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Kroger Queen City Championship pres by P&G",
+            "startDate": "2026-05-14",
+            "endDate": "2026-05-17",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "ShopRite LPGA Classic powered by Wakefern",
+            "startDate": "2026-05-29",
+            "endDate": "2026-05-31",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "U.S. Women's Open pres. by Ally",
+            "startDate": "2026-06-04",
+            "endDate": "2026-06-07",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "Dow Championship",
+            "startDate": "2026-06-11",
+            "endDate": "2026-06-14",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Meijer LPGA Classic for Simply Give",
+            "startDate": "2026-06-18",
+            "endDate": "2026-06-21",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "KPMG Women's PGA Championship",
+            "startDate": "2026-06-25",
+            "endDate": "2026-06-28",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "The Amundi Evian Championship",
+            "startDate": "2026-07-09",
+            "endDate": "2026-07-12",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "ISPS HANDA Women's Scottish Open",
+            "startDate": "2026-07-23",
+            "endDate": "2026-07-26",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "AIG Women's Open",
+            "startDate": "2026-07-30",
+            "endDate": "2026-08-02",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "The Standard Portland Classic",
+            "startDate": "2026-08-13",
+            "endDate": "2026-08-16",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "CPKC Women's Open",
+            "startDate": "2026-08-20",
+            "endDate": "2026-08-23",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "FM Championship",
+            "startDate": "2026-08-27",
+            "endDate": "2026-08-30",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Solheim Cup",
+            "startDate": "2026-09-11",
+            "endDate": "2026-09-13",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "Walmart NW Arkansas Championship pres. by P&G",
+            "startDate": "2026-09-25",
+            "endDate": "2026-09-27",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "LOTTE Championship pres. by Hoakalei",
+            "startDate": "2026-10-01",
+            "endDate": "2026-10-04",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Buick LPGA Shanghai",
+            "startDate": "2026-10-15",
+            "endDate": "2026-10-18",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "BMW Ladies Championship",
+            "startDate": "2026-10-22",
+            "endDate": "2026-10-25",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Maybank Championship",
+            "startDate": "2026-10-29",
+            "endDate": "2026-11-01",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "TOTO Japan Classic",
+            "startDate": "2026-11-05",
+            "endDate": "2026-11-08",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "The ANNIKA driven by Gainbridge at Pelican",
+            "startDate": "2026-11-12",
+            "endDate": "2026-11-15",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "CME Group Tour Championship",
+            "startDate": "2026-11-19",
+            "endDate": "2026-11-22",
+            "status": "completed",
+            "isMajor": true
+          }
+        ]
+      },
+      {
+        "tourKey": "kpga",
+        "tourName": "KPGA Tour",
+        "eventName": "2026 KPGA 제네시스 포인트 & 시즌 최종 순위",
+        "courseName": "Korea Professional Golfers’ Association (19 Events)",
+        "statusText": "2026 Season Final · 2027 Opens April",
+        "eventDate": "2026-11-27",
+        "updatedAt": "2026-12-17T19:09:38.264Z",
+        "leaders": [
+          {
+            "pos": 1,
+            "player": "신상훈 (Sanghun Shin)",
+            "country": "KOR",
+            "score": "5,487 pts",
+            "rounds": [
+              "제네시스 대상",
+              "Top10 9회"
+            ]
+          },
+          {
+            "pos": 2,
+            "player": "정찬민 (Chanmin Jung)",
+            "country": "KOR",
+            "score": "2위",
+            "rounds": [
+              "더채리티 우승",
+              "스코티시 출전"
+            ]
+          },
+          {
+            "pos": 3,
+            "player": "장유빈 (Yubin Jang)",
+            "country": "KOR",
+            "score": "₩7.97억",
+            "rounds": [
+              "상금왕",
+              "하나은행 우승"
+            ]
+          },
+          {
+            "pos": 4,
+            "player": "김성현 (Seonghyeon Kim)",
+            "country": "KOR",
+            "score": "69.65타",
+            "rounds": [
+              "덕춘상(최저타)",
+              "PGA 투어"
+            ]
+          },
+          {
+            "pos": 5,
+            "player": "최찬 (Chan Choi)",
+            "country": "KOR",
+            "score": "2승",
+            "rounds": [
+              "기량발전상",
+              "우리금융 우승"
+            ]
+          },
+          {
+            "pos": 6,
+            "player": "왕정훈 (Jeunghun Wang)",
+            "country": "KOR",
+            "score": "2,472 pts",
+            "rounds": [
+              "명출상(신인상)",
+              "최경주 우승"
+            ]
+          },
+          {
+            "pos": 7,
+            "player": "송민혁 (Minhyuk Song)",
+            "country": "KOR",
+            "score": "1승",
+            "rounds": [
+              "GS칼텍스 매경오픈 우승"
+            ]
+          },
+          {
+            "pos": 8,
+            "player": "양지호 (Jiho Yang)",
+            "country": "KOR",
+            "score": "1승",
+            "rounds": [
+              "코오롱 한국오픈 우승"
+            ]
+          },
+          {
+            "pos": 9,
+            "player": "문동현 (Donghyun Moon)",
+            "country": "KOR",
+            "score": "1승",
+            "rounds": [
+              "KPGA 선수권 우승"
+            ]
+          },
+          {
+            "pos": 10,
+            "player": "정재현 (Jaehyun Jung)",
+            "country": "KOR",
+            "score": "1승",
+            "rounds": [
+              "투어챔피언십 우승"
+            ]
+          }
+        ],
+        "schedule": [
+          {
+            "name": "제21회 DB손해보험 프로미 오픈 (라비에벨 CC)",
+            "startDate": "2026-04-16",
+            "endDate": "2026-04-19",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "2026 우리금융챔피언십 (서원밸리 CC)",
+            "startDate": "2026-04-23",
+            "endDate": "2026-04-26",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "제45회 GS칼텍스 매경오픈 (남서울 CC)",
+            "startDate": "2026-04-30",
+            "endDate": "2026-05-03",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "코오롱 제68회 한국오픈 (우정힐스 CC)",
+            "startDate": "2026-05-21",
+            "endDate": "2026-05-24",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "제69회 KPGA 선수권대회 with A-ONE CC",
+            "startDate": "2026-06-04",
+            "endDate": "2026-06-07",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "하나은행 인비테이셔널 (남춘천 CC)",
+            "startDate": "2026-06-11",
+            "endDate": "2026-06-14",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "KPGA 군산CC 오픈 (군산 CC)",
+            "startDate": "2026-06-25",
+            "endDate": "2026-06-28",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "제42회 신한동해오픈 (잭 니클라우스 GCC)",
+            "startDate": "2026-09-10",
+            "endDate": "2026-09-13",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "현대해상 최경주 인비테이셔널 (페럼클럽)",
+            "startDate": "2026-10-01",
+            "endDate": "2026-10-04",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "더채리티클래식 2026 (서원밸리 CC)",
+            "startDate": "2026-10-15",
+            "endDate": "2026-10-18",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "제네시스 챔피언십 (우정힐스 CC)",
+            "startDate": "2026-10-22",
+            "endDate": "2026-10-25",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "KPGA 투어챔피언십 in Jeju (테디밸리 G&R)",
+            "startDate": "2026-11-05",
+            "endDate": "2026-11-08",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "2027 KPGA 투어 시즌 개막전 (DB손해보험 프로미 오픈)",
+            "startDate": "2027-04-15",
+            "endDate": "2027-04-18",
+            "status": "upcoming",
+            "isMajor": false
+          }
+        ]
+      },
+      {
+        "tourKey": "klpga",
+        "tourName": "KLPGA Tour",
+        "eventName": "2026 KLPGA 대상포인트 & 상금랭킹 최종 순위",
+        "courseName": "Korea Ladies Professional Golf Association (31 Events)",
+        "statusText": "2026 Season Final · 2027 Opens March",
+        "eventDate": "2026-11-08",
+        "updatedAt": "2026-12-17T19:09:38.264Z",
+        "leaders": [
+          {
+            "pos": 1,
+            "player": "김민솔 (Minsol Kim)",
+            "country": "KOR",
+            "score": "567 pts",
+            "rounds": [
+              "대상·상금왕·신인상",
+              "₩16.28억"
+            ]
+          },
+          {
+            "pos": 2,
+            "player": "서교림 (Gyorim Seo)",
+            "country": "KOR",
+            "score": "563 pts",
+            "rounds": [
+              "다승왕 4승",
+              "₩14.21억"
+            ]
+          },
+          {
+            "pos": 3,
+            "player": "유현조 (Hyunjo Yoo)",
+            "country": "KOR",
+            "score": "499 pts",
+            "rounds": [
+              "최저타수상",
+              "₩11.86억"
+            ]
+          },
+          {
+            "pos": 4,
+            "player": "이예원 (Yewon Lee)",
+            "country": "KOR",
+            "score": "490 pts",
+            "rounds": [
+              "대상 4위",
+              "₩10.49억"
+            ]
+          },
+          {
+            "pos": 5,
+            "player": "김민선7 (Minsun Kim)",
+            "country": "KOR",
+            "score": "₩10.45억",
+            "rounds": [
+              "상금 5위",
+              "Top5"
+            ]
+          }
+        ],
+        "schedule": [
+          {
+            "name": "리쥬란 챔피언십 (태국 시즌 개막전)",
+            "startDate": "2026-03-05",
+            "endDate": "2026-03-08",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "더 시에나 오픈 (국내 개막전)",
+            "startDate": "2026-04-02",
+            "endDate": "2026-04-05",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "셀트리온 퀸즈 마스터즈 (총상금 15억)",
+            "startDate": "2026-06-11",
+            "endDate": "2026-06-14",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "BC카드·한경 제48회 KLPGA 챔피언십 (포천힐스)",
+            "startDate": "2026-08-20",
+            "endDate": "2026-08-23",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "하나금융그룹 챔피언십 (베어즈베스트 청라)",
+            "startDate": "2026-09-24",
+            "endDate": "2026-09-27",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "제26회 하이트진로 챔피언십 (블루헤런 GC)",
+            "startDate": "2026-10-08",
+            "endDate": "2026-10-11",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "대보 하우스디 챔피언십 (서원힐스 · 최종전)",
+            "startDate": "2026-11-05",
+            "endDate": "2026-11-08",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "2027 KLPGA 투어 시즌 개막전",
+            "startDate": "2027-03-04",
+            "endDate": "2027-03-07",
+            "status": "upcoming",
+            "isMajor": false
+          }
+        ]
+      },
+      {
+        "tourKey": "dp_world",
+        "tourName": "DP World Tour (European)",
+        "eventName": "Hero Dubai Desert Classic",
+        "courseName": "",
+        "statusText": "Scheduled",
+        "eventDate": "2027-01-21",
+        "updatedAt": "2026-12-17T19:09:38.243Z",
+        "leaders": [],
+        "schedule": [
+          {
+            "name": "BMW Australian PGA Championship",
+            "startDate": "2026-11-26",
+            "endDate": "2026-11-29",
+            "status": "completed",
+            "isMajor": true
+          },
+          {
+            "name": "Capital.com Australian Open",
+            "startDate": "2026-12-03",
+            "endDate": "2026-12-06",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Nedbank Golf Challenge",
+            "startDate": "2026-12-03",
+            "endDate": "2026-12-06",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "AfrAsia Bank Mauritius Open",
+            "startDate": "2026-12-10",
+            "endDate": "2026-12-13",
+            "status": "completed",
+            "isMajor": false
+          },
+          {
+            "name": "Team Cup",
+            "startDate": "2027-01-15",
+            "endDate": "2027-01-17",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Hero Dubai Desert Classic",
+            "startDate": "2027-01-21",
+            "endDate": "2027-01-24",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Bapco Energies Bahrain Championship",
+            "startDate": "2027-01-28",
+            "endDate": "2027-01-31",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Qatar Masters",
+            "startDate": "2027-02-03",
+            "endDate": "2027-02-06",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Magical Kenya Open",
+            "startDate": "2027-02-18",
+            "endDate": "2027-02-21",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Alfred Dunhill Championship",
+            "startDate": "2027-02-25",
+            "endDate": "2027-02-28",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Investec SA Open Championship",
+            "startDate": "2027-03-04",
+            "endDate": "2027-03-07",
+            "status": "upcoming",
+            "isMajor": true
+          },
+          {
+            "name": "Joburg Open",
+            "startDate": "2027-03-11",
+            "endDate": "2027-03-14",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "China Classic",
+            "startDate": "2027-03-25",
+            "endDate": "2027-03-28",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Deutsche Bank Singapore Open",
+            "startDate": "2027-04-15",
+            "endDate": "2027-04-18",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Volvo China Open",
+            "startDate": "2027-04-22",
+            "endDate": "2027-04-25",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Turkish Airlines Open",
+            "startDate": "2027-04-29",
+            "endDate": "2027-05-02",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Estrella Damm Catalunya Championship",
+            "startDate": "2027-05-06",
+            "endDate": "2027-05-09",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Open de Portugal | Cascais - Lisboa",
+            "startDate": "2027-05-13",
+            "endDate": "2027-05-16",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "BMW International Open",
+            "startDate": "2027-05-27",
+            "endDate": "2027-05-30",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Soudal Open",
+            "startDate": "2027-06-03",
+            "endDate": "2027-06-06",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "KLM Open",
+            "startDate": "2027-06-10",
+            "endDate": "2027-06-13",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "DS Automobiles 84° Open d'Italia",
+            "startDate": "2027-06-24",
+            "endDate": "2027-06-27",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Amgen Irish Open",
+            "startDate": "2027-07-01",
+            "endDate": "2027-07-04",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Husqvarna British Masters hosted by Sir Nick Faldo",
+            "startDate": "2027-08-19",
+            "endDate": "2027-08-22",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Omega European Masters",
+            "startDate": "2027-09-02",
+            "endDate": "2027-09-05",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "FedEx Open de France",
+            "startDate": "2027-09-09",
+            "endDate": "2027-09-12",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "BMW PGA Championship",
+            "startDate": "2027-09-23",
+            "endDate": "2027-09-26",
+            "status": "upcoming",
+            "isMajor": true
+          },
+          {
+            "name": "Alfred Dunhill Links Championship",
+            "startDate": "2027-09-30",
+            "endDate": "2027-10-03",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Open de España pres. by Madrid",
+            "startDate": "2027-10-07",
+            "endDate": "2027-10-10",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "DP World India Championship",
+            "startDate": "2027-10-14",
+            "endDate": "2027-10-17",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Hong Kong Open",
+            "startDate": "2027-10-21",
+            "endDate": "2027-10-24",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "Abu Dhabi Championship",
+            "startDate": "2027-11-04",
+            "endDate": "2027-11-07",
+            "status": "upcoming",
+            "isMajor": false
+          },
+          {
+            "name": "DP World Tour Championship",
+            "startDate": "2027-11-11",
+            "endDate": "2027-11-14",
+            "status": "upcoming",
+            "isMajor": true
           }
         ]
       }

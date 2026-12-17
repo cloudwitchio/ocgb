@@ -1198,22 +1198,26 @@ app.get('/api/board', (req, res) => {
   const lastSync = db
     .prepare('SELECT ran_at, status, added_count, message FROM news_sync_logs ORDER BY id DESC LIMIT 1')
     .get();
+  const TOUR_ORDER = ['pga', 'lpga', 'kpga', 'klpga', 'dp_world'];
   const proLeaderboards = (
-    db.prepare('SELECT * FROM pro_leaderboards ORDER BY tour_key ASC').all() as Record<
-      string,
-      unknown
-    >[]
-  ).map((lb) => ({
-    tourKey: String(lb.tour_key),
-    tourName: String(lb.tour_name),
-    eventName: String(lb.event_name),
-    courseName: String(lb.course_name ?? ''),
-    statusText: String(lb.status_text ?? ''),
-    eventDate: String(lb.event_date ?? ''),
-    updatedAt: String(lb.updated_at ?? ''),
-    leaders: JSON.parse(String(lb.leaders_json || '[]')),
-    schedule: JSON.parse(String(lb.schedule_json || '[]')),
-  }));
+    db.prepare('SELECT * FROM pro_leaderboards').all() as Record<string, unknown>[]
+  )
+    .map((lb) => ({
+      tourKey: String(lb.tour_key),
+      tourName: String(lb.tour_name),
+      eventName: String(lb.event_name),
+      courseName: String(lb.course_name ?? ''),
+      statusText: String(lb.status_text ?? ''),
+      eventDate: String(lb.event_date ?? ''),
+      updatedAt: String(lb.updated_at ?? ''),
+      leaders: JSON.parse(String(lb.leaders_json || '[]')),
+      schedule: JSON.parse(String(lb.schedule_json || '[]')),
+    }))
+    .sort((a, b) => {
+      const ia = TOUR_ORDER.indexOf(a.tourKey);
+      const ib = TOUR_ORDER.indexOf(b.tourKey);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
 
   res.json({
     lastNewsSync: lastSync ?? null,

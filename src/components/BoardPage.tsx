@@ -728,34 +728,38 @@ export const BoardPage: React.FC<BoardPageProps> = ({
          ===================================================================== */}
       {activeSection === 'leaderboard' && (
         <div className="space-y-6">
-          {/* Tour Selector Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          {/* Tour Selector Cards (PGA, LPGA, KPGA, KLPGA, DP) */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {proLeaderboards.map((lb) => {
               const isSelected = selectedLeaderboard?.tourKey === lb.tourKey;
+              const shortLabel =
+                lb.tourKey === 'pga'
+                  ? 'PGA'
+                  : lb.tourKey === 'lpga'
+                    ? 'LPGA'
+                    : lb.tourKey === 'kpga'
+                      ? 'KPGA'
+                      : lb.tourKey === 'klpga'
+                        ? 'KLPGA'
+                        : 'DP';
               return (
                 <button
                   key={lb.tourKey}
                   type="button"
                   onClick={() => setActiveTourKey(lb.tourKey)}
-                  className={`text-left rounded-xl p-4 border-2 transition-all cursor-pointer ${
+                  className={`text-left rounded-xl p-3.5 border-2 transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-[#0c2340] text-white border-[#0c2340] shadow-md'
                       : 'ocgb-card border-[#dcd2bf] hover:border-[#0e2847]'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center justify-between gap-1.5">
                     <span
-                      className={`text-[11px] font-extrabold tracking-widest uppercase ${
+                      className={`text-xs font-extrabold tracking-widest uppercase ${
                         isSelected ? 'text-[#e6c98a]' : 'text-[#9b1c22]'
                       }`}
                     >
-                      {lb.tourKey === 'pga'
-                        ? 'PGA Tour'
-                        : lb.tourKey === 'lpga'
-                          ? 'LPGA Tour'
-                          : lang === 'kr'
-                            ? '유러피안 투어 (DP World)'
-                            : 'DP World Tour'}
+                      {shortLabel}
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
@@ -765,26 +769,25 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                       }`}
                     >
                       {lb.leaders.length > 0
-                        ? `${lb.leaders.length} ${lang === 'kr' ? '명' : 'Players'}`
+                        ? `${lb.leaders.length}${lang === 'kr' ? '명' : ''}`
                         : lang === 'kr'
                           ? '휴식기'
-                          : 'Off-week'}
+                          : 'Off'}
                     </span>
                   </div>
                   <div
-                    className={`mt-1.5 font-editorial italic font-bold text-lg leading-snug line-clamp-1 ${
+                    className={`mt-1.5 font-editorial italic font-bold text-[15px] leading-snug line-clamp-1 ${
                       isSelected ? 'text-white' : 'text-[#0e2847]'
                     }`}
                   >
                     {lb.eventName}
                   </div>
                   <div
-                    className={`mt-1 text-xs font-semibold truncate ${
+                    className={`mt-1 text-[11px] font-semibold truncate ${
                       isSelected ? 'text-white/75' : 'text-[#5a6d82]'
                     }`}
                   >
                     {lb.statusText}
-                    {lb.courseName ? ` · ${lb.courseName}` : ''}
                   </div>
                 </button>
               );
@@ -993,6 +996,8 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                     if (
                       selectedLeaderboard?.tourKey === 'pga' ||
                       selectedLeaderboard?.tourKey === 'lpga' ||
+                      selectedLeaderboard?.tourKey === 'kpga' ||
+                      selectedLeaderboard?.tourKey === 'klpga' ||
                       selectedLeaderboard?.tourKey === 'dp_world'
                     ) {
                       setFilter(selectedLeaderboard.tourKey);
