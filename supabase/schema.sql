@@ -170,3 +170,75 @@ create policy "Authenticated users create board comments"
   on public.ocgb_board_comments for insert
   to authenticated
   with check (auth.uid() = author_id);
+
+-- 6. Auto-sync trigger: whenever a new user signs up in auth.users, register their profile row immediately
+create or replace function public.handle_new_ocgb_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_member_id text;
+  v_full_name text;
+begin
+  v_full_name := coalesce(
+    nullif(trim(coalesce(new.raw_user_meta_data->>'full_name', '')), ''),
+    split_part(coalesce(new.email, ''), '@', 1)
+  );
+  v_member_id := nullif(trim(coalesce(new.raw_user_meta_data->>'member_id', '')), '');
+
+  insert into public.ocgb_profiles (
+    user_id, member_id, email, full_name, team_id, handicap, profile_photo_url
+  ) values (
+    new.id,
+    v_member_id,
+    coalesce(new.email, ''),
+    v_full_name,
+    coalesce(new.raw_user_meta_data->>'team_id', ''),
+    coalesce((new.raw_user_meta_data->>'handicap')::numeric, 12.0),
+    coalesce(new.raw_user_meta_data->>'profile_photo', '')
+  )
+  on conflict do nothing;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created_ocgb on auth.users;
+create trigger on_auth_user_created_ocgb
+  after insert on auth.users
+  for each row execute function public.handle_new_ocgb_user();
+
+-- 7. One-time Backfill: copy all ALREADY signed-up users (e.g. John Park, Wongu Kim, Paul Kim, Jehyung Kim)
+-- from auth.users into public.ocgb_profiles so they immediately disappear from the Sign Up dropdown!
+insert into public.ocgb_profiles (
+  user_id, member_id, email, full_name, team_id, handicap, profile_photo_url,
+  favorite_course, bio_en, bio_kr,
+  witb_driver, witb_wood, witb_hybrid, witb_irons, witb_wedges, witb_putter, witb_ball, witb_bag
+)
+select
+  u.id,
+  coalesce(
+    nullif(trim(coalesce(u.raw_user_meta_data->>'member_id', '')), ''),
+    nullif(trim(both '-' from regexp_replace(lower(trim(coalesce(u.raw_user_meta_data->>'full_name', ''))), '[^a-z0-9]+', '-', 'g')), '')
+  ),
+  coalesce(u.email, ''),
+  coalesce(nullif(trim(coalesce(u.raw_user_meta_data->>'full_name', '')), ''), split_part(coalesce(u.email, ''), '@', 1)),
+  coalesce(u.raw_user_meta_data->>'team_id', ''),
+  coalesce((u.raw_user_meta_data->>'handicap')::numeric, 12.0),
+  coalesce(u.raw_user_meta_data->>'profile_photo', ''),
+  coalesce(u.raw_user_meta_data->>'favorite_course', ''),
+  coalesce(u.raw_user_meta_data->>'bio_en', ''),
+  coalesce(u.raw_user_meta_data->>'bio_kr', ''),
+  coalesce(u.raw_user_meta_data->'witb'->>'driver', ''),
+  coalesce(u.raw_user_meta_data->'witb'->>'wood', ''),
+  coalesce(u.raw_user_meta_data->'witb'->>'hybrid', ''),
+  coalesce(u.raw_user_meta_data->'witb'->>'irons', ''),
+  coalesce(u.raw_user_meta_data->'witb'->>'wedges', ''),
+  coalesce(u.raw_user_meta_data->'witb'->>'putter', ''),
+  coalesce(u.raw_user_meta_data->'witb'->>'ball', ''),
+  coalesce(u.raw_user_meta_data->'witb'->>'bag', '')
+from auth.users u
+order by u.created_at asc
+on conflict do nothing;
