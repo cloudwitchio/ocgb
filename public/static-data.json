@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T19:09:44.078Z",
+  "generatedAt": "2026-12-17T20:05:59.702Z",
   "teams": [
     {
       "id": "white-tigers",
@@ -16,12 +16,12 @@
       "ties": 0,
       "points": 0,
       "recordLabel": "(0 - 0)",
-      "captain": "Ilam Park",
+      "captain": "TBD (Live Draw)",
       "homeCourse": "Coto de Caza Golf & Racquet Club",
       "mottoEn": "Precision under pressure, fearless from tee to green.",
       "mottoKr": "압박 속에서도 흔들리지 않는 정교함, 티잉 그라운드부터 그린까지.",
-      "descriptionEn": "Team A — Channeling the fierce poise of Baekho, Captain Ilam Park leads the White Tigers into the 2027 Season with disciplined course management.",
-      "descriptionKr": "A팀(백호) — 박일암 주장이 이끄는 화이트 타이거즈가 정교한 코스 매니지먼트로 2027 시즌에 출사표를 던집니다.",
+      "descriptionEn": "Team A — Channeling the fierce poise of Baekho, the White Tigers bring disciplined course management into the 2027 Season. Team Captain will be selected via the live 4-Captain Draw.",
+      "descriptionKr": "A팀(백호) — 정교한 코스 매니지먼트를 자랑하는 화이트 타이거즈가 2027 시즌에 출사표를 던집니다. 팀 캡틴은 공식 4인 캡틴 추첨 이벤트로 선정됩니다.",
       "emblem": "/assets/emblem-white-tiger.png",
       "accentColor": "#0e2847",
       "borderColor": "#1d3c63",
@@ -45,12 +45,12 @@
       "ties": 0,
       "points": 0,
       "recordLabel": "(0 - 0)",
-      "captain": "Eric Lee",
+      "captain": "TBD (Live Draw)",
       "homeCourse": "Oak Creek Golf Club",
       "mottoEn": "Command the fairway, rise with every round.",
       "mottoKr": "페어웨이를 지배하고 매 라운드 비상하라.",
-      "descriptionEn": "Team B — Inspired by Cheongnyong, Captain Eric Lee and the Blue Dragons bring scratch firepower led by Steve Yang (0.2) into the 2027 Season.",
-      "descriptionKr": "B팀(청룡) — 이에릭 주장이 이끄는 블루 드래곤즈는 스티브 양(0.2)을 필두로 탄탄한 전력으로 2027 시즌에 도전합니다.",
+      "descriptionEn": "Team B — Inspired by Cheongnyong, the Blue Dragons bring scratch firepower led by Steve Yang (0.2) into the 2027 Season. Team Captain will be selected via the live 4-Captain Draw.",
+      "descriptionKr": "B팀(청룡) — Steve Yang(0.2)을 필두로 탄탄한 전력을 갖춘 블루 드래곤즈가 2027 시즌에 도전합니다. 팀 캡틴은 공식 4인 캡틴 추첨 이벤트로 선정됩니다.",
       "emblem": "/assets/emblem-blue-dragon.png",
       "accentColor": "#1b5a96",
       "borderColor": "#3a72a8",
@@ -74,12 +74,12 @@
       "ties": 0,
       "points": 0,
       "recordLabel": "(0 - 0)",
-      "captain": "Jonathan Cho",
+      "captain": "TBD (Live Draw)",
       "homeCourse": "Strawberry Farms Golf Club",
       "mottoEn": "Play bold, attack every pin, ignite the gallery.",
       "mottoKr": "과감하게 핀을 공략하고 필드를 불태워라.",
-      "descriptionEn": "Team C — Embodying Jujak, Captain Jonathan Cho leads a deep, aggressive Red Phoenix roster featuring single-digit stars Sukjoo Hong, John Park, and EJ Jeon.",
-      "descriptionKr": "C팀(주작) — 조조나단 주장이 이끄는 레드 피닉스는 홍석주·박존·전응진 등 막강한 싱글 핸디캡 라인업과 화끈한 공격 골프로 2027 시즌에 나섭니다.",
+      "descriptionEn": "Team C — Embodying Jujak, the Red Phoenix bring a deep, aggressive roster featuring Sukjoo Hong, John Park, and EJ Jeon into the 2027 Season. Team Captain will be selected via the live 4-Captain Draw.",
+      "descriptionKr": "C팀(주작) — Sukjoo Hong, John Park, EJ Jeon 등 막강한 싱글 핸디캡 라인업을 갖춘 레드 피닉스가 2027 시즌에 나섭니다. 팀 캡틴은 공식 4인 캡틴 추첨 이벤트로 선정됩니다.",
       "emblem": "/assets/emblem-red-phoenix.png",
       "accentColor": "#9b1c22",
       "borderColor": "#b5464c",
@@ -103,12 +103,12 @@
       "ties": 0,
       "points": 0,
       "recordLabel": "(0 - 0)",
-      "captain": "Kiho Choi",
+      "captain": "TBD (Live Draw)",
       "homeCourse": "Tijeras Creek Golf Club",
       "mottoEn": "Unshakable patience, ironclad short game.",
       "mottoKr": "흔들리지 않는 인내, 철벽 같은 쇼트게임.",
-      "descriptionEn": "Team D — Rooted in Hyeonmu, Captain Kiho Choi and the Black Tortoises boast the lowest counting average handicap in the league with Paul Kim and JJ Kang anchoring the top.",
-      "descriptionKr": "D팀(현무) — 최기호 주장이 이끄는 블랙 토터스는 김폴·강제이제이 등 리그 최고 수준의 균형 잡힌 평균 핸디캡으로 2027 시즌에 도전합니다.",
+      "descriptionEn": "Team D — Rooted in Hyeonmu, the Black Tortoises boast balanced firepower with Paul Kim and JJ Kang anchoring the top. Team Captain will be selected via the live 4-Captain Draw.",
+      "descriptionKr": "D팀(현무) — Paul Kim, JJ Kang 등 균형 잡힌 전력을 자랑하는 블랙 토터스가 2027 시즌에 도전합니다. 팀 캡틴은 공식 4인 캡틴 추첨 이벤트로 선정됩니다.",
       "emblem": "/assets/emblem-black-tortoise.png",
       "accentColor": "#1d2833",
       "borderColor": "#4c5763",
@@ -159,7 +159,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -202,7 +202,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -245,7 +245,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -288,7 +288,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -331,7 +331,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -374,7 +374,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -417,7 +417,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -460,7 +460,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -503,7 +503,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -546,7 +546,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -589,7 +589,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -632,7 +632,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -675,7 +675,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -718,7 +718,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -761,7 +761,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -804,7 +804,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -847,7 +847,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -890,7 +890,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -933,7 +933,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -945,8 +945,8 @@
       "name": "Ilam Park",
       "koreanName": "박일암",
       "teamId": "white-tigers",
-      "titleEn": "CAPTAIN · Team A",
-      "titleKr": "주장 (CAPTAIN) · 백호 (A팀)",
+      "titleEn": "Captain Candidate · Live Draw",
+      "titleKr": "2027 캡틴 후보 · 추첨 대기",
       "joinedYear": 2023,
       "profilePhoto": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23dce6f2%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23eef3f9%22%20%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22url(%23bg)%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22164%22%20cy%3D%2236%22%20r%3D%2224%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.16%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M0%20155%20Q60%20132%20120%20148%20T200%20140%20L200%20200%20L0%20200%20Z%22%20fill%3D%22%232f5d3a%22%20opacity%3D%220.22%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M32%20200%20C38%20156%2C%2066%20138%2C%20100%20138%20C134%20138%2C%20162%20156%2C%20168%20200%20Z%22%20fill%3D%22%23ffffff%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M84%20138%20L100%20162%20L116%20138%20Z%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.92%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M81%20139%20L98%20154%20L90%20160%20L75%20144%20Z%22%20fill%3D%22%230e2847%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M119%20139%20L102%20154%20L110%20160%20L125%20144%20Z%22%20fill%3D%22%230e2847%22%20%2F%3E%0A%20%20%20%20%3Crect%20x%3D%2288%22%20y%3D%22114%22%20width%3D%2224%22%20height%3D%2228%22%20rx%3D%2210%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22100%22%20cy%3D%2286%22%20rx%3D%2234%22%20ry%3D%2240%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2266%22%20cy%3D%2288%22%20r%3D%226%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22134%22%20cy%3D%2288%22%20r%3D%226%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2285%22%20cy%3D%2285%22%20r%3D%223%22%20fill%3D%22%23182230%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22115%22%20cy%3D%2285%22%20r%3D%223%22%20fill%3D%22%23182230%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M77%2077%20Q85%2073%2093%2076%22%20stroke%3D%22%23182230%22%20stroke-width%3D%222.2%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M107%2076%20Q115%2073%20123%2077%22%20stroke%3D%22%23182230%22%20stroke-width%3D%222.2%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M89%20104%20Q100%20113%20111%20104%22%20stroke%3D%22%238a4b3a%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20%2F%3E%0A%20%20%20%20%0A%20%20%20%20%3Cpath%20d%3D%22M58%2062%20C62%2034%2C%20138%2034%2C%20142%2062%20Z%22%20fill%3D%22%230e2847%22%20%2F%3E%0A%20%20%20%20%20%20%20%3Cpath%20d%3D%22M52%2062%20Q100%2050%20156%2064%20Q124%2072%2052%2062%20Z%22%20fill%3D%22%230e2847%22%20opacity%3D%220.92%22%20%2F%3E%0A%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%2248%22%20r%3D%225%22%20fill%3D%22%23f8f4ea%22%20opacity%3D%220.9%22%20%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22148%22%20y%3D%22164%22%20width%3D%2240%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%230e2847%22%20opacity%3D%220.92%22%20%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22168%22%20y%3D%22180%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2211%22%20fill%3D%22%23ffffff%22%3EIP%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
       "handicap": 8.1,
@@ -976,7 +976,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1019,7 +1019,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1062,7 +1062,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1105,7 +1105,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1148,7 +1148,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1191,7 +1191,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1234,7 +1234,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1277,7 +1277,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1289,8 +1289,8 @@
       "name": "Eric Lee",
       "koreanName": "이에릭",
       "teamId": "blue-dragons",
-      "titleEn": "CAPTAIN · Team B",
-      "titleKr": "주장 (CAPTAIN) · 청룡 (B팀)",
+      "titleEn": "Captain Candidate · Live Draw",
+      "titleKr": "2027 캡틴 후보 · 추첨 대기",
       "joinedYear": 2023,
       "profilePhoto": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23d6e9f9%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23edf5fc%22%20%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22url(%23bg)%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22164%22%20cy%3D%2236%22%20r%3D%2224%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.16%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M0%20155%20Q60%20132%20120%20148%20T200%20140%20L200%20200%20L0%20200%20Z%22%20fill%3D%22%232f5d3a%22%20opacity%3D%220.22%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M32%20200%20C38%20156%2C%2066%20138%2C%20100%20138%20C134%20138%2C%20162%20156%2C%20168%20200%20Z%22%20fill%3D%22%23ffffff%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M84%20138%20L100%20162%20L116%20138%20Z%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.92%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M81%20139%20L98%20154%20L90%20160%20L75%20144%20Z%22%20fill%3D%22%231b5a96%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M119%20139%20L102%20154%20L110%20160%20L125%20144%20Z%22%20fill%3D%22%231b5a96%22%20%2F%3E%0A%20%20%20%20%3Crect%20x%3D%2288%22%20y%3D%22114%22%20width%3D%2224%22%20height%3D%2228%22%20rx%3D%2210%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22100%22%20cy%3D%2286%22%20rx%3D%2234%22%20ry%3D%2240%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2266%22%20cy%3D%2288%22%20r%3D%226%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22134%22%20cy%3D%2288%22%20r%3D%226%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2285%22%20cy%3D%2285%22%20r%3D%223%22%20fill%3D%22%23182230%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22115%22%20cy%3D%2285%22%20r%3D%223%22%20fill%3D%22%23182230%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M77%2077%20Q85%2073%2093%2076%22%20stroke%3D%22%23182230%22%20stroke-width%3D%222.2%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M107%2076%20Q115%2073%20123%2077%22%20stroke%3D%22%23182230%22%20stroke-width%3D%222.2%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M89%20104%20Q100%20113%20111%20104%22%20stroke%3D%22%238a4b3a%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20%2F%3E%0A%20%20%20%20%0A%20%20%20%20%3Cpath%20d%3D%22M58%2062%20C62%2034%2C%20138%2034%2C%20142%2062%20Z%22%20fill%3D%22%231b5a96%22%20%2F%3E%0A%20%20%20%20%20%20%20%3Cpath%20d%3D%22M52%2062%20Q100%2050%20156%2064%20Q124%2072%2052%2062%20Z%22%20fill%3D%22%231b5a96%22%20opacity%3D%220.92%22%20%2F%3E%0A%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%2248%22%20r%3D%225%22%20fill%3D%22%23f8f4ea%22%20opacity%3D%220.9%22%20%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22148%22%20y%3D%22164%22%20width%3D%2240%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%231b5a96%22%20opacity%3D%220.92%22%20%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22168%22%20y%3D%22180%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2211%22%20fill%3D%22%23ffffff%22%3EEL%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
       "handicap": 9,
@@ -1320,7 +1320,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1363,7 +1363,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1406,7 +1406,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1449,7 +1449,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1492,7 +1492,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1535,7 +1535,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1547,8 +1547,8 @@
       "name": "Jonathan Cho",
       "koreanName": "조조나단",
       "teamId": "red-phoenix",
-      "titleEn": "CAPTAIN · Team C",
-      "titleKr": "주장 (CAPTAIN) · 주작 (C팀)",
+      "titleEn": "Captain Candidate · Live Draw",
+      "titleKr": "2027 캡틴 후보 · 추첨 대기",
       "joinedYear": 2024,
       "profilePhoto": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23f6dcdc%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23fcf0f0%22%20%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22url(%23bg)%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22164%22%20cy%3D%2236%22%20r%3D%2224%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.16%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M0%20155%20Q60%20132%20120%20148%20T200%20140%20L200%20200%20L0%20200%20Z%22%20fill%3D%22%232f5d3a%22%20opacity%3D%220.22%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M32%20200%20C38%20156%2C%2066%20138%2C%20100%20138%20C134%20138%2C%20162%20156%2C%20168%20200%20Z%22%20fill%3D%22%23ffffff%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M84%20138%20L100%20162%20L116%20138%20Z%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.92%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M81%20139%20L98%20154%20L90%20160%20L75%20144%20Z%22%20fill%3D%22%239b1c22%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M119%20139%20L102%20154%20L110%20160%20L125%20144%20Z%22%20fill%3D%22%239b1c22%22%20%2F%3E%0A%20%20%20%20%3Crect%20x%3D%2288%22%20y%3D%22114%22%20width%3D%2224%22%20height%3D%2228%22%20rx%3D%2210%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22100%22%20cy%3D%2286%22%20rx%3D%2234%22%20ry%3D%2240%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2266%22%20cy%3D%2288%22%20r%3D%226%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22134%22%20cy%3D%2288%22%20r%3D%226%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2285%22%20cy%3D%2285%22%20r%3D%223%22%20fill%3D%22%23182230%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22115%22%20cy%3D%2285%22%20r%3D%223%22%20fill%3D%22%23182230%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M77%2077%20Q85%2073%2093%2076%22%20stroke%3D%22%23182230%22%20stroke-width%3D%222.2%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M107%2076%20Q115%2073%20123%2077%22%20stroke%3D%22%23182230%22%20stroke-width%3D%222.2%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M89%20104%20Q100%20113%20111%20104%22%20stroke%3D%22%238a4b3a%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20%2F%3E%0A%20%20%20%20%0A%20%20%20%20%3Cpath%20d%3D%22M58%2062%20C62%2034%2C%20138%2034%2C%20142%2062%20Z%22%20fill%3D%22%239b1c22%22%20%2F%3E%0A%20%20%20%20%20%20%20%3Cpath%20d%3D%22M52%2062%20Q100%2050%20156%2064%20Q124%2072%2052%2062%20Z%22%20fill%3D%22%239b1c22%22%20opacity%3D%220.92%22%20%2F%3E%0A%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%2248%22%20r%3D%225%22%20fill%3D%22%23f8f4ea%22%20opacity%3D%220.9%22%20%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22148%22%20y%3D%22164%22%20width%3D%2240%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%239b1c22%22%20opacity%3D%220.92%22%20%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22168%22%20y%3D%22180%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2211%22%20fill%3D%22%23ffffff%22%3EJC%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
       "handicap": 10.5,
@@ -1578,7 +1578,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1621,7 +1621,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1664,7 +1664,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1707,7 +1707,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1750,7 +1750,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1793,7 +1793,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1836,7 +1836,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1879,7 +1879,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1922,7 +1922,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -1965,7 +1965,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -2008,7 +2008,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -2051,7 +2051,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -2063,8 +2063,8 @@
       "name": "Kiho Choi",
       "koreanName": "최기호",
       "teamId": "black-tortoises",
-      "titleEn": "CAPTAIN · Team D",
-      "titleKr": "주장 (CAPTAIN) · 현무 (D팀)",
+      "titleEn": "Captain Candidate · Live Draw",
+      "titleKr": "2027 캡틴 후보 · 추첨 대기",
       "joinedYear": 2025,
       "profilePhoto": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%3E%0A%20%20%20%20%3Cdefs%3E%0A%20%20%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23dde2e7%22%20%2F%3E%0A%20%20%20%20%20%20%20%20%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23f0f2f4%22%20%2F%3E%0A%20%20%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3C%2Fdefs%3E%0A%20%20%20%20%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22url(%23bg)%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22164%22%20cy%3D%2236%22%20r%3D%2224%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.16%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M0%20155%20Q60%20132%20120%20148%20T200%20140%20L200%20200%20L0%20200%20Z%22%20fill%3D%22%232f5d3a%22%20opacity%3D%220.22%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M32%20200%20C38%20156%2C%2066%20138%2C%20100%20138%20C134%20138%2C%20162%20156%2C%20168%20200%20Z%22%20fill%3D%22%23ffffff%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M84%20138%20L100%20162%20L116%20138%20Z%22%20fill%3D%22%23ffffff%22%20opacity%3D%220.92%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M81%20139%20L98%20154%20L90%20160%20L75%20144%20Z%22%20fill%3D%22%231d2833%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M119%20139%20L102%20154%20L110%20160%20L125%20144%20Z%22%20fill%3D%22%231d2833%22%20%2F%3E%0A%20%20%20%20%3Crect%20x%3D%2288%22%20y%3D%22114%22%20width%3D%2224%22%20height%3D%2228%22%20rx%3D%2210%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22100%22%20cy%3D%2286%22%20rx%3D%2234%22%20ry%3D%2240%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2266%22%20cy%3D%2288%22%20r%3D%226%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22134%22%20cy%3D%2288%22%20r%3D%226%22%20fill%3D%22%23f2cbb0%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2285%22%20cy%3D%2285%22%20r%3D%223%22%20fill%3D%22%23182230%22%20%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22115%22%20cy%3D%2285%22%20r%3D%223%22%20fill%3D%22%23182230%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M77%2077%20Q85%2073%2093%2076%22%20stroke%3D%22%23182230%22%20stroke-width%3D%222.2%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M107%2076%20Q115%2073%20123%2077%22%20stroke%3D%22%23182230%22%20stroke-width%3D%222.2%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M89%20104%20Q100%20113%20111%20104%22%20stroke%3D%22%238a4b3a%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20%2F%3E%0A%20%20%20%20%3Crect%20x%3D%2275%22%20y%3D%2279%22%20width%3D%2220%22%20height%3D%2212%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23182230%22%20stroke-width%3D%222.2%22%20%2F%3E%0A%20%20%20%20%20%20%20%3Crect%20x%3D%22105%22%20y%3D%2279%22%20width%3D%2220%22%20height%3D%2212%22%20rx%3D%224%22%20fill%3D%22none%22%20stroke%3D%22%23182230%22%20stroke-width%3D%222.2%22%20%2F%3E%0A%20%20%20%20%20%20%20%3Cline%20x1%3D%2295%22%20y1%3D%2284%22%20x2%3D%22105%22%20y2%3D%2284%22%20stroke%3D%22%23182230%22%20stroke-width%3D%222%22%20%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M58%2062%20C62%2034%2C%20138%2034%2C%20142%2062%20Z%22%20fill%3D%22%231d2833%22%20%2F%3E%0A%20%20%20%20%20%20%20%3Cpath%20d%3D%22M52%2062%20Q100%2050%20156%2064%20Q124%2072%2052%2062%20Z%22%20fill%3D%22%231d2833%22%20opacity%3D%220.92%22%20%2F%3E%0A%20%20%20%20%20%20%20%3Ccircle%20cx%3D%22100%22%20cy%3D%2248%22%20r%3D%225%22%20fill%3D%22%23f8f4ea%22%20opacity%3D%220.9%22%20%2F%3E%0A%20%20%20%20%3Crect%20x%3D%22148%22%20y%3D%22164%22%20width%3D%2240%22%20height%3D%2224%22%20rx%3D%226%22%20fill%3D%22%231d2833%22%20opacity%3D%220.92%22%20%2F%3E%0A%20%20%20%20%3Ctext%20x%3D%22168%22%20y%3D%22180%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2C%20sans-serif%22%20font-weight%3D%22700%22%20font-size%3D%2211%22%20fill%3D%22%23ffffff%22%3EKC%3C%2Ftext%3E%0A%20%20%3C%2Fsvg%3E",
       "handicap": 13.7,
@@ -2094,7 +2094,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -2137,7 +2137,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     },
     {
@@ -2180,7 +2180,7 @@
         "club": "Oc Golfbang (SCGA)",
         "expireDate": "2027-12-31",
         "status": "active",
-        "lastSynced": "2026-12-17T19:06:19.746Z"
+        "lastSynced": "2026-12-17T20:05:56.245Z"
       }
     }
   ],
@@ -2488,7 +2488,7 @@
           "id": "gc-3",
           "authorName": "Kiho Choi",
           "content": "오션뷰가 정말 예술이네요. 현무 팀도 이번 토요일 파이팅입니다!",
-          "createdAt": "2026-12-17 19:06:19"
+          "createdAt": "2026-12-17 20:05:56"
         }
       ]
     },
@@ -2509,13 +2509,13 @@
           "id": "gc-1",
           "authorName": "Eric Lee",
           "content": "Great evening everyone! Team B Blue Dragons are ready for Pelican Hill.",
-          "createdAt": "2026-12-17 19:06:19"
+          "createdAt": "2026-12-17 20:05:56"
         },
         {
           "id": "gc-2",
           "authorName": "Ilam Park",
           "content": "최고의 날씨와 완벽한 시상식이었습니다. 백호 팀 모두 수고하셨습니다!",
-          "createdAt": "2026-12-17 19:06:19"
+          "createdAt": "2026-12-17 20:05:56"
         }
       ]
     },
@@ -3055,10 +3055,10 @@
   },
   "board": {
     "lastNewsSync": {
-      "ran_at": "2026-12-17T19:09:44.063Z",
+      "ran_at": "2026-12-17T20:05:59.693Z",
       "status": "partial",
-      "added_count": 0,
-      "message": "Checked 16 direct KR/US golf media feeds (13 ok), synced 64 full-text articles (0 new) & 5 pro leaderboards."
+      "added_count": 64,
+      "message": "Checked 16 direct KR/US golf media feeds (13 ok), synced 64 full-text articles (64 new) & 5 pro leaderboards."
     },
     "proLeaderboards": [
       {
@@ -3068,7 +3068,7 @@
         "courseName": "",
         "statusText": "Final",
         "eventDate": "2026-12-10",
-        "updatedAt": "2026-12-17T19:09:38.263Z",
+        "updatedAt": "2026-12-17T20:05:57.076Z",
         "leaders": [
           {
             "pos": 1,
@@ -3604,7 +3604,7 @@
         "courseName": "",
         "statusText": "Final",
         "eventDate": "2026-11-19",
-        "updatedAt": "2026-12-17T19:09:38.247Z",
+        "updatedAt": "2026-12-17T20:05:57.059Z",
         "leaders": [
           {
             "pos": 1,
@@ -4021,7 +4021,7 @@
         "courseName": "Korea Professional Golfers’ Association (19 Events)",
         "statusText": "2026 Season Final · 2027 Opens April",
         "eventDate": "2026-11-27",
-        "updatedAt": "2026-12-17T19:09:38.264Z",
+        "updatedAt": "2026-12-17T20:05:57.077Z",
         "leaders": [
           {
             "pos": 1,
@@ -4221,7 +4221,7 @@
         "courseName": "Korea Ladies Professional Golf Association (31 Events)",
         "statusText": "2026 Season Final · 2027 Opens March",
         "eventDate": "2026-11-08",
-        "updatedAt": "2026-12-17T19:09:38.264Z",
+        "updatedAt": "2026-12-17T20:05:57.077Z",
         "leaders": [
           {
             "pos": 1,
@@ -4340,7 +4340,7 @@
         "courseName": "",
         "statusText": "Scheduled",
         "eventDate": "2027-01-21",
-        "updatedAt": "2026-12-17T19:09:38.243Z",
+        "updatedAt": "2026-12-17T20:05:57.055Z",
         "leaders": [],
         "schedule": [
           {
@@ -4602,7 +4602,7 @@
             "id": "bc-1",
             "authorName": "Eric Lee",
             "content": "청룡(B팀) 전원 참석 완료했습니다! 펠리컨 힐에서 뵙겠습니다.",
-            "createdAt": "2026-12-17 19:06:19"
+            "createdAt": "2026-12-17 20:05:56"
           }
         ]
       },
@@ -4630,7 +4630,7 @@
             "id": "bc-2",
             "authorName": "Kiho Choi",
             "content": "토요일 아침 퍼팅그린에서 꼭 시타해 보고 싶습니다!",
-            "createdAt": "2026-12-17 19:06:19"
+            "createdAt": "2026-12-17 20:05:56"
           }
         ]
       },
@@ -4719,6 +4719,69 @@
         "comments": []
       },
       {
+        "id": "news-f3ea1082e525f1",
+        "category": "golf_news",
+        "newsTag": "dp_world",
+        "newsLang": "en",
+        "title": "Patrick Reed’s Long-Awaited PGA Tour Return Date Revealed",
+        "content": "Nearly a year after announcing his departure from LIV Golf, Patrick Reed finally has a date set for his long-awaited return to the PGA Tour.\n\nThe former Masters champion, who secured his PGA Tour membership for the 2027 season through his performances on the DP World Tour this year, won’t have to wait long to put his new membership card to use.\n\nSports Business Journal’s Josh Carpenter revealed Thursday that Reed will make his PGA Tour return at The American Express next month.\n\nPatrick Reed will make his @PGATour return at @theamexgolf next month pic.twitter.com/pEf4q6y674\n\n— Josh Carpenter (@JoshACarpenter) December 17, 2026\n\nThe tournament, which runs from January 21-24 in La Quinta, California, will serve as the opening event of the PGA Tour’s revamped 2027 schedule .\n\nIt’s also a tournament that holds some significance in Reed’s professional career.\n\nReed won the event, then known as the Humana Challenge, in 2014, finishing 28-under to secure what was just the second PGA Tour victory of his career.\n\nAlmost exactly 13 years later, the nine-time PGA Tour winner will return to the event under considerably different circumstances.\n\nPatrick Reed Earned His Way Back to the PGA Tour\n\nWhen Reed announced his decision to leave LIV Golf in January, there was no guarantee that he would be competing as a full-time PGA Tour member by the beginning of 2027.\n\nUnlike Brooks Koepka, who returned through the PGA Tour’s Returning Member Program, Reed was not eligible for the expedited pathway back to membership.\n\nThe PGA Tour outlined Reed’s options in January , establishing August 25 as the earliest date he could return to competition as a non-member, provided he didn’t participate in another unauthorized tournament.\n\nReed instead spent much of the year competing on the DP World Tour, where he quickly established himself as one of its leading players.\n\nVictories at the Hero Dubai Desert Classic and Qatar Masters early in the season provided Reed with a strong foundation in the Race to Dubai standings.\n\nHe ultimately finished second among eligible players competing for the 10 PGA Tour cards available through the DP World Tour .\n\nFor all the discussion surrounding how the PGA Tour should handle its former members, Reed did it the hard way, accepting his suspension and earning his way back onto the tour through strong performances.\n\nPatrick Reed’s PGA Tour Return Comes at Pivotal Time for Professional Golf\n\nReed will begin the next chapter of his professional career at a time when many of his former LIV Golf colleagues are facing considerable uncertainty about their own futures.\n\nThe 36-year-old has already expressed sympathy for the players he left behind , many of whom don’t have the same straightforward route back to the PGA Tour.\n\nReed’s attention, however, can now turn toward competing against some of the best players in the world on a more regular basis.\n\nScottie Scheffler is the defending champion at The American Express , having finished 27-under to secure his first victory at the event last January.\n\nReed hasn’t won a PGA Tour event since the 2021 Farmers Insurance Open, though his performances internationally this year suggest he’s still capable of competing at a high level.\n\nAfter spending much of 2026 fighting to regain his place on the PGA Tour, Reed can finally shift his focus toward winning on it again.\n\nThis article was originally published on HEAVY\n\nThe post Patrick Reed’s Long-Awaited PGA Tour Return Date Revealed appeared first on HEAVY .",
+        "authorId": null,
+        "authorName": "Yahoo Sports Golf",
+        "authorTeamId": null,
+        "sourceName": "Yahoo Sports Golf",
+        "sourceUrl": "https://sports.yahoo.com/golf/articles/patrick-reed-long-awaited-pga-194724642.html",
+        "imageUrl": "https://media.zenfs.com/en/heavy_214/00f6518391f9ee414f3e41dee69ae7b0.jpg",
+        "isPinned": false,
+        "isAutoNews": true,
+        "views": 0,
+        "publishedAt": "2026-12-17T19:47:24.000Z",
+        "likesCount": 0,
+        "likedByMe": false,
+        "comments": []
+      },
+      {
+        "id": "news-97ae0f09fa72c9",
+        "category": "golf_news",
+        "newsTag": "pga",
+        "newsLang": "en",
+        "title": "Sixteen-year-old amateur off to flying start at LET Q-School",
+        "content": "The highest-ranked player in the field this week at the final stage of LET Q-School is a 16-year-old amateur. China’s Yujie Liu, who goes by \"Victoria,\" is off to a flying start in Morocco after carding rounds of 69-70 to hold a share of sixth.\n\nA total of 148 players teed it up this week at Lalla Aicha Q-School for the five-round event. The top 20 players and ties will earn category 12 status on the LET for 2027. Those who finish 21st to 50th will receive Category 16 status.\n\nLiu is currently No. 216 in the Rolex Rankings and among amateur players, she's No. 9 in the World Amateur Golf Ranking . A winner of both the Beijing Open and China Women's Open this year, Liu took a share of 26th at the LPGA's Buick LPGA Shanghai and finished eighth at the recent Aramco China Championship on the LET, where she opened with a 66. At the LPGA's Blue Bay event last spring, she finished 12th. Liu also advanced to the quarterfinals of the U.S. Women's Amateur this summer.\n\nThe incredible swing of 16-year-old, World No 9 amateur Yujie ‘Victoria’ Liu 🇨🇳 #LallaAichaQSchool pic.twitter.com/1M5ojgwzKw\n\n— Ladies European Tour (@LETgolf) December 16, 2026\n\nYiu was granted an age waiver to participate in this week's event as LET rules stipulate that players must be 18 years of age or older as of Jan. 1 of the current season to be eligible. Players 15 to 17 are eligible to petition for a waiver.\n\nBecause of her top-25 ranking in WAGR, Liu advanced straight to this week's final stage. Yiu played a good deal of junior golf with Anna Huang, the 18-year-old Canadian who now owns five LET titles, beating a record set by Lydia Ko , and took inspiration from her early success.\n\nEnglish amateur Davina Xanh leads the way at Q-School with rounds of 67-65 🏴󠁧󠁢󠁥󠁮󠁧󠁿 #LallaAichaQSchool pic.twitter.com/eIlGiF9XgI\n\n— Ladies European Tour (@LETgolf) December 17, 2026\n\nA total of 15 amateurs are teeing it up this week, and one leads the field as England's Davina Xanh, 23, holds a three-shot lead after rounds of 67-65, making a 15-foot birdie putt on her final hole at Royal Golf Marrakech.\n\nA member of this year's Great Britain and Ireland Curtis Cup team, Xanh finished second at a Pre-Qualifier after earning Big West Player of the Year at Cal State Fullerton. Xanh notably recorded an albatross in the opening round in Morocco on the par-5 13th at Al Maaden Golf Marrakech.\n\nBeth Ann Nichols is a senior writer for Golfweek covering the LPGA and all things women's golf. Follow her on X/Twitter (@GolfweekNichols).\n\nThis article originally appeared on Golfweek: Sixteen-year-old amateur off to flying start at LET Q-School",
+        "authorId": null,
+        "authorName": "Yahoo Sports Golf",
+        "authorTeamId": null,
+        "sourceName": "Yahoo Sports Golf",
+        "sourceUrl": "https://sports.yahoo.com/golf/articles/sixteen-old-amateur-off-flying-193039794.html",
+        "imageUrl": "https://media.zenfs.com/en/usa_today_sports_golfweek_articles_635/d54c9dc0cf7a790c6d89de89057aec92.jpg",
+        "isPinned": false,
+        "isAutoNews": true,
+        "views": 0,
+        "publishedAt": "2026-12-17T19:30:39.000Z",
+        "likesCount": 0,
+        "likedByMe": false,
+        "comments": []
+      },
+      {
+        "id": "news-79c808bf8c99a6",
+        "category": "golf_news",
+        "newsTag": "lpga",
+        "newsLang": "en",
+        "title": "LPGA star Charley Hull catches attention in stunning bridesmaid dress",
+        "content": "LPGA star Charley Hull recently opened up about battling a mental health condition akin to obsessive-compulsive disorder, she claimed in a new interview with Golf Digest.\n\n“We need to make sure I don’t lose these because I can’t play without these on,” she said after removing her jewelry during the interview . “They’re my lucky charms. It’s like OCD. I’ve got loads of OCD, like tapping doorknobs before I walk into a room. I think if I tap it four times, each one’s for being under par. If I shot four under par every single round, I’d win so many tournaments.”\n\nDespite the diagnosis, Hull continues to be one of the best golfers on the LPGA Tour, with career-high finishes at the U.S. Women’s Open and Women’s British Open over the past two years.\n\nWhile she performs well on the course, she makes plenty of time for life off the course too.\n\nMORE: Charley Hull captures attention in behind-the-scenes videos of new magazine cover photoshoot\n\nCharley Hull shows off bridesmade dress\n\nHull attended the wedding of fellow English professional golfer Georgia Hall and was a bridesmaid for the bride on her wedding day over the weekend.\n\n“Always the bridesmaid… but this time I wouldn’t have it any other way!” she joked the caption of the post on Instagram.\n\nView this post on Instagram A post shared by Charley Hull (@charley.hull)\n\n“The most beautiful winter wedding celebrating my best friend and her new husband. Loved every minute of being by your side on your special day, Georgia. Here’s to a lifetime of happiness for you and Paul,” she concluded.\n\nEarlier this offseason Hull also found time to pose for Sports Illustrated Swimsuit .\n\n— Enjoy free coverage of the top news & trending stories with The Big Lead Newsletter —",
+        "authorId": null,
+        "authorName": "Yahoo Sports Golf",
+        "authorTeamId": null,
+        "sourceName": "Yahoo Sports Golf",
+        "sourceUrl": "https://www.yahoo.com/lifestyle/family-relationships/articles/lpga-star-charley-hull-catches-191645945.html",
+        "imageUrl": "https://media.zenfs.com/en/the_big_lead_articles_114/788e8386a1be912bf4f9a0dcb32b6141.jpg",
+        "isPinned": false,
+        "isAutoNews": true,
+        "views": 0,
+        "publishedAt": "2026-12-17T19:16:45.000Z",
+        "likesCount": 0,
+        "likedByMe": false,
+        "comments": []
+      },
+      {
         "id": "news-70da1155c39ae2",
         "category": "golf_news",
         "newsTag": "pga",
@@ -4735,6 +4798,27 @@
         "isAutoNews": true,
         "views": 0,
         "publishedAt": "2026-12-17T19:16:12.000Z",
+        "likesCount": 0,
+        "likedByMe": false,
+        "comments": []
+      },
+      {
+        "id": "news-57a5f821d1f8d4",
+        "category": "golf_news",
+        "newsTag": "lpga",
+        "newsLang": "en",
+        "title": "Golf's Place At 2032 Olympics In Doubt Following IOC Announcement",
+        "content": "The future of golf as an Olympic sport has been cast into doubt after the International Olympic Committee (IOC) Executive Board recommended 38 disciplines for inclusion at the 2032 Games in Brisbane. However, golf is not among them.\n\nGolf only returned to the Olympics in 2016 in Rio de Janeiro following an absence of 112 years, having originally featured in 1900 and 1904.\n\nOn its return, Justin Rose won the gold medal for Great Britain in the men's event, with South Korea's Inbee Park winning gold in the women's event.\n\nAt the 2020 Games in Tokyo, Xander Schauffele and Nelly Korda won gold in the men's and women's events, both representing the US.\n\nFour years later, at Le Golf National in Paris, American Scottie Scheffler won the gold medal in the men's event, with Lydia Ko winning gold in the women's tournament for New Zealand, adding to her previous silver and bronze medals.\n\nThe uncertainty over golf's future at the Olympics comes despite its expanded programme for the 2028 Games in Los Angeles, where a mixed-team event will be held as well as the men's and women's individual tournaments at Riviera Country Club .\n\nWhile the IOC’s recommendation leaves golf's future at the Olympics beyond 2028 in doubt, all is not lost.\n\nGolf is one of nine existing Olympic disciplines that will undergo further assessment alongside nine prospective additions to the programme.\n\nThe International Golf Federation (IGF) is also confident that the sport will retain its place at the 2032 Olympics.\n\nIn a statement issued to Golf Business News , it said: “We expect golf to be part of the Brisbane 2032 Olympic programme.”\n\nThe IGF also pointed to golf's global appeal, the participation of some of the world's leading players and the addition of the mixed-team event in 2028 as evidence of its value to the Olympics.\n\nA final decision is due in April 2027. In the meantime, the uncertainty could give the 2028 Olympics added significance for some of the game's biggest names.\n\nAmong them is Rory McIlroy, who recently expressed his desire to win an Olympic medal after narrowly missing out in Tokyo and Paris.\n\nFollowing the Australian Open , he said: “I think about all the stuff that I've done in the game, the one thing I haven't done is win an Olympic medal and I'd love to do that.\"\n\nWith no guarantee that golf will feature at the Brisbane Games, the 2028 Olympics could represent McIlroy's last opportunity to add an Olympic medal to his long list of career achievements.",
+        "authorId": null,
+        "authorName": "Golf Monthly",
+        "authorTeamId": null,
+        "sourceName": "Golf Monthly",
+        "sourceUrl": "https://www.golfmonthly.com/news/golfs-place-at-2032-olympics-in-doubt-following-ioc-announcement",
+        "imageUrl": "https://cdn.mos.cms.futurecdn.net/umcHLvfh2Q52tVDcm8omNH-1920-80.jpg",
+        "isPinned": false,
+        "isAutoNews": true,
+        "views": 0,
+        "publishedAt": "2026-12-17T19:06:20.000Z",
         "likesCount": 0,
         "likedByMe": false,
         "comments": []
@@ -5932,90 +6016,6 @@
         "isAutoNews": true,
         "views": 0,
         "publishedAt": "2026-11-20T23:16:54Z",
-        "likesCount": 0,
-        "likedByMe": false,
-        "comments": []
-      },
-      {
-        "id": "news-a9833761f26722",
-        "category": "golf_news",
-        "newsTag": "dp_world",
-        "newsLang": "en",
-        "title": "5 Affordable Scottish Links Gems (And How to Plan the Perfect Golf Road Trip)",
-        "content": "Ask golfers to name their dream trip, and Scotland is almost always near the top of the list. It's easy to see why. This is where the game was born, and nowhere else offers so much authentic links golf in such a small space.\n\nThe famous names get most of the attention, and rightly so. But every well-travelled golfer eventually learns the secret the locals have always known: the Open venues are only the start of the story.\n\nAll along Scotland's coastline sit dozens of historic, rugged, genuinely world-class links that most visitors drive straight past. Many were shaped by the same legendary hands, Old Tom Morris and James Braid among them. They have the same firm turf, the same pot bunkers and the same wind, along with a warm welcome, easy tee times and green fees that often come in at less than half those of the championship courses.\n\nThat means more rounds, more courses and more memories for the same budget. Here are five of the best, and how to build the perfect road trip around them.\n\nGreen fees quoted are visitor rates at the time of writing. Prices change seasonally and year to year, so always check directly with the club before booking.\n\n1. Fraserburgh Golf Club (Corbie Hill), Aberdeenshire\n\nVisitor green fee: around £120 in summer, with reduced rates out of season.\n\nIf history is what you're after, start here. Founded in 1777, Fraserburgh is recognised as the seventh-oldest golf club in the world and the oldest still operating under its original name.\n\nThe club moved to its current home on the Philorth Links in 1891, and much of today's Corbie Hill layout was shaped by five-time Open champion James Braid in 1922. It's a natural, unfussy links, and the moment you climb Corbie Hill and reach the 3rd tee, with Fraserburgh Bay spread out below you, you'll understand why those who've played it rave about it. A strong set of par 3s is the course's real highlight.\n\nFacilities are modest and the welcome is refreshingly unpretentious. Visitors are even given the choice of playing from the medal tees, which is rarer than it should be.\n\n2. Moray Golf Club (Old Course), Lossiemouth\n\nVisitor green fee: £150 (April to October 2026), £80 (November to March).\n\nAn Old Tom Morris design dating back to 1889, Moray Old is one of those courses that seems to start and finish in the middle of town, in the best possible way. The routing heads out along the Moray Firth before turning for home, with firm, fast fairways that reward thinking your way around rather than overpowering it.\n\nThe 18th is one of the great closing holes in the north of Scotland, finishing right beneath the clubhouse. And for a bit of added theatre, the course sits next to RAF Lossiemouth, so don't be surprised if a fighter jet roars overhead just as you're standing over a putt.\n\nWinter visitors take note: the off-season rate is barely half the summer fee, and the Moray coast's relatively mild, dry climate means the course plays well year-round. The club also offers discounted rates for Scottish Golf members.\n\n3. Golspie Golf Club, Sutherland\n\nVisitor green fee: around £120.\n\nOften overshadowed by its famous neighbours at Dornoch and Brora, Golspie is a course that increasingly finds its way into golfers' \"best round of the trip\" conversations.\n\nIt offers something a little different from the pure links experience: a varied mix of seaside holes along the Dornoch Firth and holes that head inland onto heathland. It's a wonderful, characterful round, and at roughly a third of the price of Royal Dornoch just down the road, it's one of the best-value tickets in the Highlands.\n\n4. Brora Golf Club, Sutherland\n\nVisitor green fee: around £180 (summer 2026)\n\nBrora isn't the cheapest course on this list, but at roughly half the cost of an Open venue, it may well be the best value.\n\nFounded in 1891 and redesigned by James Braid in the 1920s, it's a pure, unvarnished Highland links on a classic out-and-back routing along the North Sea. It's famous for a few delightful quirks: a short hole facing each point of the compass, and the livestock that graze the links, which means the greens are protected by low electric fences. Watch for a couple of blind tee shots that will test your ner...",
-        "authorId": null,
-        "authorName": "Bunkered",
-        "authorTeamId": null,
-        "sourceName": "Bunkered",
-        "sourceUrl": "https://www.bunkered.co.uk/affordable-scottish-links-gems/",
-        "imageUrl": "https://d23jngptvnttd7.cloudfront.net/2026/09/29125207/shutterstock_2437331561-670x447.jpg",
-        "isPinned": false,
-        "isAutoNews": true,
-        "views": 0,
-        "publishedAt": "2026-10-05T05:55:53.000Z",
-        "likesCount": 0,
-        "likedByMe": false,
-        "comments": []
-      },
-      {
-        "id": "news-7c4828609a4830",
-        "category": "golf_news",
-        "newsTag": "dp_world",
-        "newsLang": "en",
-        "title": "The Multi-Stop UK Golf Road Trip: Logistics, Packing, and Protecting Your Gear",
-        "content": "There's a particular kind of joy in a golf road trip.\n\nFour friends, one car, a boot full of clubs, and a few days of nothing but golf, good food and the kind of stories that get retold for years. No airport queues, no baggage fees, no nervous wait at the carousel to see whether your clubs made it.\n\nAnd the best part? You don't need to leave the country to find world-class golf.\n\nThe UK is packed with regional clusters of championship links, close enough together to play several in a single trip. Take the Atlantic coast of Devon and Cornwall, where Royal North Devon, Saunton and Trevose sit within a comfortable drive of each other. Or head to South Wales, where Royal Porthcawl and the clifftop drama of Pennard make a superb two-course base.\n\nWith a bit of planning, a domestic golf tour can rival any trip abroad. Here's how to get the logistics right, keep your gear dry, and make sure everything you pack comes home with you.\n\nThe Rise of the Domestic Tour\n\nThe South West: Atlantic links\n\nRoyal North Devon (Westward Ho!) is the oldest links course in England, founded in 1864. It's a glorious throwback, laid out on common land where sheep and horses still graze, and home to the famous \"Great Sea Rushes\" that swallow wayward shots. Playing here is like stepping back into golf's earliest days.\n\nSaunton Golf Club, just across the estuary near Braunton, offers two outstanding links, the East and the West, set among some of the biggest dunes in the country. It's the perfect place for a 36-hole day.\n\nTrevose Golf & Country Club, near Padstow in Cornwall, is a Harry Colt design overlooking Constantine Bay. With on-site accommodation and a relaxed holiday atmosphere, it makes an ideal final stop.\n\nRoyal North Devon and Saunton are only around half an hour apart, while Trevose is roughly a two-hour drive further south-west.\n\nSouth Wales: cliffs and championships\n\nRoyal Porthcawl is one of the finest links in the British Isles, having hosted The Amateur Championship, the Walker Cup and the Senior Open. Uniquely, the sea is visible from every hole.\n\nPennard, on the Gower Peninsula, is often called \"the links in the sky\". Its fairways roll across clifftops high above Three Cliffs Bay, past the ruins of a medieval castle, with grazing animals for company. It's quirky, spectacular and utterly unforgettable.\n\nThe two courses are under an hour apart by car, making for an easy and rewarding trip.\n\nRoad Trip Logistics & Wet Gear\n\nOrganise the boot before you leave\n\nFour golfers' worth of kit in one car is a game of Tetris. Get it wrong, and you'll spend every morning unpacking half the boot to find one pair of shoes.\n\nTravel light on bags. Lightweight carry bags or slim cart bags take up far less space than tour-style bags. Agree on this as a group before the trip.\n\nLoad clubs first, and lay them flat. Clubs go in first with heads alternating, then soft luggage around them. Protect headcovers and shafts from heavy bags sliding around on the road.\n\nGive everyone a crate or holdall for golf essentials. Shoes, gloves, balls, waterproofs and a towel in one grab-and-go bag means no rummaging in the car park.\n\nKeep wet kit separate. A large waterproof dry bag or a lidded plastic box for soaked waterproofs, towels and shoes stops everything else in the boot getting damp.\n\nPack a car-park kit. A spare towel, a pack of wet wipes and a bin bag to sit on make changing after a wet round far more civilised.\n\nDrying out waterproofs and shoes overnight\n\nThis is the challenge that makes or breaks a multi-day trip, especially if you're playing 36 holes a day. Putting on cold, soggy shoes at 7am is nobody's idea of a holiday.\n\nBring two pairs and rotate them. It's the single most effective thing you can do.\n\nRemove the insoles as soon as you get in, so both the shoe and the insole can dry.\n\nStuff them with newspaper and replace it after an hour or two once it's soaked up the worst of the moisture.\n\nPack a portable shoe dryer. Compact electric boot dryers are inexpensive, and they're a game-changer on a wet trip.\n\nAvoid direct high heat. Leaving shoes on a hot radiator can crack leather and weaken glues. Warm and airy is better than hot.\n\nShake off and hang up i...",
-        "authorId": null,
-        "authorName": "Bunkered",
-        "authorTeamId": null,
-        "sourceName": "Bunkered",
-        "sourceUrl": "https://www.bunkered.co.uk/uk-golf-road-trip/",
-        "imageUrl": "https://d23jngptvnttd7.cloudfront.net/2026/09/29135007/shutterstock_2643235903-670x447.jpg",
-        "isPinned": false,
-        "isAutoNews": true,
-        "views": 0,
-        "publishedAt": "2026-10-05T05:55:26.000Z",
-        "likesCount": 0,
-        "likedByMe": false,
-        "comments": []
-      },
-      {
-        "id": "news-40b5af2f3add11",
-        "category": "golf_news",
-        "newsTag": "dp_world",
-        "newsLang": "en",
-        "title": "The ultimate winter golf setup: Upgrading (and protecting) your gear this season",
-        "content": "Let's not pretend otherwise. Winter golf in the UK is a different sport from the one we play in July.\n\nThe paths turn to porridge. The tee boxes are slick with frost, or with rain, or with both before 10am. Half the greens are temporaries cut into the fairway, the wind off the coast feels personal, and your fingers stop working somewhere around the 4th.\n\nAnd yet, we keep going out. Because a crisp winter morning with the course to yourself is one of golf's quiet pleasures, and because nobody wants to arrive at the first medal of spring having not touched a club since October.\n\nThe golfers who enjoy winter most, though, aren't the toughest ones. They're the best prepared. Adapting your gear for the colder months isn't just about staying warm. It's about keeping your scores respectable, staying on your feet, and protecting the small fortune most of us now carry around in our golf bags.\n\nHere's how to get your winter setup right.\n\nUpgrading for the Elements\n\nThe ball switch: why softer makes sense when it's cold\n\nIf you've ever felt like your driver loses a club's worth of distance between September and December, you're not imagining it.\n\nCold weather hurts ball flight in two ways. First, cold air is denser than warm air, so the ball meets more resistance on its way through it. Second, the ball itself gets firmer as the temperature drops, which means it compresses less at impact and comes off the face with less zip. Add in heavier layers restricting your turn, and swing speeds drop too.\n\nThat's where a lower-compression ball comes in. Balls like the Srixon Soft Feel and Callaway Supersoft are designed to compress more easily at moderate swing speeds, which helps them retain ball speed when conditions (and your body) are working against you. They also tend to feel noticeably softer off the face on a frosty morning, when a firmer tour ball can feel like hitting a stone.\n\nIt's not a magic fix, and players with genuinely high swing speeds may prefer to stick with their usual ball. But for the average club golfer, switching to a softer model for the winter months is one of the cheapest upgrades you can make. A couple of practical extras: keep the balls you're about to use in an inside pocket rather than the bag, and rotate them between holes so you're never teeing up one that's been sitting in the cold.\n\nFootwear matters more than you think\n\nOf all the gear decisions you make this winter, your footwear is the one most likely to affect your safety.\n\nWet, sloping tee boxes, frosty bridges, and slippery railway sleepers on steps are where winter injuries happen. A slip mid-swing can mean a twisted knee, a jarred back, or worse, and it's the kind of injury that can keep you off the course well into spring.\n\nA dedicated pair of waterproof spiked golf boots is worth every penny if you play regularly through the winter. Look for replaceable soft spikes with an aggressive tread pattern, a genuinely waterproof membrane (not just \"water-resistant\"), and ankle height to keep mud and standing water out. Your summer spikeless shoes may look smart, but on a greasy tee box they simply don't offer the same grip.\n\nCheck your spikes before the season starts, too. Worn cleats are as bad as no cleats at all, and a fresh set costs very little.\n\nWinter golf is a test of energy as much as skill. Hauling a heavy bag across boggy fairways takes more out of you than you realise, and fatigue shows up in your swing long before it shows up in your legs.\n\nIf you're carrying, now is the time to switch to a lightweight waterproof carry bag. Brands such as Sun Mountain and Ogio make stand bags with sealed seams and waterproof zips that keep your gloves, towels and spare layers dry, while weighing a fraction of a cart bag. The less weight on your shoulders across 18 soggy holes, the more you'll have left for the closing stretch.\n\nIf you use an electric trolley, winterise it:\n\nFit winter wheels. Often called \"hedgehog\" wheels because of their spiked design, these are made by the major trolley manufacturers and many courses require them during the winter months to protect the turf. They also give you far more grip on wet slopes.\n\nLook after the battery. Lithium batt...",
-        "authorId": null,
-        "authorName": "Bunkered",
-        "authorTeamId": null,
-        "sourceName": "Bunkered",
-        "sourceUrl": "https://www.bunkered.co.uk/winter-golf-scotland/",
-        "imageUrl": "https://d23jngptvnttd7.cloudfront.net/2026/09/29133159/shutterstock_2391471045-670x447.jpg",
-        "isPinned": false,
-        "isAutoNews": true,
-        "views": 0,
-        "publishedAt": "2026-10-05T05:55:01.000Z",
-        "likesCount": 0,
-        "likedByMe": false,
-        "comments": []
-      },
-      {
-        "id": "news-16108158c14b9e",
-        "category": "golf_news",
-        "newsTag": "dp_world",
-        "newsLang": "en",
-        "title": "World-class golf returns to Aberdeen this August",
-        "content": "Golf will once again take centre stage when the Nexo Championship returns to Aberdeenshire later this summer.\n\nA field of home favourites and global stars will tee it up at Trump International Golf Links from August 20-23, for four days of unmissable action on the coast.\n\nScotland’s own Grant Forrest , who prevailed by four strokes over England’s Joe Dean last year, will return to defend his crown, joined by three-time DP World Tour winner Ewen Ferguson and Aberdeen local David Law .\n\nThe trio, in front of their home crowd, will be among those battling it out for the title, as well as crucial Ranking points – the Nexo Championship will conclude the DP World Tour’s Closing Swing, the fifth and final Global Swing on the 2026 Race to Dubai.\n\nAlongside an epic finale, fans can also see some of their favourite sporting stars up close, thanks to a newly introduced Celebrity Pro-Am.\n\nThe inaugural event will be held on Wednesday August 19, and welcome talent from a range of different sports, including football, tennis, rugby and curling.\n\nScottish football internationals Gordon Strachan , Scott Brown , Charlie Mulgrew , Jim Leighton , James McArthur , Steven Fletcher and John Hewitt have already been announced, alongside renowned tennis coach Judy Murray and seven-time major doubles champion Jamie Murray .\n\nThe star-studded group will switch the pitch and court, respectively, for the links, adding to the atmosphere. More names are soon to be announced, for what is shaping up to be the perfect opener for an unforgettable week in Aberdeen.\n\nThe Nexo Championship returned to the DP World Tour’s schedule in 2025 following a five-year hiatus, with Nexo, the premier digital assets wealth platform, reinforcing its broader mission of supporting historically significant events by signing on as title partner. This year’s edition will include an increased prize fund of $3 million, with 3,500 Race to Dubai points on offer.\n\nTickets to the Nexo Championship are now on sale, including free entry for Under 13s. Secure your tickets early and experience world-class golf in an unforgettable setting later this summer.\n\nDon't wait; tickets available for The Nexo Championship here .\n\nAbout Partnership content\n\nSome bunkered online content is funded by outside parties. The revenue from this helps to sustain our independent news gathering. You will always know if you are reading paid-for material as it will be clearly labelled as “Partnership” on the site and on social media channels.\n\nThis can take two different forms.\n\nThis means the content has been paid for and produced by the named advertiser.\n\nThis means the content has been paid for and approved by the named advertiser but written and edited by our own commercial content team.",
-        "authorId": null,
-        "authorName": "Bunkered",
-        "authorTeamId": null,
-        "sourceName": "Bunkered",
-        "sourceUrl": "https://www.bunkered.co.uk/nexo-championship/",
-        "imageUrl": "https://d23jngptvnttd7.cloudfront.net/2026/07/14104601/Crowd-on-course-nexo.jpg",
-        "isPinned": false,
-        "isAutoNews": true,
-        "views": 0,
-        "publishedAt": "2026-07-20T06:00:30.000Z",
         "likesCount": 0,
         "likedByMe": false,
         "comments": []

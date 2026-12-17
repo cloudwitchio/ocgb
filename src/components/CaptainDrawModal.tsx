@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
+  CheckCircle2,
   Copy,
   Crown,
   Dices,
   RotateCcw,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
   Volume2,
   VolumeX,
@@ -15,12 +15,26 @@ import {
 import type { Lang } from '../i18n/translations';
 import type { Member, Team, TeamId } from '../types/api';
 
+export const OFFICIAL_CAPTAIN_NAMES = [
+  'Jonathan Cho',
+  'Eric Lee',
+  'Ilam Park',
+  'Kiho Choi',
+] as const;
+
+export function isOfficialCaptainCandidate(name: string): boolean {
+  const low = name.trim().toLowerCase();
+  return OFFICIAL_CAPTAIN_NAMES.some((n) => n.toLowerCase() === low);
+}
+
 interface CaptainDrawModalProps {
   open: boolean;
   onClose: () => void;
   lang: Lang;
   teams: Team[];
   members: Member[];
+  initialWinners?: Partial<Record<TeamId, Member>>;
+  onApplyWinners?: (assigned: Partial<Record<TeamId, Member>>) => void;
   onNotify?: (msg: string) => void;
 }
 
@@ -102,16 +116,7 @@ function playSound(type: 'tick' | 'win' | 'fanfare', enabled: boolean) {
   }
 }
 
-const WHEEL_COLORS = [
-  '#0e2847',
-  '#9b1c22',
-  '#1b5a96',
-  '#b48a3e',
-  '#233b59',
-  '#7c1920',
-  '#2c6e63',
-  '#46396b',
-];
+const WHEEL_COLORS = ['#0e2847', '#9b1c22', '#1b5a96', '#b48a3e'];
 
 const CONFETTI_PIECES = Array.from({ length: 34 }, (_, i) => ({
   id: i,
@@ -128,18 +133,14 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
   lang,
   teams,
   members,
+  initialWinners,
+  onApplyWinners,
   onNotify,
 }) => {
   const [drawStyle, setDrawStyle] = useState<'slot' | 'wheel'>('slot');
-  const [poolMode, setPoolMode] = useState<'within_team' | 'open_pool'>('within_team');
-  const [excludeCurrentCaptains, setExcludeCurrentCaptains] = useState(false);
-  const [countingOnly, setCountingOnly] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [showCandidatePicker, setShowCandidatePicker] = useState(false);
-  const [excludedIds, setExcludedIds] = useState<Set<string>>(() => new Set());
 
-  // Winners & live spin states
-  const [winners, setWinners] = useState<Partial<Record<TeamId, Member>>>({});
+  const [winners, setWinners] = useState<Partial<Record<TeamId, Member>>>(initialWinners ?? {});
   const [spinningTeams, setSpinningTeams] = useState<Partial<Record<TeamId, boolean>>>({});
   const [rollingNames, setRollingNames] = useState<Partial<Record<TeamId, string>>>({});
   const [isDrawingAll, setIsDrawingAll] = useState(false);
@@ -167,35 +168,20 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
     return () => clearTimers();
   }, [open]);
 
-  const currentCaptainNames = useMemo(
-    () => new Set(teams.map((t) => t.captain.toLowerCase())),
-    [teams],
-  );
-
-  const isEligible = (m: Member) => {
-    if (excludedIds.has(m.id)) return false;
-    if (
-      excludeCurrentCaptains &&
-      (currentCaptainNames.has(m.name.toLowerCase()) ||
-        m.titleEn.toUpperCase().includes('CAPTAIN'))
-    ) {
-      return false;
+  // Exact 4 official captain nominees: Jonathan Cho, Eric Lee, Ilam Park, Kiho Choi
+  const captainPool = useMemo(() => {
+    const picked: Member[] = [];
+    for (const targetName of OFFICIAL_CAPTAIN_NAMES) {
+      const found = members.find(
+        (m) => m.name.trim().toLowerCase() === targetName.toLowerCase(),
+      );
+      if (found) picked.push(found);
     }
-    if (countingOnly && m.titleEn.toLowerCase().includes('non-counting')) {
-      return false;
-    }
-    return true;
-  };
+    return picked;
+  }, [members]);
 
-  const getCandidatesForTeam = (teamId: TeamId, alreadyPickedIds: Set<string>): Member[] => {
-    return members.filter((m) => {
-      if (!isEligible(m)) return false;
-      if (alreadyPickedIds.has(m.id)) return false;
-      if (poolMode === 'within_team') {
-        return m.teamId === teamId;
-      }
-      return true;
-    });
+  const getRemainingCaptains = (alreadyPickedIds: Set<string>): Member[] => {
+    return captainPool.filter((m) => !alreadyPickedIds.has(m.id));
   };
 
   const triggerConfetti = () => {
@@ -218,7 +204,7 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
     setWheelTeamIdx(0);
   };
 
-  /** Spin a single team in Slot Mode */
+  /** Spin a single team from the remaining unassigned official captains */
   const spinSingleTeam = (teamId: TeamId) => {
     if (isDrawingAll || spinningTeams[teamId]) return;
     const otherWinnerIds = new Set(
@@ -226,12 +212,12 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
         .filter(([k, v]) => k !== teamId && v)
         .map(([, v]) => v!.id),
     );
-    const pool = getCandidatesForTeam(teamId, otherWinnerIds);
+    const pool = getRemainingCaptains(otherWinnerIds);
     if (pool.length === 0) {
       onNotify?.(
         lang === 'kr'
-          ? '해당 팀에 추첨 가능한 후보가 없습니다. 필터를 조정해 주세요.'
-          : 'No eligible candidates for this team. Adjust filters.',
+          ? '이미 4명의 캡틴이 모두 배정되었습니다. 초기화 후 다시 추첨해 주세요.'
+          : 'All 4 captains are already assigned. Reset to draw again.',
       );
       return;
     }
@@ -252,7 +238,7 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
     let ticks = 0;
     const iv = window.setInterval(() => {
       ticks += 1;
-      const preview = pool[cryptoRandomIndex(pool.length)];
+      const preview = captainPool[cryptoRandomIndex(captainPool.length)];
       setRollingNames((prev) => ({ ...prev, [teamId]: preview.name }));
       if (ticks % 2 === 0) playSound('tick', soundEnabled);
     }, 75);
@@ -265,33 +251,20 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
       setWinners((prev) => ({ ...prev, [teamId]: chosen }));
       playSound('win', soundEnabled);
       triggerConfetti();
-    }, 1700);
+    }, 1600);
     timersRef.current.push(stopId);
   };
 
-  /** Dramatic sequential 4-team draw in Slot Mode */
+  /** Dramatic sequential 4-team assignment of the 4 official captains */
   const handleDrawAllFour = () => {
-    if (isDrawingAll) return;
+    if (isDrawingAll || captainPool.length < 4) return;
     clearTimers();
 
-    const pickedIds = new Set<string>();
-    const chosenMap: Partial<Record<TeamId, Member>> = {};
-    const poolMap: Partial<Record<TeamId, Member[]>> = {};
-
-    for (const team of teams) {
-      const pool = getCandidatesForTeam(team.id, pickedIds);
-      if (pool.length === 0) {
-        onNotify?.(
-          lang === 'kr'
-            ? `${team.koreanName} 팀에 추첨 가능한 후보가 부족합니다.`
-            : `Not enough eligible candidates for ${team.name}.`,
-        );
-        return;
-      }
-      const winner = pool[cryptoRandomIndex(pool.length)];
-      pickedIds.add(winner.id);
-      chosenMap[team.id] = winner;
-      poolMap[team.id] = pool;
+    // Fisher-Yates shuffle with Web Crypto API for exact 1-to-1 random assignment
+    const shuffled = [...captainPool];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = cryptoRandomIndex(i + 1);
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
     }
 
     setIsDrawingAll(true);
@@ -316,16 +289,15 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
     setSpinningTeams(initSpin);
 
     teams.forEach((team, idx) => {
-      const pool = poolMap[team.id]!;
-      const chosen = chosenMap[team.id]!;
+      const chosen = shuffled[idx];
       const iv = window.setInterval(() => {
-        const preview = pool[cryptoRandomIndex(pool.length)];
+        const preview = captainPool[cryptoRandomIndex(captainPool.length)];
         setRollingNames((prev) => ({ ...prev, [team.id]: preview.name }));
         if (idx === 0) playSound('tick', soundEnabled);
       }, 75);
       timersRef.current.push(iv);
 
-      // Staggered dramatic reveals: 1.5s, 2.5s, 3.5s, 4.6s
+      // Dramatic staggered reveal across the 4 teams
       const lockDelay = 1500 + idx * 1050;
       const stopId = window.setTimeout(() => {
         window.clearInterval(iv);
@@ -345,7 +317,7 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
     });
   };
 
-  /** Spin SVG Roulette Wheel for the active wheelTeamIdx */
+  /** Roulette Wheel — remaining unassigned captains from the 4 nominees */
   const activeWheelTeam = teams[wheelTeamIdx] ?? teams[0];
   const wheelCandidates = useMemo(() => {
     if (!activeWheelTeam) return [];
@@ -354,27 +326,17 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
         .filter(([k, v]) => k !== activeWheelTeam.id && v)
         .map(([, v]) => v!.id),
     );
-    return getCandidatesForTeam(activeWheelTeam.id, otherWinnerIds);
-  }, [activeWheelTeam, winners, members, poolMode, excludeCurrentCaptains, countingOnly, excludedIds]);
+    return getRemainingCaptains(otherWinnerIds);
+  }, [activeWheelTeam, winners, captainPool]);
 
   const handleSpinWheel = () => {
-    if (wheelSpinning || !activeWheelTeam) return;
-    if (wheelCandidates.length === 0) {
-      onNotify?.(
-        lang === 'kr'
-          ? '추첨 가능한 후보가 없습니다. 필터를 확인해 주세요.'
-          : 'No eligible candidates on the wheel.',
-      );
-      return;
-    }
+    if (wheelSpinning || !activeWheelTeam || wheelCandidates.length === 0) return;
 
     const winIndex = cryptoRandomIndex(wheelCandidates.length);
     const chosen = wheelCandidates[winIndex];
     const sliceAngle = 360 / wheelCandidates.length;
-    // Slice i center is at (i + 0.5) * sliceAngle clockwise from 12 o'clock.
-    // To land slice winIndex directly under the 12 o'clock pointer (0 deg), rotate to 360 - centerAngle.
     const centerAngle = (winIndex + 0.5) * sliceAngle;
-    const jitter = ((cryptoRandomIndex(60) - 30) / 100) * sliceAngle * 0.5;
+    const jitter = ((cryptoRandomIndex(50) - 25) / 100) * sliceAngle * 0.45;
     const targetMod = (360 - centerAngle + jitter + 360) % 360;
     const currentMod = ((wheelRotation % 360) + 360) % 360;
     const delta = (targetMod - currentMod + 360) % 360;
@@ -394,7 +356,6 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
       }),
     );
 
-    // Tick audio cadence during spin
     let tickCount = 0;
     const tickIv = window.setInterval(() => {
       tickCount += 1;
@@ -413,7 +374,6 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
       });
       triggerConfetti();
 
-      // Auto-advance to the next undrawn team after 1.1s
       const advId = window.setTimeout(() => {
         const nextIdx = teams.findIndex(
           (t, i) => i !== wheelTeamIdx && !winners[t.id] && t.id !== activeWheelTeam.id,
@@ -427,7 +387,7 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
 
   const handleCopySummary = async () => {
     const lines = [
-      `🏆 OCGB 사신수 4팀 캡틴 랜덤 추첨 결과`,
+      `🏆 OCGB 2027 사신수 4팀 캡틴 랜덤 배정 결과`,
       `📅 ${drawTimestamp || new Date().toLocaleString('ko-KR')} (${drawCode || 'OCGB-DRAW'})`,
       `━━━━━━━━━━━━━━━━━━━━`,
       ...teams.map((t) => {
@@ -435,14 +395,14 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
         return `• ${t.koreanName} (${t.name}): ${w ? `${w.name} (HCP ${w.handicap.toFixed(1)})` : '미추첨'}`;
       }),
       `━━━━━━━━━━━━━━━━━━━━`,
-      `공정 난수 추첨 · https://endlessdb.github.io/ocgb/`,
+      `공식 캡틴 4인 공정 난수 배정 · https://endlessdb.github.io/ocgb/`,
     ];
     try {
       await navigator.clipboard.writeText(lines.join('\n'));
       setCopied(true);
       onNotify?.(
         lang === 'kr'
-          ? '카톡 공유용 캡틴 추첨 결과가 복사되었습니다!'
+          ? '카톡 공유용 캡틴 배정 결과가 복사되었습니다!'
           : 'Captain draw results copied to clipboard!',
       );
       window.setTimeout(() => setCopied(false), 2600);
@@ -451,16 +411,18 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
     }
   };
 
-  const toggleExcludeMember = (id: string) => {
-    setExcludedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const handleApplyToTeams = () => {
+    onApplyWinners?.(winners);
+    onNotify?.(
+      lang === 'kr'
+        ? '추첨된 4팀 캡틴을 팀 화면에 반영했습니다!'
+        : 'Drawn captains applied to the Four Teams view!',
+    );
+    onClose();
   };
 
   const winnerCount = teams.filter((t) => Boolean(winners[t.id])).length;
+  const allFourAssigned = winnerCount === teams.length && teams.length === 4;
 
   if (!open) return null;
 
@@ -505,12 +467,12 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
             </div>
             <div className="min-w-0">
               <div className="text-[10.5px] font-extrabold tracking-[0.16em] text-[#e6c98a] uppercase">
-                OCGB LIVE EVENT DRAW
+                OCGB 2027 LIVE CAPTAIN DRAW
               </div>
               <h2 className="font-editorial italic font-bold text-xl sm:text-2xl truncate">
                 {lang === 'kr'
-                  ? '사신수 4팀 캡틴 랜덤 추첨 이벤트'
-                  : 'Four Guardian Teams · Random Captain Draw'}
+                  ? '사신수 4팀 캡틴 랜덤 배정 이벤트'
+                  : 'Four Guardian Teams · Official 4-Captain Draw'}
               </h2>
             </div>
           </div>
@@ -540,7 +502,7 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
         </div>
 
         <div className="p-4 sm:p-6 space-y-5">
-          {/* Style Switcher + Options Bar */}
+          {/* Style Switcher + 4 Official Captain Nominees Bar */}
           <div className="rounded-xl bg-white border border-[#e3dac8] p-4 space-y-3.5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {/* Slot Draft vs Spinning Wheel */}
@@ -571,119 +533,47 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
                 </button>
               </div>
 
-              {/* Pool Mode */}
-              <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPoolMode('within_team');
-                    handleReset();
-                  }}
-                  className={`px-3 py-1.5 rounded-md border cursor-pointer transition-colors ${
-                    poolMode === 'within_team'
-                      ? 'bg-[#0e2847]/10 border-[#0e2847] text-[#0e2847]'
-                      : 'bg-white border-[#d6ccb9] text-[#55677d]'
-                  }`}
-                >
-                  {lang === 'kr' ? '각 팀 소속 중 추첨' : 'Within Each Team'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPoolMode('open_pool');
-                    handleReset();
-                  }}
-                  className={`px-3 py-1.5 rounded-md border cursor-pointer transition-colors ${
-                    poolMode === 'open_pool'
-                      ? 'bg-[#0e2847]/10 border-[#0e2847] text-[#0e2847]'
-                      : 'bg-white border-[#d6ccb9] text-[#55677d]'
-                  }`}
-                >
-                  {lang === 'kr' ? '전체 후보 풀 랜덤 배정' : 'Open Candidate Pool'}
-                </button>
-              </div>
+              <span className="text-xs font-bold text-[#52677d]">
+                {lang === 'kr'
+                  ? '공식 캡틴 후보 4인을 4개 팀에 중복 없이 랜덤 배정합니다'
+                  : 'Randomly assigns the 4 official captains 1-to-1 across the 4 teams'}
+              </span>
             </div>
 
-            {/* Fair Filter Checkboxes */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-[#eee7d8] text-xs">
-              <div className="flex flex-wrap items-center gap-4 font-bold text-[#2b425c]">
-                <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={excludeCurrentCaptains}
-                    onChange={(e) => setExcludeCurrentCaptains(e.target.checked)}
-                    className="accent-[#9b1c22] w-4 h-4"
-                  />
-                  <span>{lang === 'kr' ? '기존 캡틴 제외' : 'Exclude Current Captains'}</span>
-                </label>
-
-                <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={countingOnly}
-                    onChange={(e) => setCountingOnly(e.target.checked)}
-                    className="accent-[#9b1c22] w-4 h-4"
-                  />
-                  <span>
-                    {lang === 'kr' ? '정규(Counting) 멤버만' : 'Counting Members Only'}
+            {/* 4 Official Captain Candidate Chips */}
+            <div className="pt-2.5 border-t border-[#eee7d8] flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#9b1c22] mr-1">
+                {lang === 'kr' ? '공식 캡틴 후보 4인:' : '4 Official Captains:'}
+              </span>
+              {captainPool.map((cap) => {
+                const assignedTeam = teams.find((t) => winners[t.id]?.id === cap.id);
+                return (
+                  <span
+                    key={cap.id}
+                    className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-xs font-extrabold transition-colors ${
+                      assignedTeam
+                        ? 'bg-emerald-50 border-emerald-600/45 text-emerald-900'
+                        : 'bg-[#faf6ee] border-[#dcd2bf] text-[#0e2847]'
+                    }`}
+                  >
+                    <img
+                      src={cap.profilePhoto}
+                      alt={cap.name}
+                      className="w-5 h-5 rounded-full object-cover"
+                    />
+                    <span>{cap.name}</span>
+                    <span className="text-[10px] font-bold text-[#5a6f86]">
+                      ({cap.handicap.toFixed(1)})
+                    </span>
+                    {assignedTeam && (
+                      <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9.5px]">
+                        {lang === 'kr' ? assignedTeam.koreanName : assignedTeam.name.split(' ')[1]}
+                      </span>
+                    )}
                   </span>
-                </label>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setShowCandidatePicker((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#d6ccb9] bg-[#faf6ee] hover:border-[#0e2847] text-[#0e2847] font-extrabold cursor-pointer"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5 text-[#9b1c22]" />
-                <span>
-                  {lang === 'kr'
-                    ? `후보 직접 선택/제외 (${members.filter(isEligible).length}명 참여)`
-                    : `Customize Pool (${members.filter(isEligible).length} eligible)`}
-                </span>
-              </button>
+                );
+              })}
             </div>
-
-            {/* Optional Collapsible Candidate Picker */}
-            {showCandidatePicker && (
-              <div className="pt-3 border-t border-[#eee7d8] space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-bold text-[#5a6f86]">
-                  <span>
-                    {lang === 'kr'
-                      ? '클릭하여 특정 회원을 추첨 대상에서 제외하거나 다시 포함할 수 있습니다.'
-                      : 'Click any member to exclude or re-include them in the draw.'}
-                  </span>
-                  {excludedIds.size > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setExcludedIds(new Set())}
-                      className="text-[#9b1c22] underline cursor-pointer"
-                    >
-                      {lang === 'kr' ? '제외 초기화' : 'Reset Exclusions'}
-                    </button>
-                  )}
-                </div>
-                <div className="max-h-40 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5 p-1">
-                  {members.map((m) => {
-                    const active = isEligible(m);
-                    return (
-                      <button
-                        key={m.id}
-                        type="button"
-                        onClick={() => toggleExcludeMember(m.id)}
-                        className={`px-2 py-1 rounded text-[11px] font-bold truncate text-left border cursor-pointer transition-colors ${
-                          active
-                            ? 'bg-emerald-50 border-emerald-600/40 text-[#0e2847]'
-                            : 'bg-[#f4efe4] border-[#ded5c4] text-[#9aa8b8] line-through'
-                        }`}
-                      >
-                        {m.name}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* =================================================================
@@ -696,12 +586,6 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
                   const winner = winners[team.id];
                   const isSpin = Boolean(spinningTeams[team.id]);
                   const previewName = rollingNames[team.id];
-                  const otherWinnerIds = new Set(
-                    Object.entries(winners)
-                      .filter(([k, v]) => k !== team.id && v)
-                      .map(([, v]) => v!.id),
-                  );
-                  const eligibleCount = getCandidatesForTeam(team.id, otherWinnerIds).length;
 
                   return (
                     <div
@@ -725,8 +609,7 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
                             {team.name}
                           </div>
                           <div className="text-[11px] font-bold text-[#f1d9a4]">
-                            {team.koreanName} &middot; {eligibleCount}
-                            {lang === 'kr' ? '명 후보' : ' eligible'}
+                            {team.koreanName}
                           </div>
                         </div>
                       </div>
@@ -765,10 +648,7 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
                           <div className="space-y-1.5 text-[#7a8b9e]">
                             <Dices className="w-8 h-8 mx-auto opacity-45" />
                             <div className="text-xs font-bold">
-                              {lang === 'kr' ? '추첨 대기 중' : 'Ready to Draw'}
-                            </div>
-                            <div className="text-[11px]">
-                              {lang === 'kr' ? `현 캡틴: ${team.captain}` : `Current: ${team.captain}`}
+                              {lang === 'kr' ? '캡틴 추첨 대기 중' : 'Captain TBD'}
                             </div>
                           </div>
                         )}
@@ -783,7 +663,7 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
                         >
                           {winner
                             ? lang === 'kr'
-                              ? '이 팀만 재추첨'
+                              ? '이 팀 다시 뽑기'
                               : 'Re-Draw Team'
                             : lang === 'kr'
                               ? '이 팀 추첨'
@@ -807,13 +687,24 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
                   <span>
                     {isDrawingAll
                       ? lang === 'kr'
-                        ? '사신수 4팀 캡틴 추첨 진행 중...'
-                        : 'Drawing All 4 Captains...'
+                        ? '4팀 캡틴 추첨 진행 중...'
+                        : 'Assigning 4 Captains...'
                       : lang === 'kr'
                         ? '전체 4팀 캡틴 순서대로 추첨 시작!'
                         : 'Draw All 4 Team Captains Now!'}
                   </span>
                 </button>
+
+                {allFourAssigned && onApplyWinners && (
+                  <button
+                    type="button"
+                    onClick={handleApplyToTeams}
+                    className="min-h-[48px] px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-2 shadow-md cursor-pointer transition-colors"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>{lang === 'kr' ? '팀 화면에 결과 적용' : 'Apply to Teams View'}</span>
+                  </button>
+                )}
 
                 {winnerCount > 0 && (
                   <>
@@ -885,8 +776,7 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
                 </div>
 
                 {/* Pointer + Rotating SVG Wheel */}
-                <div className="relative w-[300px] h-[300px] sm:w-[360px] sm:h-[360px] flex items-center justify-center">
-                  {/* Top Crimson Pointer Triangle */}
+                <div className="relative w-[300px] h-[300px] sm:w-[350px] sm:h-[350px] flex items-center justify-center">
                   <div
                     className="absolute -top-2 left-1/2 -translate-x-1/2 z-20 w-0 h-0 border-l-[14px] border-r-[14px] border-t-[26px] border-l-transparent border-r-transparent border-t-[#9b1c22] drop-shadow-md"
                     aria-hidden="true"
@@ -904,6 +794,20 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
                     <svg viewBox="-100 -100 200 200" className="w-full h-full">
                       {wheelCandidates.length === 0 ? (
                         <circle cx="0" cy="0" r="98" fill="#1b3454" />
+                      ) : wheelCandidates.length === 1 ? (
+                        <g>
+                          <circle cx="0" cy="0" r="98" fill="#0e2847" />
+                          <text
+                            x="0"
+                            y="-52"
+                            fill="#ffffff"
+                            fontSize="11"
+                            fontWeight="800"
+                            textAnchor="middle"
+                          >
+                            {wheelCandidates[0].name}
+                          </text>
+                        </g>
                       ) : (
                         wheelCandidates.map((cand, i) => {
                           const n = wheelCandidates.length;
@@ -925,19 +829,19 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
                                 d={`M 0 0 L ${x1} ${y1} A 98 98 0 ${largeArc} 1 ${x2} ${y2} Z`}
                                 fill={fill}
                                 stroke="#fbf8f1"
-                                strokeWidth="0.9"
+                                strokeWidth="1.2"
                               />
                               <text
-                                x="60"
+                                x="56"
                                 y="0"
                                 fill="#ffffff"
-                                fontSize={n > 20 ? '4.2' : n > 12 ? '5.4' : '6.6'}
+                                fontSize="9.5"
                                 fontWeight="800"
                                 textAnchor="middle"
                                 dominantBaseline="middle"
                                 transform={`rotate(${midDeg})`}
                               >
-                                {cand.name.length > 13 ? `${cand.name.slice(0, 12)}…` : cand.name}
+                                {cand.name}
                               </text>
                             </g>
                           );
@@ -970,9 +874,13 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
                 >
                   <Dices className="w-4 h-4 text-[#f5dda4]" />
                   <span>
-                    {lang === 'kr'
-                      ? `${activeWheelTeam.koreanName} 캡틴 룰렛 돌리기 (${wheelCandidates.length}명)`
-                      : `Spin for ${activeWheelTeam.name} Captain (${wheelCandidates.length})`}
+                    {wheelCandidates.length === 0
+                      ? lang === 'kr'
+                        ? '4팀 배정 완료! (초기화로 다시 추첨)'
+                        : 'All 4 Teams Assigned!'
+                      : lang === 'kr'
+                        ? `${activeWheelTeam.koreanName} 캡틴 룰렛 돌리기 (남은 후보 ${wheelCandidates.length}명)`
+                        : `Spin for ${activeWheelTeam.name} (${wheelCandidates.length} left)`}
                   </span>
                 </button>
               </div>
@@ -980,7 +888,7 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
               {/* Right: Live 4-Team Captain Results Board */}
               <div className="lg:col-span-5 space-y-3">
                 <div className="text-xs font-extrabold uppercase tracking-wider text-[#55677d]">
-                  {lang === 'kr' ? '선정된 4팀 캡틴 현황' : 'Selected 4 Team Captains'}
+                  {lang === 'kr' ? '배정된 4팀 캡틴 현황' : 'Assigned 4 Team Captains'}
                 </div>
 
                 {teams.map((t, idx) => {
@@ -1029,8 +937,19 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
                   );
                 })}
 
+                {allFourAssigned && onApplyWinners && (
+                  <button
+                    type="button"
+                    onClick={handleApplyToTeams}
+                    className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>{lang === 'kr' ? '팀 화면에 결과 적용' : 'Apply to Teams View'}</span>
+                  </button>
+                )}
+
                 {winnerCount > 0 && (
-                  <div className="flex flex-wrap gap-2 pt-2">
+                  <div className="flex flex-wrap gap-2 pt-1">
                     <button
                       type="button"
                       onClick={handleCopySummary}
@@ -1070,8 +989,8 @@ export const CaptainDrawModal: React.FC<CaptainDrawModalProps> = ({
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
               {lang === 'kr'
-                ? '브라우저 암호학적 공정 난수(Web Crypto API)로 중복 없이 공정하게 추첨합니다.'
-                : 'Powered by Web Crypto API (crypto.getRandomValues) for verifiable uniform fairness.'}
+                ? '공식 캡틴 4인(Jonathan Cho · Eric Lee · Ilam Park · Kiho Choi)을 Web Crypto API 공정 난수로 중복 없이 배정합니다.'
+                : 'Assigns the 4 official captains (Jonathan Cho, Eric Lee, Ilam Park, Kiho Choi) via Web Crypto API uniform randomness.'}
             </span>
             {drawCode && (
               <span className="font-extrabold text-[#0e2847] tabular-nums">

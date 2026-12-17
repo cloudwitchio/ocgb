@@ -270,37 +270,37 @@ export function seedDatabase() {
     [
       'white-tigers', 'White Tigers', '백호', '白虎',
       'Team A · Guardian of the West', 'A팀 · 서방의 수호신', 'Metal & Autumn Wind', '금(金) · 가을바람',
-      1, 0, 0, 0, 0, '(0 - 0)', null, 'Ilam Park', 'Coto de Caza Golf & Racquet Club',
+      1, 0, 0, 0, 0, '(0 - 0)', null, 'TBD (Live Draw)', 'Coto de Caza Golf & Racquet Club',
       'Precision under pressure, fearless from tee to green.', '압박 속에서도 흔들리지 않는 정교함, 티잉 그라운드부터 그린까지.',
-      'Team A — Channeling the fierce poise of Baekho, Captain Ilam Park leads the White Tigers into the 2027 Season with disciplined course management.',
-      'A팀(백호) — 박일암 주장이 이끄는 화이트 타이거즈가 정교한 코스 매니지먼트로 2027 시즌에 출사표를 던집니다.',
+      'Team A — Channeling the fierce poise of Baekho, the White Tigers bring disciplined course management into the 2027 Season. Team Captain will be selected via the live 4-Captain Draw.',
+      'A팀(백호) — 정교한 코스 매니지먼트를 자랑하는 화이트 타이거즈가 2027 시즌에 출사표를 던집니다. 팀 캡틴은 공식 4인 캡틴 추첨 이벤트로 선정됩니다.',
       '/assets/emblem-white-tiger.png', '#0e2847', '#1d3c63', '#102847', '#eef3f9', '#c8d6e6',
     ],
     [
       'blue-dragons', 'Blue Dragons', '청룡', '靑龍',
       'Team B · Guardian of the East', 'B팀 · 동방의 수호신', 'Wood & Spring Rain', '목(木) · 봄비',
-      2, 0, 0, 0, 0, '(0 - 0)', null, 'Eric Lee', 'Oak Creek Golf Club',
+      2, 0, 0, 0, 0, '(0 - 0)', null, 'TBD (Live Draw)', 'Oak Creek Golf Club',
       'Command the fairway, rise with every round.', '페어웨이를 지배하고 매 라운드 비상하라.',
-      'Team B — Inspired by Cheongnyong, Captain Eric Lee and the Blue Dragons bring scratch firepower led by Steve Yang (0.2) into the 2027 Season.',
-      'B팀(청룡) — 이에릭 주장이 이끄는 블루 드래곤즈는 스티브 양(0.2)을 필두로 탄탄한 전력으로 2027 시즌에 도전합니다.',
+      'Team B — Inspired by Cheongnyong, the Blue Dragons bring scratch firepower led by Steve Yang (0.2) into the 2027 Season. Team Captain will be selected via the live 4-Captain Draw.',
+      'B팀(청룡) — Steve Yang(0.2)을 필두로 탄탄한 전력을 갖춘 블루 드래곤즈가 2027 시즌에 도전합니다. 팀 캡틴은 공식 4인 캡틴 추첨 이벤트로 선정됩니다.',
       '/assets/emblem-blue-dragon.png', '#1b5a96', '#3a72a8', '#1b558c', '#edf5fc', '#bfd7ec',
     ],
     [
       'red-phoenix', 'Red Phoenix', '주작', '朱雀',
       'Team C · Guardian of the South', 'C팀 · 남방의 수호신', 'Fire & Summer Sun', '화(火) · 여름 태양',
-      3, 0, 0, 0, 0, '(0 - 0)', null, 'Jonathan Cho', 'Strawberry Farms Golf Club',
+      3, 0, 0, 0, 0, '(0 - 0)', null, 'TBD (Live Draw)', 'Strawberry Farms Golf Club',
       'Play bold, attack every pin, ignite the gallery.', '과감하게 핀을 공략하고 필드를 불태워라.',
-      'Team C — Embodying Jujak, Captain Jonathan Cho leads a deep, aggressive Red Phoenix roster featuring single-digit stars Sukjoo Hong, John Park, and EJ Jeon.',
-      'C팀(주작) — 조조나단 주장이 이끄는 레드 피닉스는 홍석주·박존·전응진 등 막강한 싱글 핸디캡 라인업과 화끈한 공격 골프로 2027 시즌에 나섭니다.',
+      'Team C — Embodying Jujak, the Red Phoenix bring a deep, aggressive roster featuring Sukjoo Hong, John Park, and EJ Jeon into the 2027 Season. Team Captain will be selected via the live 4-Captain Draw.',
+      'C팀(주작) — Sukjoo Hong, John Park, EJ Jeon 등 막강한 싱글 핸디캡 라인업을 갖춘 레드 피닉스가 2027 시즌에 나섭니다. 팀 캡틴은 공식 4인 캡틴 추첨 이벤트로 선정됩니다.',
       '/assets/emblem-red-phoenix.png', '#9b1c22', '#b5464c', '#991b22', '#fbf0f0', '#e7c5c7',
     ],
     [
       'black-tortoises', 'Black Tortoises', '현무', '玄武',
       'Team D · Guardian of the North', 'D팀 · 북방의 수호신', 'Water & Winter Stillness', '수(水) · 겨울의 고요',
-      4, 0, 0, 0, 0, '(0 - 0)', null, 'Kiho Choi', 'Tijeras Creek Golf Club',
+      4, 0, 0, 0, 0, '(0 - 0)', null, 'TBD (Live Draw)', 'Tijeras Creek Golf Club',
       'Unshakable patience, ironclad short game.', '흔들리지 않는 인내, 철벽 같은 쇼트게임.',
-      'Team D — Rooted in Hyeonmu, Captain Kiho Choi and the Black Tortoises boast the lowest counting average handicap in the league with Paul Kim and JJ Kang anchoring the top.',
-      'D팀(현무) — 최기호 주장이 이끄는 블랙 토터스는 김폴·강제이제이 등 리그 최고 수준의 균형 잡힌 평균 핸디캡으로 2027 시즌에 도전합니다.',
+      'Team D — Rooted in Hyeonmu, the Black Tortoises boast balanced firepower with Paul Kim and JJ Kang anchoring the top. Team Captain will be selected via the live 4-Captain Draw.',
+      'D팀(현무) — Paul Kim, JJ Kang 등 균형 잡힌 전력을 자랑하는 블랙 토터스가 2027 시즌에 도전합니다. 팀 캡틴은 공식 4인 캡틴 추첨 이벤트로 선정됩니다.',
       '/assets/emblem-black-tortoise.png', '#1d2833', '#4c5763', '#1d2731', '#f0f2f4', '#cdd3d9',
     ],
   ];
@@ -387,12 +387,12 @@ export function seedDatabase() {
     };
 
     const titleEn = m.isCaptain
-      ? `CAPTAIN · ${teamLabelEn[m.teamId]}`
+      ? 'Captain Candidate · Live Draw'
       : m.rosterType === 'Non-counting'
         ? `${teamLabelEn[m.teamId]} · Non-counting`
         : '';
     const titleKr = m.isCaptain
-      ? `주장 (CAPTAIN) · ${teamLabelKr[m.teamId]}`
+      ? '2027 캡틴 후보 · 추첨 대기'
       : m.rosterType === 'Non-counting'
         ? `${teamLabelKr[m.teamId]} · 예비(Non-counting)`
         : '';

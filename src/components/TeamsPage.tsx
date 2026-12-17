@@ -1,8 +1,12 @@
-import React, { useState } from 'react';
-import { Award, Dices, MapPin, Shield, Users } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Award, Crown, Dices, MapPin, RotateCcw, Shield, Users } from 'lucide-react';
 import type { Lang } from '../i18n/translations';
 import { formatToPar, type Member, type Team, type TeamId } from '../types/api';
-import { CaptainDrawModal } from './CaptainDrawModal';
+import {
+  CaptainDrawModal,
+  isOfficialCaptainCandidate,
+  OFFICIAL_CAPTAIN_NAMES,
+} from './CaptainDrawModal';
 import { TeamCardCloudWatermark } from './KoreanAccents';
 
 interface TeamsPageProps {
@@ -25,17 +29,29 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
   onNotify,
 }) => {
   const [drawOpen, setDrawOpen] = useState(false);
+  const [drawnCaptains, setDrawnCaptains] = useState<Partial<Record<TeamId, Member>>>({});
+
   const activeTeam = teams.find((t) => t.id === selectedTeamId) ?? teams[0];
   if (!activeTeam) return null;
-  const isCaptain = (p: Member) =>
-    p.name.toLowerCase() === activeTeam.captain.toLowerCase() ||
-    p.titleEn.toUpperCase().includes('CAPTAIN');
-  const roster = [...members.filter((p) => p.teamId === activeTeam.id)].sort((a, b) => {
-    const aCap = isCaptain(a) ? 0 : 1;
-    const bCap = isCaptain(b) ? 0 : 1;
-    if (aCap !== bCap) return aCap - bCap;
-    return a.handicap - b.handicap || a.name.localeCompare(b.name);
-  });
+
+  const captainNominees = useMemo(() => {
+    return OFFICIAL_CAPTAIN_NAMES.map((n) =>
+      members.find((m) => m.name.trim().toLowerCase() === n.toLowerCase()),
+    ).filter((m): m is Member => Boolean(m));
+  }, [members]);
+
+  const assignedCaptain = drawnCaptains[activeTeam.id] ?? null;
+
+  // Exclude the 4 unassigned Captain Candidates from the fixed team rosters;
+  // if a live draw has been applied, place that team's newly drawn captain at the very top!
+  const roster = useMemo(() => {
+    const base = members
+      .filter((p) => p.teamId === activeTeam.id && !isOfficialCaptainCandidate(p.name))
+      .sort((a, b) => a.handicap - b.handicap || a.name.localeCompare(b.name));
+    return assignedCaptain ? [assignedCaptain, ...base] : base;
+  }, [members, activeTeam.id, assignedCaptain]);
+
+  const isCaptain = (p: Member) => Boolean(assignedCaptain && p.id === assignedCaptain.id);
 
   return (
     <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28">
@@ -62,6 +78,67 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
             {lang === 'kr' ? '4팀 캡틴 랜덤 추첨 이벤트' : 'Random Captain Draw Event'}
           </span>
         </button>
+      </div>
+
+      {/* 4 Official Captain Nominees Pool Strip */}
+      <div className="mb-6 ocgb-card rounded-[11px] p-4 bg-gradient-to-r from-[#fffaf2] to-[#fbf6ea] border border-[#e3d7be]">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div className="flex items-center gap-2">
+            <Crown className="w-4 h-4 text-[#9b1c22]" />
+            <span className="text-xs sm:text-sm font-extrabold text-[#0e2847]">
+              {lang === 'kr'
+                ? '2027 공식 캡틴 후보 4인 (팀 배정 추첨 대상)'
+                : '2027 Official Captain Pool (4 Captains · Live Team Draw)'}
+            </span>
+          </div>
+          {Object.keys(drawnCaptains).length > 0 && (
+            <button
+              type="button"
+              onClick={() => setDrawnCaptains({})}
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#9b1c22] hover:underline cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>{lang === 'kr' ? '배정 초기화 (추첨 전 상태로)' : 'Reset Drawn Captains'}</span>
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {captainNominees.map((cap) => {
+            const assignedTeam = teams.find((t) => drawnCaptains[t.id]?.id === cap.id);
+            return (
+              <button
+                key={cap.id}
+                type="button"
+                onClick={() => onSelectMember(cap)}
+                className={`rounded-lg border p-2.5 bg-white text-left flex items-center gap-2.5 hover:border-[#0e2847] transition-all cursor-pointer ${
+                  assignedTeam ? 'border-emerald-600/50 bg-emerald-50/35' : 'border-[#e3dac9]'
+                }`}
+              >
+                <img
+                  src={cap.profilePhoto}
+                  alt={cap.name}
+                  className="w-10 h-10 rounded-full object-cover border border-[#d6ccb9] shrink-0"
+                />
+                <div className="min-w-0">
+                  <div className="text-sm font-extrabold text-[#0e2847] truncate">{cap.name}</div>
+                  <div className="text-[11px] font-bold text-[#5a6f86]">
+                    HCP {cap.handicap.toFixed(1)}
+                  </div>
+                  {assignedTeam ? (
+                    <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9.5px] font-extrabold">
+                      {lang === 'kr' ? `${assignedTeam.koreanName} 캡틴` : `${assignedTeam.name.split(' ')[1]} Cap`}
+                    </span>
+                  ) : (
+                    <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded bg-[#0e2847]/10 text-[#0e2847] text-[9.5px] font-extrabold">
+                      {lang === 'kr' ? '팀 배정 대기' : 'Awaiting Draw'}
+                    </span>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Team Selector Grid */}
@@ -176,7 +253,24 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
                 <Shield className="w-4 h-4 text-[#9b1c22]" />
                 {lang === 'kr' ? '팀 주장' : 'Team Captain'}
               </div>
-              <p className="mt-1.5 text-base font-extrabold text-[#0e2847]">{activeTeam.captain}</p>
+              <div className="mt-1.5 flex items-center justify-between gap-2">
+                <p className="text-base font-extrabold text-[#0e2847]">
+                  {assignedCaptain
+                    ? assignedCaptain.name
+                    : lang === 'kr'
+                      ? '미정 (추첨 예정)'
+                      : 'TBD (Live Draw)'}
+                </p>
+                {!assignedCaptain && (
+                  <button
+                    type="button"
+                    onClick={() => setDrawOpen(true)}
+                    className="text-[11px] font-extrabold text-[#9b1c22] hover:underline cursor-pointer"
+                  >
+                    {lang === 'kr' ? '추첨하기 →' : 'Draw →'}
+                  </button>
+                )}
+              </div>
             </div>
             <div className="rounded-lg bg-[#faf7ef] border border-[#e5decb] p-4">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#55677d]">
@@ -202,7 +296,13 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
 
           <h3 className="font-condensed font-bold text-lg tracking-[0.06em] text-[#0e2847] uppercase mb-3 flex items-center gap-2">
             <Award className="w-4 h-4 text-[#9b1c22]" />
-            {lang === 'kr' ? '소속 회원 명단 (주장 최상단 · 핸디캡순)' : '2027 Roster (Captain First · By GHIN Index)'}
+            {assignedCaptain
+              ? lang === 'kr'
+                ? '소속 회원 명단 (추첨 캡틴 최상단 · 핸디캡순)'
+                : '2027 Roster (Drawn Captain First · By GHIN Index)'
+              : lang === 'kr'
+                ? '소속 회원 명단 (캡틴 추첨 전 · 핸디캡순 11명)'
+                : '2027 Roster (11 Members · Captain TBD via Draw)'}
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -225,7 +325,7 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
                         captain ? 'text-[#9b1c22]' : 'text-[#62758a]'
                       }`}
                     >
-                      {captain ? '★' : idx}
+                      {captain ? '★' : assignedCaptain ? idx : idx + 1}
                     </span>
                     <img
                       src={player.profilePhoto}
@@ -274,6 +374,8 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
         lang={lang}
         teams={teams}
         members={members}
+        initialWinners={drawnCaptains}
+        onApplyWinners={(assigned) => setDrawnCaptains(assigned)}
         onNotify={onNotify}
       />
     </div>
