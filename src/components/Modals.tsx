@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Calendar,
   CheckCircle2,
@@ -234,6 +234,27 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [infoMessage, setInfoMessage] = useState('');
+  const [claimedIds, setClaimedIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (!open) return;
+    setMode('login');
+    setEmail('');
+    setPassword('');
+    setLinkedMemberId('');
+    setName('');
+    setTeamId(null);
+    setHandicap('12.0');
+    setError('');
+    setInfoMessage('');
+    let active = true;
+    void api.getClaimedMemberIds().then((ids) => {
+      if (active) setClaimedIds(new Set(ids));
+    });
+    return () => {
+      active = false;
+    };
+  }, [open]);
 
   if (!open) return null;
 
@@ -241,7 +262,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
   const handleSelectRosterMember = (id: string) => {
     setLinkedMemberId(id);
-    if (!id) return;
+    if (!id) {
+      setName('');
+      setTeamId(null);
+      setHandicap('12.0');
+      return;
+    }
     const found = members.find((m) => m.id === id);
     if (found) {
       setName(found.name);
@@ -401,11 +427,19 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                         ? '— 신규 회원 직접 입력 —'
                         : '— New Member (Enter Manually) —'}
                     </option>
-                    {sortedRoster.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.name} (HCP {m.handicap.toFixed(1)})
-                      </option>
-                    ))}
+                    {sortedRoster.map((m) => {
+                      const isClaimed = claimedIds.has(m.id);
+                      return (
+                        <option key={m.id} value={m.id} disabled={isClaimed}>
+                          {m.name} (HCP {m.handicap.toFixed(1)})
+                          {isClaimed
+                            ? lang === 'kr'
+                              ? ' — 이미 가입됨'
+                              : ' — Already Registered'
+                            : ''}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
               )}

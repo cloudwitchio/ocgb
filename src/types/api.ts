@@ -419,10 +419,7 @@ function resolveSupabaseMember(authUser: SupabaseUser, store: StaticBundle): Mem
 
   let base =
     (linkedId ? store.members.find((m) => m.id === linkedId) : undefined) ??
-    store.members.find((m) => m.email.toLowerCase() === email) ??
-    (metaName
-      ? store.members.find((m) => m.name.toLowerCase() === metaName.toLowerCase())
-      : undefined);
+    store.members.find((m) => m.email.toLowerCase() === email);
 
   const metaWitb = (meta.witb ?? null) as Partial<MemberWitb> | null;
   const metaPhoto = typeof meta.profile_photo === 'string' && meta.profile_photo ? meta.profile_photo : '';
@@ -553,6 +550,28 @@ interface CloudProfileRow {
 }
 
 const MEMBER_OVERRIDES_KEY = 'ocgb_member_overrides_v1';
+const CLAIMED_MEMBERS_KEY = 'ocgb_claimed_members_v1';
+
+function loadClaimedMembers(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem(CLAIMED_MEMBERS_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as Record<string, string>;
+  } catch {
+    return {};
+  }
+}
+
+function recordClaimedMember(memberId: string, email: string) {
+  if (!memberId || memberId.startsWith('sb-')) return;
+  try {
+    const map = loadClaimedMembers();
+    map[memberId] = email.trim().toLowerCase();
+    localStorage.setItem(CLAIMED_MEMBERS_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 function loadLocalMemberOverrides(): Record<string, Member> {
   try {
@@ -804,6 +823,26 @@ function buildProfileUpsertPayload(userId: string, m: Member): CloudProfileRow {
 }
 
 export const api = {
+  getClaimedMemberIds: async (): Promise<string[]> => {
+    const claimed = new Set<string>(Object.keys(loadClaimedMembers()));
+    if (isSupabaseConfigured) {
+      try {
+        const { data, error } = await supabase
+          .from('ocgb_profiles')
+          .select('member_id')
+          .not('member_id', 'is', null);
+        if (!error && Array.isArray(data)) {
+          for (const row of data as { member_id: string | null }[]) {
+            if (row.member_id) claimed.add(row.member_id);
+          }
+        }
+      } catch {
+        // Optional table not yet created
+      }
+    }
+    return Array.from(claimed);
+  },
+
   getMe: async () => {
     if ((await detectMode()) === 'backend') {
       const res = await request<{ authenticated: boolean; user: Member | null }>('/api/auth/me');
@@ -828,6 +867,9 @@ export const api = {
           const finalUser = myRow
             ? applyCloudProfileToMember(resolved, myRow as CloudProfileRow)
             : resolved;
+          if (!finalUser.id.startsWith('sb-') && data.session.user.email) {
+            recordClaimedMember(finalUser.id, data.session.user.email);
+          }
           return { authenticated: true, user: finalUser };
         }
       } catch {
@@ -874,6 +916,9 @@ export const api = {
         throw new Error('Login failed.');
       }
       const user = resolveSupabaseMember(data.user, store);
+      if (!user.id.startsWith('sb-') && data.user.email) {
+        recordClaimedMember(user.id, data.user.email);
+      }
       return { authenticated: true, rememberMe, user };
     }
 
@@ -911,13 +956,39 @@ export const api = {
     if (isSupabaseConfigured) {
       const cleanEmail = payload.email.trim().toLowerCase();
       const cleanName = payload.name.trim();
+      const linkedId = payload.linkedMemberId?.trim() || '';
+
+      // Prevent duplicate accounts from claiming an already-registered OCGB roster profile
+      if (linkedId) {
+        let alreadyClaimed = Boolean(loadClaimedMembers()[linkedId]);
+        if (!alreadyClaimed) {
+          try {
+            const { data: existingClaim, error: claimErr } = await supabase
+              .from('ocgb_profiles')
+              .select('member_id')
+              .eq('member_id', linkedId)
+              .maybeSingle();
+            if (!claimErr && existingClaim) {
+              alreadyClaimed = true;
+            }
+          } catch {
+            // Optional table not yet created
+          }
+        }
+        if (alreadyClaimed) {
+          throw new Error(
+            `${cleanName} 프로필은 이미 가입된 계정이 있습니다. 기존 이메일로 로그인해 주세요. (${cleanName}'s OCGB roster profile is already linked to an existing account. Please sign in with the registered email.)`,
+          );
+        }
+      }
+
       const { data, error } = await supabase.auth.signUp({
         email: cleanEmail,
         password: payload.password,
         options: {
           data: {
             full_name: cleanName,
-            member_id: payload.linkedMemberId || '',
+            member_id: linkedId,
             team_id: payload.teamId ?? '',
             handicap: payload.handicap,
             role: 'member',
@@ -950,11 +1021,23 @@ export const api = {
       if (activeSession && activeUser) {
         const resolved = resolveSupabaseMember(activeUser, store);
         try {
-          await supabase
+          const { error: upsertErr } = await supabase
             .from('ocgb_profiles')
             .upsert(buildProfileUpsertPayload(activeUser.id, resolved), { onConflict: 'user_id' });
-        } catch {
+          if (upsertErr && upsertErr.code === '23505') {
+            await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
+            throw new Error(
+              `${cleanName} 프로필은 이미 다른 계정과 연결되어 있습니다. 기존 이메일로 로그인해 주세요. (${cleanName}'s OCGB roster profile is already claimed by another account.)`,
+            );
+          }
+        } catch (err) {
+          if (err instanceof Error && err.message.includes('already claimed')) {
+            throw err;
+          }
           // Optional table not yet created — auth user_metadata already stores everything!
+        }
+        if (linkedId) {
+          recordClaimedMember(linkedId, cleanEmail);
         }
         return {
           authenticated: true,
@@ -1034,7 +1117,8 @@ export const api = {
       return request<{ ok: boolean }>('/api/auth/logout', { method: 'POST' });
     }
     if (isSupabaseConfigured) {
-      await supabase.auth.signOut().catch(() => {});
+      await supabase.auth.signOut({ scope: 'global' }).catch(() => {});
+      await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
     }
     localStorage.removeItem(STATIC_USER_KEY);
     sessionStorage.removeItem(STATIC_USER_KEY);
