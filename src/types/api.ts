@@ -213,6 +213,15 @@ export interface NewsSyncLog {
   message: string;
 }
 
+export interface Donation {
+  id: string;
+  donorName: string;
+  noteEn: string;
+  noteKr: string;
+  donatedAt: string;
+  displayOrder: number;
+}
+
 export function formatToPar(toPar: number): string {
   if (toPar === 0) return 'E';
   return toPar > 0 ? `+${toPar}` : `${toPar}`;
@@ -226,10 +235,11 @@ interface StaticBundle {
   gallery: GalleryPhoto[];
   history: { leadership: LeadershipMember[]; milestones: HistoryMilestone[] };
   board: { lastNewsSync: NewsSyncLog | null; posts: BoardPost[] };
+  donations?: Donation[];
 }
 
-const STATIC_STORE_KEY = 'ocgb_static_store_v4';
-const STATIC_USER_KEY = 'ocgb_static_user_id_v4';
+const STATIC_STORE_KEY = 'ocgb_static_store_v5';
+const STATIC_USER_KEY = 'ocgb_static_user_id_v5';
 
 let backendModePromise: Promise<'backend' | 'static'> | null = null;
 let staticStoreCache: StaticBundle | null = null;
@@ -971,5 +981,47 @@ export const api = {
       sourcesChecked: 4,
       message: 'Daily Golf News is automatically refreshed every morning via GitHub Actions.',
     };
+  },
+
+  getDonations: async () => {
+    if ((await detectMode()) === 'backend') {
+      return request<Donation[]>('/api/donations');
+    }
+    const store = await loadStaticStore();
+    return store.donations ?? [];
+  },
+
+  addDonation: async (payload: { donorName: string; noteEn?: string; noteKr?: string }) => {
+    if ((await detectMode()) === 'backend') {
+      return request<Donation>('/api/donations', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+    }
+    const store = await loadStaticStore();
+    const list = store.donations ?? [];
+    const item: Donation = {
+      id: `don-${Date.now().toString(36)}`,
+      donorName: payload.donorName,
+      noteEn: payload.noteEn || '2027 Season Supporter',
+      noteKr: payload.noteKr || '2027 시즌 후원 감사',
+      donatedAt: '2027-01',
+      displayOrder: list.length + 1,
+    };
+    store.donations = [...list, item];
+    saveStaticStore(store);
+    return item;
+  },
+
+  deleteDonation: async (id: string) => {
+    if ((await detectMode()) === 'backend') {
+      return request<{ ok: boolean }>(`/api/donations/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+    }
+    const store = await loadStaticStore();
+    store.donations = (store.donations ?? []).filter((d) => d.id !== id);
+    saveStaticStore(store);
+    return { ok: true };
   },
 };

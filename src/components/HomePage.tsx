@@ -57,9 +57,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const topFivePlayers = members.slice(0, 5);
   const upcomingTournament =
     tournaments.find((t) => t.status === 'upcoming') ?? tournaments[0];
-  const recentTournament =
-    tournaments.find((t) => t.number === 4) ??
-    tournaments.find((t) => t.status === 'completed');
+  const recentTournament = tournaments.find((t) => t.status === 'completed');
   const recentChampTeam = recentTournament?.teamChampionId
     ? teamMap.get(recentTournament.teamChampionId) ?? teams[0]
     : teams[0];
@@ -353,7 +351,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-white/90">
                       <MapPin className="w-3 h-3 text-[#e6c98a] shrink-0" />
                       <span className="truncate">
-                        {upcomingTournament.course} &nbsp;|&nbsp; {upcomingTournament.location}
+                        {upcomingTournament.course} &nbsp;|&nbsp; {upcomingTournament.teeTime}
                       </span>
                     </p>
                   </div>
@@ -418,7 +416,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
                 <div className="min-w-0">
                   <p className="text-[9.5px] font-extrabold tracking-[0.12em] text-[#5d6f84] uppercase">
-                    {tr.overview.tournamentNum} #{recentTournament.number}
+                    {recentTournament.number === 0
+                      ? lang === 'kr'
+                        ? '직전 시즌 결과'
+                        : 'LAST EVENT RESULT'
+                      : `${tr.overview.tournamentNum} #${recentTournament.number}`}
                   </p>
                   <p className="text-[14px] font-extrabold text-[#0e2847] md:whitespace-nowrap truncate">
                     {lang === 'kr' ? recentTournament.nameKr : recentTournament.name}

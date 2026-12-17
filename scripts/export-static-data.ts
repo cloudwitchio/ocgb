@@ -292,6 +292,18 @@ async function main() {
     })),
   };
 
+  const donationRows = db
+    .prepare('SELECT * FROM donations ORDER BY display_order ASC, created_at ASC')
+    .all() as Record<string, unknown>[];
+  const donations = donationRows.map((d) => ({
+    id: String(d.id),
+    donorName: String(d.donor_name),
+    noteEn: String(d.note_en ?? ''),
+    noteKr: String(d.note_kr ?? ''),
+    donatedAt: String(d.donated_at ?? ''),
+    displayOrder: Number(d.display_order ?? 100),
+  }));
+
   const outPath = path.resolve(process.cwd(), 'public', 'static-data.json');
   fs.writeFileSync(
     outPath,
@@ -304,6 +316,7 @@ async function main() {
         gallery,
         history: { leadership, milestones },
         board,
+        donations,
       },
       null,
       2,

@@ -68,3 +68,21 @@
 @utility pill-skew-left {
   clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
 }
+
+@keyframes ocgb-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.ocgb-marquee-track {
+  width: max-content;
+  animation: ocgb-marquee 30s linear infinite;
+}
+
+.ocgb-marquee-track:hover {
+  animation-play-state: paused;
+}

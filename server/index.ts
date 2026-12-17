@@ -184,6 +184,65 @@ function formatMemberRow(m: Record<string, unknown>) {
   };
 }
 
+// ---------- DONATIONS (TOP MARQUEE HONOR ROLL) ----------
+app.get('/api/donations', (_req, res) => {
+  const rows = db
+    .prepare('SELECT * FROM donations ORDER BY display_order ASC, created_at ASC')
+    .all() as Record<string, unknown>[];
+  res.json(
+    rows.map((d) => ({
+      id: String(d.id),
+      donorName: String(d.donor_name),
+      noteEn: String(d.note_en ?? ''),
+      noteKr: String(d.note_kr ?? ''),
+      donatedAt: String(d.donated_at ?? ''),
+      displayOrder: Number(d.display_order ?? 100),
+    })),
+  );
+});
+
+app.post('/api/donations', requireAuth, (req, res) => {
+  const user = (req as express.Request & { user: SessionUser }).user;
+  if (user.role !== 'admin') {
+    res.status(403).json({ error: 'Admin access required to manage OCGB donors.' });
+    return;
+  }
+  const donorName = String(req.body?.donorName ?? '').trim();
+  const noteEn = String(req.body?.noteEn ?? '2027 Season Supporter').trim();
+  const noteKr = String(req.body?.noteKr ?? '2027 시즌 후원 감사').trim();
+  const donatedAt = String(req.body?.donatedAt ?? '2027-01').trim();
+  if (!donorName) {
+    res.status(400).json({ error: 'Donor name is required.' });
+    return;
+  }
+  const maxOrder = (
+    db.prepare('SELECT COALESCE(MAX(display_order), 0) as m FROM donations').get() as { m: number }
+  ).m;
+  const id = `don-${crypto.randomBytes(5).toString('hex')}`;
+  db.prepare(
+    'INSERT INTO donations (id, donor_name, note_en, note_kr, donated_at, display_order) VALUES (?, ?, ?, ?, ?, ?)',
+  ).run(id, donorName.slice(0, 80), noteEn.slice(0, 140), noteKr.slice(0, 140), donatedAt.slice(0, 20), maxOrder + 1);
+
+  res.status(201).json({
+    id,
+    donorName: donorName.slice(0, 80),
+    noteEn: noteEn.slice(0, 140),
+    noteKr: noteKr.slice(0, 140),
+    donatedAt: donatedAt.slice(0, 20),
+    displayOrder: maxOrder + 1,
+  });
+});
+
+app.delete('/api/donations/:id', requireAuth, (req, res) => {
+  const user = (req as express.Request & { user: SessionUser }).user;
+  if (user.role !== 'admin') {
+    res.status(403).json({ error: 'Admin access required.' });
+    return;
+  }
+  db.prepare('DELETE FROM donations WHERE id = ?').run(String(req.params.id));
+  res.json({ ok: true });
+});
+
 // ---------- HEALTH ----------
 app.get('/api/health', (_req, res) => {
   const memberCount = (db.prepare('SELECT COUNT(*) as c FROM members').get() as { c: number }).c;

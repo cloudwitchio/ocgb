@@ -233,6 +233,16 @@ export function initSchema() {
       message TEXT NOT NULL DEFAULT ''
     );
 
+    CREATE TABLE IF NOT EXISTS donations (
+      id TEXT PRIMARY KEY,
+      donor_name TEXT NOT NULL,
+      note_en TEXT NOT NULL DEFAULT '2027 Season Supporter',
+      note_kr TEXT NOT NULL DEFAULT '2027 시즌 후원 감사',
+      donated_at TEXT NOT NULL DEFAULT '2027-01',
+      display_order INTEGER NOT NULL DEFAULT 100,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
     CREATE INDEX IF NOT EXISTS idx_members_team ON members(team_id);
     CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
     CREATE INDEX IF NOT EXISTS idx_board_posts_category ON board_posts(category);

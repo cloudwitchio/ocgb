@@ -273,7 +273,7 @@ export function seedDatabase() {
       1, 6, 1, 0, 12, '(6 - 1)', 'LEAGUE LEADERS', 'Ilam Park', 'Coto de Caza Golf & Racquet Club',
       'Precision under pressure, fearless from tee to green.', '압박 속에서도 흔들리지 않는 정교함, 티잉 그라운드부터 그린까지.',
       'Team A — Channeling the fierce poise of Baekho, Captain Ilam Park leads the White Tigers with disciplined course management and relentless closing-nine scoring.',
-      'A팀(백호) — 박일암 주장이 이끄는 화이트 타이거즈는 정교한 코스 매니지먼트와 후반 집중력으로 2025 시즌 선두를 달리고 있습니다.',
+      'A팀(백호) — 박일암 주장이 이끄는 화이트 타이거즈는 정교한 코스 매니지먼트와 후반 집중력으로 2027 시즌 선두를 달리고 있습니다.',
       '/assets/emblem-white-tiger.png', '#0e2847', '#1d3c63', '#102847', '#eef3f9', '#c8d6e6',
     ],
     [
@@ -459,69 +459,82 @@ export function seedDatabase() {
 
   const tournamentsSeed = [
     [
-      't1-oak-creek', 1, 'Oak Creek Season Opener', '오크 크릭 시즌 개막전',
-      'Oak Creek Golf Club', 'Irvine, CA', 'SAT', 'JAN', '25',
-      'Saturday, January 25, 2025', '2025년 1월 25일 (토)', 71, '6,850 yds',
+      't1-talega', 1, 'Talega Season Opener', '탈레가 시즌 개막전',
+      'Talega Golf Club', 'San Clemente, CA', 'SAT', 'JAN', '16',
+      'Saturday, January 16, 2027', '2027년 1월 16일 (토)', 72, '6,951 yds',
       '18 Holes Stroke Play', '18홀 스트로크 플레이', 'Full League (4 Teams)', 'Team & Individual Points',
-      'completed', '/assets/gallery-canyon.jpg', '7:30 AM Shotgun', '$165',
-      'blue-dragons', 'Steve Yang', -4, 67, 'blue-dragons',
+      'upcoming', '/assets/pelican-hill-card.jpg', '11:40 AM Tee Times', '$185 (includes range & prizes)',
+      null, null, null, null, null,
       JSON.stringify([
-        'Blue Dragons (Team B) opened 2025 with a dominant victory led by Steve Yang (0.2).',
-        'Patrick Kim posted a crisp 68 (-3) for White Tigers.',
+        '2027 OCGB Season Opening Tournament at Fred Couples’ signature Talega Golf Club in San Clemente.',
+        'First tee time starts promptly at 11:40 AM — please check in by 11:00 AM.',
+        'Full 4-team Guardian Cup kickoff with Team & Individual points on the line.',
       ]),
-      JSON.stringify([
-        { rank: 1, player: 'Steve Yang', teamId: 'blue-dragons', score: 67, toPar: -4 },
-        { rank: 2, player: 'Patrick Kim', teamId: 'white-tigers', score: 68, toPar: -3 },
-        { rank: 3, player: 'Sukjoo Hong', teamId: 'red-phoenix', score: 69, toPar: -2 },
-        { rank: 4, player: 'John Park', teamId: 'red-phoenix', score: 70, toPar: -1 },
-      ]),
+      JSON.stringify([]),
     ],
     [
-      't2-strawberry-farms', 2, 'Strawberry Farms Classic', '스트로베리 팜스 클래식',
-      'Strawberry Farms Golf Club', 'Irvine, CA', 'SAT', 'FEB', '15',
-      'Saturday, February 15, 2025', '2025년 2월 15일 (토)', 71, '6,700 yds',
+      't2-oak-creek', 2, 'Oak Creek Winter Classic', '오크 크릭 윈터 클래식',
+      'Oak Creek Golf Club', 'Irvine, CA', 'SAT', 'FEB', '20',
+      'Saturday, February 20, 2027', '2027년 2월 20일 (토)', 71, '6,850 yds',
       '18 Holes Stroke Play', '18홀 스트로크 플레이', 'Full League (4 Teams)', 'Team & Individual Points',
-      'completed', '/assets/gallery-teeoff.jpg', '7:45 AM Tee Times', '$175',
-      'red-phoenix', 'Sukjoo Hong', -3, 68, 'red-phoenix',
-      JSON.stringify([
-        'Red Phoenix (Team C) captured the victory behind Captain Jonathan Cho and Sukjoo Hong.',
-        'Paul Kim and JJ Kang paced Black Tortoises with strong top-5 finishes.',
-      ]),
-      JSON.stringify([
-        { rank: 1, player: 'Sukjoo Hong', teamId: 'red-phoenix', score: 68, toPar: -3 },
-        { rank: 2, player: 'Paul Kim', teamId: 'black-tortoises', score: 69, toPar: -2 },
-        { rank: 3, player: 'JJ Kang', teamId: 'black-tortoises', score: 70, toPar: -1 },
-        { rank: 4, player: 'EJ Jeon', teamId: 'red-phoenix', score: 70, toPar: -1 },
-      ]),
+      'scheduled', '/assets/gallery-canyon.jpg', '8:00 AM Tee Times', '$175',
+      null, null, null, null, null, JSON.stringify([]), JSON.stringify([]),
     ],
     [
-      't3-tijeras-creek', 3, 'Tijeras Creek Challenge', '티헤라스 크릭 챌린지',
-      'Tijeras Creek Golf Club', 'Rancho Santa Margarita, CA', 'SAT', 'MAR', '15',
-      'Saturday, March 15, 2025', '2025년 3월 15일 (토)', 72, '6,918 yds',
+      't3-strawberry-farms', 3, 'Strawberry Farms Classic', '스트로베리 팜스 클래식',
+      'Strawberry Farms Golf Club', 'Irvine, CA', 'SAT', 'MAR', '20',
+      'Saturday, March 20, 2027', '2027년 3월 20일 (토)', 71, '6,700 yds',
       '18 Holes Stroke Play', '18홀 스트로크 플레이', 'Full League (4 Teams)', 'Team & Individual Points',
-      'completed', '/assets/gallery-canyon.jpg', '7:30 AM Shotgun', '$160',
-      'white-tigers', 'Patrick Kim', -4, 68, 'white-tigers',
-      JSON.stringify([
-        'White Tigers (Team A) seized first place in the standings led by Patrick Kim and Captain Ilam Park.',
-        'Albert Kim won Closest to the Pin on the signature 16th.',
-      ]),
-      JSON.stringify([
-        { rank: 1, player: 'Patrick Kim', teamId: 'white-tigers', score: 68, toPar: -4 },
-        { rank: 2, player: 'Steve Yang', teamId: 'blue-dragons', score: 69, toPar: -3 },
-        { rank: 3, player: 'Jeeseong Chung', teamId: 'white-tigers', score: 71, toPar: -1 },
-        { rank: 4, player: 'Albert Kim', teamId: 'white-tigers', score: 71, toPar: -1 },
-      ]),
+      'scheduled', '/assets/gallery-teeoff.jpg', '7:45 AM Tee Times', '$185',
+      null, null, null, null, null, JSON.stringify([]), JSON.stringify([]),
     ],
     [
-      't4-coto-de-caza', 4, 'Coto de Caza Invitational', '코토 드 카자 인비테이셔널',
-      'Coto de Caza Golf & Racquet Club (North)', 'Coto de Caza, CA', 'SAT', 'APR', '05',
-      'Saturday, April 5, 2025', '2025년 4월 5일 (토)', 72, '7,012 yds',
+      't4-pelican-hill', 4, 'Pelican Hill Classic', '펠리컨 힐 클래식',
+      'Pelican Hill Golf Club', 'Newport Coast, CA', 'SAT', 'APR', '24',
+      'Saturday, April 24, 2027', '2027년 4월 24일 (토)', 70, '6,580 yds',
+      '18 Holes Stroke Play', '18홀 스트로크 플레이', 'Full League (4 Teams)', 'Team & Individual Points',
+      'scheduled', '/assets/pelican-hill-card.jpg', '7:30 AM Ocean South Shotgun', '$295 (range, lunch & awards)',
+      null, null, null, null, null,
+      JSON.stringify([
+        'Signature coastal major on Tom Fazio’s Ocean South Course overlooking the Pacific.',
+        'Double bonus points awarded to the Team Champion and Low Gross medalist.',
+      ]),
+      JSON.stringify([]),
+    ],
+    [
+      't5-monarch-beach', 5, 'Monarch Beach Coastal Cup', '모나크 비치 코스탈 컵',
+      'Monarch Beach Golf Links', 'Dana Point, CA', 'SAT', 'MAY', '15',
+      'Saturday, May 15, 2027', '2027년 5월 15일 (토)', 70, '6,458 yds',
+      '18 Holes Four-Ball Match Play', '18홀 포볼 매치플레이', 'Full League (4 Teams)', 'Team Match Points',
+      'scheduled', '/assets/gallery-teeoff.jpg', '7:40 AM Tee Times', '$245',
+      null, null, null, null, null, JSON.stringify([]), JSON.stringify([]),
+    ],
+    [
+      't6-tijeras-creek', 6, 'Tijeras Creek Challenge', '티헤라스 크릭 챌린지',
+      'Tijeras Creek Golf Club', 'Rancho Santa Margarita, CA', 'SAT', 'JUN', '19',
+      'Saturday, June 19, 2027', '2027년 6월 19일 (토)', 72, '6,918 yds',
+      '18 Holes Stroke Play', '18홀 스트로크 플레이', 'Full League (4 Teams)', 'Team & Individual Points',
+      'scheduled', '/assets/gallery-canyon.jpg', '7:30 AM Shotgun', '$165',
+      null, null, null, null, null, JSON.stringify([]), JSON.stringify([]),
+    ],
+    [
+      't7-championship', 7, 'OCGB Guardian Cup Finale', 'OCGB 사신수 컵 챔피언십 파이널',
+      'Trump National Golf Club Los Angeles', 'Rancho Palos Verdes, CA', 'SAT', 'JUL', '17',
+      'Saturday, July 17, 2027', '2027년 7월 17일 (토)', 71, '6,980 yds',
+      'Championship Finale (2x Points)', '시즌 최종전 (2배 포인트)', 'Full League (4 Teams)', 'Season Championship',
+      'scheduled', '/assets/hero-golf-coast.jpg', '8:00 AM Shotgun', '$325',
+      null, null, null, null, null, JSON.stringify([]), JSON.stringify([]),
+    ],
+    [
+      't0-coto-de-caza', 0, 'Coto de Caza Invitational', '코토 드 카자 인비테이셔널',
+      'Coto de Caza Golf & Racquet Club (North)', 'Coto de Caza, CA', 'SAT', 'NOV', '14',
+      'Saturday, November 14, 2026', '2026년 11월 14일 (토)', 72, '7,012 yds',
       '18 Holes Stroke Play', '18홀 스트로크 플레이', 'Full League (4 Teams)', 'Team & Individual Points',
       'completed', '/assets/gallery-banquet.jpg', '8:00 AM Shotgun', '$195',
       'white-tigers', 'Steve Yang', -7, 65, 'blue-dragons',
       JSON.stringify([
         'Steve Yang fired a season-low 65 (-7) with 8 birdies to take Individual Medalist honors.',
-        'White Tigers (Team A) extended their league lead to 12 points with back-to-back team titles.',
+        'White Tigers (Team A) clinched the year-end title heading into the 2027 Season.',
         'Patrick Kim posted a crisp 67 (-5) to lead Team A scoring.',
       ]),
       JSON.stringify([
@@ -532,51 +545,13 @@ export function seedDatabase() {
         { rank: 5, player: 'Paul Kim', teamId: 'black-tortoises', score: 69, toPar: -3 },
       ]),
     ],
-    [
-      't5-pelican-hill', 5, 'Pelican Hill Classic', '펠리컨 힐 클래식',
-      'Pelican Hill Golf Club', 'Newport Coast, CA', 'SAT', 'APR', '26',
-      'Saturday, April 26, 2025', '2025년 4월 26일 (토)', 70, '6,580 yds',
-      '18 Holes Stroke Play', '18홀 스트로크 플레이', 'Full League (4 Teams)', 'Team & Individual Points',
-      'upcoming', '/assets/pelican-hill-card.jpg', '7:30 AM Ocean South Shotgun', '$295 (range, lunch & awards)',
-      null, null, null, null, null,
-      JSON.stringify([
-        'Signature coastal major on Tom Fazio’s Ocean South Course overlooking the Pacific.',
-        'Double bonus points awarded to the Team Champion and Low Gross medalist.',
-        'Post-round Korean BBQ & awards reception at the Coliseum terrace.',
-      ]),
-      JSON.stringify([]),
-    ],
-    [
-      't6-monarch-beach', 6, 'Monarch Beach Coastal Cup', '모나크 비치 코스탈 컵',
-      'Monarch Beach Golf Links', 'Dana Point, CA', 'SAT', 'MAY', '17',
-      'Saturday, May 17, 2025', '2025년 5월 17일 (토)', 70, '6,458 yds',
-      '18 Holes Four-Ball Match Play', '18홀 포볼 매치플레이', 'Full League (4 Teams)', 'Team Match Points',
-      'scheduled', '/assets/gallery-teeoff.jpg', '7:40 AM Tee Times', '$245',
-      null, null, null, null, null, JSON.stringify([]), JSON.stringify([]),
-    ],
-    [
-      't7-arroyo-trabuco', 7, 'Arroyo Trabuco Summer Open', '아로요 트라부코 서머 오픈',
-      'Arroyo Trabuco Golf Club', 'Mission Viejo, CA', 'SAT', 'JUN', '14',
-      'Saturday, June 14, 2025', '2025년 6월 14일 (토)', 72, '6,825 yds',
-      '18 Holes Stroke Play', '18홀 스트로크 플레이', 'Full League (4 Teams)', 'Team & Individual Points',
-      'scheduled', '/assets/gallery-canyon.jpg', '7:15 AM Shotgun', '$165',
-      null, null, null, null, null, JSON.stringify([]), JSON.stringify([]),
-    ],
-    [
-      't8-championship', 8, 'OCGB Guardian Cup Finale', 'OCGB 사신수 컵 챔피언십 파이널',
-      'Trump National Golf Club Los Angeles', 'Rancho Palos Verdes, CA', 'SAT', 'JUL', '19',
-      'Saturday, July 19, 2025', '2025년 7월 19일 (토)', 71, '6,980 yds',
-      'Championship Finale (2x Points)', '시즌 최종전 (2배 포인트)', 'Full League (4 Teams)', 'Season Championship',
-      'scheduled', '/assets/hero-golf-coast.jpg', '8:00 AM Shotgun', '$325',
-      null, null, null, null, null, JSON.stringify([]), JSON.stringify([]),
-    ],
   ];
 
   for (const row of tournamentsSeed) {
     insertTournament.run(...row);
   }
 
-  // Seed initial RSVPs for Pelican Hill Classic
+  // Seed initial RSVPs for Talega Season Opener (Jan 16, 2027 @ 11:40 AM)
   const insertRsvp = db.prepare(
     'INSERT OR IGNORE INTO tournament_rsvps (tournament_id, member_id, note) VALUES (?, ?, ?)',
   );
@@ -591,7 +566,7 @@ export function seedDatabase() {
     'paul-kim',
     'jj-kang',
     'albert-kim',
-  ].forEach((mId) => insertRsvp.run('t5-pelican-hill', mId, 'Confirmed for Ocean South shotgun'));
+  ].forEach((mId) => insertRsvp.run('t1-talega', mId, 'Confirmed for 11:40 AM Talega Season Opener'));
 
   // Seed Photo Gallery
   const insertPhoto = db.prepare(`
@@ -669,9 +644,9 @@ export function seedDatabase() {
   `);
 
   const leadershipSeed = [
-    // 4기 (2025 Current Captains / Board)
+    // 4기 (2027 Current Captains / Board)
     [
-      'ldr-4-1', 4, '4th Executive Board (Current)', '제4기 운영진 (현임)', '2025', 1,
+      'ldr-4-1', 4, '4th Executive Board (Current)', '제4기 운영진 (현임)', '2027', 1,
       'President · Team A Captain', '회장 · 백호(A팀) 주장', 'Ilam Park', '박일암', 'white-tigers',
       makeMemberPortrait('IP', '#0e2847', '#ffffff', '#dce6f2', '#eef3f9', '#f2cbb0', 0, true, false),
       'Elevating OCGB (Oc Golfbang) into Orange County’s premier Korean-American golf league.',
@@ -680,16 +655,16 @@ export function seedDatabase() {
       '48명 정회원 4개 사신수 팀 드래프트 및 공식 웹 플랫폼 구축',
     ],
     [
-      'ldr-4-2', 4, '4th Executive Board (Current)', '제4기 운영진 (현임)', '2025', 2,
+      'ldr-4-2', 4, '4th Executive Board (Current)', '제4기 운영진 (현임)', '2027', 2,
       'Vice President · Team B Captain', '부회장 · 청룡(B팀) 주장', 'Eric Lee', '이에릭', 'blue-dragons',
       makeMemberPortrait('EL', '#1b5a96', '#1b5a96', '#d6e9f9', '#edf5fc', '#ecc1a1', 1, false, true),
       'Fair competition and lifelong friendships on every fairway.',
       '공정한 경쟁과 평생 함께할 우정이 공존하는 필드를 만듭니다.',
-      'Secured premier coastal tee blocks at Pelican Hill & Trump National LA.',
-      '펠리컨 힐 및 트럼프 내셔널 LA 등 명문 해안 코스 정기전 유치',
+      'Secured premier coastal tee blocks at Talega, Pelican Hill & Trump National LA.',
+      '탈레가·펠리컨 힐·트럼프 내셔널 LA 등 명문 코스 정기전 유치',
     ],
     [
-      'ldr-4-3', 4, '4th Executive Board (Current)', '제4기 운영진 (현임)', '2025', 3,
+      'ldr-4-3', 4, '4th Executive Board (Current)', '제4기 운영진 (현임)', '2027', 3,
       'Tournament Director · Team C Captain', '경기위원장 · 주작(C팀) 주장', 'Jonathan Cho', '조조나단', 'red-phoenix',
       makeMemberPortrait('JC', '#9b1c22', '#9b1c22', '#f6dcdc', '#fcf0f0', '#e5b592', 2, true, false),
       'Every stroke counts — USGA rules with true club spirit.',
@@ -698,7 +673,7 @@ export function seedDatabase() {
       'GHIN 공인 핸디캡 검증 시스템 및 사신수 컵 포인트 규정 표준화',
     ],
     [
-      'ldr-4-4', 4, '4th Executive Board (Current)', '제4기 운영진 (현임)', '2025', 4,
+      'ldr-4-4', 4, '4th Executive Board (Current)', '제4기 운영진 (현임)', '2027', 4,
       'Treasurer · Team D Captain', '총무 · 현무(D팀) 주장', 'Kiho Choi', '최기호', 'black-tortoises',
       makeMemberPortrait('KC', '#1d2833', '#2b3947', '#dde2e7', '#f0f2f4', '#f5d2b8', 3, false, false),
       'Transparent club finances and unforgettable memories captured every round.',
@@ -812,10 +787,10 @@ export function seedDatabase() {
       'white-tigers', 'Patrick Kim',
     ],
     [
-      'ms-2025', '2025', 'Current Season', '2025 현재 시즌',
+      'ms-2027', '2027', 'Current Season', '2027 현재 시즌',
       '48 Active GHIN Members & Digital Clubhouse', '48명 4팀 정회원 체제 & 공식 웹 플랫폼 오픈',
-      'Now 48 verified Oc Golfbang GHIN golfers across 4 balanced 12-player Guardian Teams, OCGB launches its full digital clubhouse with standings, WITB profiles, photo archives, and daily golf news.',
-      '4개 사신수 팀 각 12명씩 총 48명 정회원이 함께하는 오렌지카운티 대표 한인 골프 리그로 리더보드·회원 WITB·갤러리·데일리 골프뉴스 포털을 오픈했습니다.',
+      'Now 48 verified Oc Golfbang GHIN golfers across 4 balanced 12-player Guardian Teams, kicking off the 2027 Season at Talega Golf Club.',
+      '4개 사신수 팀 각 12명씩 총 48명 정회원이 탈레가 골프클럽 개막전과 함께 2027 시즌을 시작합니다.',
       null, null,
     ],
   ];
@@ -835,26 +810,41 @@ export function seedDatabase() {
   const postsSeed = [
     [
       'post-notice-1', 'notice',
-      '[공지] 제5회 Pelican Hill Classic 조편성 및 샷건 안내 (4/26 토)',
-      '안녕하세요, OCGB(OC골프방) 4기 운영진입니다.\n\n다가오는 4월 26일(토) Pelican Hill Golf Club (Ocean South Course)에서 제5회 정기 토너먼트가 열립니다.\n\n• 체크인 & 드라이빙 레인지 오픈: 오전 6:30\n• 샷건 티오프: 오전 7:30 정각\n• 드레스 코드: 각 팀 공식 로고 폴로셔츠 권장\n• 시상식 & 만찬: 오후 1:00 콜로세움 테라스\n\nSchedule 탭에서 RSVP를 꼭 체크해 주시기 바랍니다!',
-      'ilam-park', 'Ilam Park', 'white-tigers', null, null, '/assets/pelican-hill-card.jpg', 1, 0, 84, '2025-04-15T15:00:00.000Z',
+      '[공지] 2027 시즌 개막전 Talega Golf Club 안내 (1/16 토 오전 11:40)',
+      '안녕하세요, OCGB(OC골프방) 2027 시즌 운영진입니다.\n\n드디어 2027 시즌 첫 대회가 2027년 1월 16일(토) 오전 11시 40분 Talega Golf Club (San Clemente)에서 열립니다.\n\n• 체크인 & 워밍업: 오전 11:00\n• 첫 티오프: 오전 11:40 정각\n• 드레스 코드: 각 팀 공식 로고 폴로셔츠 권장\n• 2027 시즌 후원해 주신 Jay Kim, Kiho Choi, Steven Yang, Heeyoung Na 회원님께 진심으로 감사드립니다!\n\nSchedule 탭에서 RSVP를 꼭 체크해 주시기 바랍니다!',
+      'ilam-park', 'Ilam Park', 'white-tigers', null, null, '/assets/pelican-hill-card.jpg', 1, 0, 84, '2027-01-05T15:00:00.000Z',
     ],
     [
       'post-review-1', 'round_review',
       'Coto de Caza Invitational 65타(-7) 라운드 후기 & 코스 공략 팁',
-      '이번 코토 드 카자 노스 코스는 그린 스피드가 빨라서 오르막 퍼트를 남기는 전략이 주효했습니다.\n\n특히 파5 6번 홀과 14번 홀에서 3번 우드 세컨샷이 잘 맞아주면서 버디 찬스를 많이 만들 수 있었네요. 다음 주 펠리컨 힐에서도 청룡 팀 기세를 이어가 보겠습니다!',
-      'steve-yang', 'Steve Yang', 'blue-dragons', null, null, '/assets/gallery-canyon.jpg', 0, 0, 62, '2025-04-06T18:30:00.000Z',
+      '코토 드 카자 노스 코스는 그린 스피드가 빨라서 오르막 퍼트를 남기는 전략이 주효했습니다.\n\n특히 파5 6번 홀과 14번 홀에서 3번 우드 세컨샷이 잘 맞아주면서 버디 찬스를 많이 만들 수 있었네요. 1월 16일 탈레가 개막전에서도 좋은 라운드 기대합니다!',
+      'steve-yang', 'Steve Yang', 'blue-dragons', null, null, '/assets/gallery-canyon.jpg', 0, 0, 62, '2026-11-16T18:30:00.000Z',
     ],
     [
       'post-gear-1', 'gear_witb',
-      '2025 시즌 L.A.B. DF3 퍼터 3개월 실전 사용기 (강력 추천)',
-      '작년 말부터 제로토크 퍼터로 바꾸고 나서 6피트 이내 쇼트퍼트 성공률이 체감상 20% 이상 올라갔습니다. 처음 어드레스할 때만 약간 어색하고, 2라운드 정도 치고 나니 스트로크가 정말 편해지네요. 궁금하신 분들은 이번 펠리컨 힐 연습 그린에서 시타해 보세요!',
-      'sukjoo-hong', 'Sukjoo Hong', 'red-phoenix', null, null, '/assets/gallery-witb.jpg', 0, 0, 51, '2025-04-10T20:15:00.000Z',
+      '2027 시즌 대비 L.A.B. DF3 퍼터 실전 사용기 (강력 추천)',
+      '제로토크 퍼터로 바꾸고 나서 6피트 이내 쇼트퍼트 성공률이 체감상 20% 이상 올라갔습니다. 처음 어드레스할 때만 약간 어색하고, 2라운드 정도 치고 나니 스트로크가 정말 편해지네요. 궁금하신 분들은 1월 16일 탈레가 연습 그린에서 시타해 보세요!',
+      'sukjoo-hong', 'Sukjoo Hong', 'red-phoenix', null, null, '/assets/gallery-witb.jpg', 0, 0, 51, '2026-12-10T20:15:00.000Z',
     ],
   ];
 
   for (const row of postsSeed) {
     insertPost.run(...row);
+  }
+
+  // Seed OCGB 2027 Season Donors (Top Marquee Honor Roll)
+  const insertDonation = db.prepare(`
+    INSERT INTO donations (id, donor_name, note_en, note_kr, donated_at, display_order)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `);
+  const donorsSeed = [
+    ['don-1', 'Jay Kim', '2027 Season Platinum Supporter', '2027 시즌 후원 감사', '2027-01', 1],
+    ['don-2', 'Kiho Choi', '2027 Season Supporter · Team D Captain', '2027 시즌 후원 감사 · 현무 주장', '2027-01', 2],
+    ['don-3', 'Steven Yang', '2027 Season Supporter', '2027 시즌 후원 감사', '2027-01', 3],
+    ['don-4', 'Heeyoung Na', '2027 Season Supporter', '2027 시즌 후원 감사', '2027-01', 4],
+  ];
+  for (const row of donorsSeed) {
+    insertDonation.run(...row);
   }
 
   const insertBoardComment = db.prepare(

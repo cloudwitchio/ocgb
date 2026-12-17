@@ -37,9 +37,9 @@ export const TRANSLATIONS = {
       desc: 'OCGB brings together Korean-American golfers in Orange County for competitive play, camaraderie, and a shared passion for the game.',
     },
     overview: {
-      title: '2025 SEASON OVERVIEW',
+      title: '2027 SEASON OVERVIEW',
       meta: 'ORANGE COUNTY • 4 TEAMS • SEASON LONG COMPETITION',
-      seasonBadge: 'SEASON 2025',
+      seasonBadge: 'SEASON 2027',
       teamStandings: 'TEAM STANDINGS',
       regularSeason: 'REGULAR SEASON',
       individualStandings: 'INDIVIDUAL STANDINGS',
@@ -206,9 +206,9 @@ export const TRANSLATIONS = {
       desc: 'OCGB는 오렌지카운티 한인 골퍼들이 공정한 경쟁과 깊은 우정, 골프에 대한 열정을 함께 나누는 프리미엄 골프 동아리 리그입니다.',
     },
     overview: {
-      title: '2025 시즌 현황',
+      title: '2027 시즌 현황',
       meta: '오렌지카운티 • 사신수 4개 팀 • 시즌 통합 리그',
-      seasonBadge: '2025 시즌',
+      seasonBadge: '2027 시즌',
       teamStandings: '팀 순위',
       regularSeason: '정규 시즌',
       individualStandings: '개인 순위',

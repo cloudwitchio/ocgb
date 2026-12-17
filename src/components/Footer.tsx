@@ -75,7 +75,7 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
         </div>
 
         <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/50">
-          <p>&copy; 2025 OCGB Korean Golf League — Orange County, CA. All rights reserved.</p>
+          <p>&copy; 2027 OCGB Korean Golf League — Orange County, CA. All rights reserved.</p>
           <p>White Tigers (백호) &bull; Blue Dragons (청룡) &bull; Red Phoenix (주작) &bull; Black Tortoises (현무)</p>
         </div>
       </div>

@@ -34,7 +34,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
         <div>
           <span className="block w-9 h-[3px] bg-[#9b1c22] rounded-full mb-2" />
           <h1 className="font-editorial italic font-extrabold text-3xl sm:text-4xl text-[#0e2847]">
-            {lang === 'kr' ? '2025 시즌 대회 일정' : '2025 Season Schedule'}
+            {lang === 'kr' ? '2027 시즌 대회 일정' : '2027 Season Schedule'}
           </h1>
           <p className="text-sm text-[#39506a] mt-1 font-medium">
             {lang === 'kr'
@@ -43,12 +43,14 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
           </p>
         </div>
         <div className="ribbon-skew-right bg-[#0e2847] text-white px-5 py-1.5 text-xs font-extrabold tracking-[0.12em] uppercase">
-          JAN &ndash; JUL 2025
+          JAN &ndash; JUL 2027
         </div>
       </div>
 
       <div className="space-y-4">
-        {tournaments.map((t) => {
+        {tournaments
+          .filter((t) => t.number > 0)
+          .map((t) => {
           const isUpcoming = t.status === 'upcoming';
           const isCompleted = t.status === 'completed';
           const champTeam = t.teamChampionId ? teamMap.get(t.teamChampionId) : null;
@@ -193,7 +195,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ lang, teams, tournamen
       <div className="mb-6">
         <span className="block w-9 h-[3px] bg-[#9b1c22] rounded-full mb-2" />
         <h1 className="font-editorial italic font-extrabold text-3xl sm:text-4xl text-[#0e2847]">
-          {lang === 'kr' ? '2025 토너먼트 경기 결과' : '2025 Tournament Results'}
+          {lang === 'kr' ? '2027 토너먼트 경기 결과' : '2027 Tournament Results'}
         </h1>
         <p className="text-sm text-[#39506a] mt-1 font-medium">
           {lang === 'kr'

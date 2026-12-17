@@ -185,7 +185,7 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
 
           <h3 className="font-condensed font-bold text-lg tracking-[0.06em] text-[#0e2847] uppercase mb-3 flex items-center gap-2">
             <Award className="w-4 h-4 text-[#9b1c22]" />
-            {lang === 'kr' ? '소속 회원 명단 (클릭하여 WITB 보기)' : '2025 Roster (Click to Inspect WITB)'}
+            {lang === 'kr' ? '소속 회원 명단 (주장 최상단 · 핸디캡순)' : '2027 Roster (Captain First · By GHIN Index)'}
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">

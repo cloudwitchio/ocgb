@@ -40,7 +40,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
         <div>
           <span className="block w-9 h-[3px] bg-[#9b1c22] rounded-full mb-2" />
           <h1 className="font-editorial italic font-extrabold text-3xl sm:text-4xl text-[#0e2847]">
-            {lang === 'kr' ? '2025 시즌 공식 순위표' : '2025 Season Leaderboard'}
+            {lang === 'kr' ? '2027 시즌 공식 순위표' : '2027 Season Leaderboard'}
           </h1>
           <p className="text-sm text-[#39506a] mt-1 font-medium">
             {lang === 'kr'
@@ -50,7 +50,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
         </div>
 
         <div className="ribbon-skew-right bg-[#9b1c22] text-white px-5 py-1.5 text-xs font-extrabold tracking-[0.12em] uppercase">
-          {lang === 'kr' ? '제4회 대회 기준' : 'THROUGH TOURNAMENT #4'}
+          {lang === 'kr' ? '2027 시즌' : '2027 SEASON'}
         </div>
       </div>
 

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BoardPage } from './components/BoardPage';
+import { DonationMarquee } from './components/DonationMarquee';
 import { Footer } from './components/Footer';
 import { GalleryPage } from './components/GalleryPage';
 import { HistoryPage } from './components/HistoryPage';
@@ -15,6 +16,7 @@ import { assetUrl } from './utils/assetUrl';
 import {
   api,
   type BoardPost,
+  type Donation,
   type GalleryPhoto,
   type HistoryMilestone,
   type LeadershipMember,
@@ -54,6 +56,7 @@ export const App: React.FC = () => {
   const [milestones, setMilestones] = useState<HistoryMilestone[]>([]);
   const [posts, setPosts] = useState<BoardPost[]>([]);
   const [lastNewsSync, setLastNewsSync] = useState<NewsSyncLog | null>(null);
+  const [donations, setDonations] = useState<Donation[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
   const notify = useCallback((msg: string) => {
@@ -75,7 +78,7 @@ export const App: React.FC = () => {
 
   const loadAll = useCallback(async () => {
     try {
-      const [meRes, teamsRes, membersRes, tournRes, galRes, histRes, boardRes] =
+      const [meRes, teamsRes, membersRes, tournRes, galRes, histRes, boardRes, donRes] =
         await Promise.all([
           api.getMe(),
           api.getTeams(),
@@ -84,6 +87,7 @@ export const App: React.FC = () => {
           api.getGallery(),
           api.getHistory(),
           api.getBoard(),
+          api.getDonations(),
         ]);
       setCurrentUser(meRes.user);
       setTeams(teamsRes);
@@ -94,6 +98,7 @@ export const App: React.FC = () => {
       setMilestones(histRes.milestones);
       setPosts(boardRes.posts);
       setLastNewsSync(boardRes.lastNewsSync);
+      setDonations(donRes);
     } finally {
       setLoading(false);
     }
@@ -117,6 +122,11 @@ export const App: React.FC = () => {
   const refreshTournaments = useCallback(async () => {
     const tournRes = await api.getTournaments();
     setTournaments(tournRes);
+  }, []);
+
+  const refreshDonations = useCallback(async () => {
+    const donRes = await api.getDonations();
+    setDonations(donRes);
   }, []);
 
   const handleSelectTeam = (teamId: TeamId) => {
@@ -175,6 +185,14 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col overflow-x-clip">
+      <DonationMarquee
+        lang={lang}
+        donations={donations}
+        currentUser={currentUser}
+        onRefresh={refreshDonations}
+        onNotify={notify}
+      />
+
       <Navbar
         activeTab={activeTab}
         onNavigate={setActiveTab}
