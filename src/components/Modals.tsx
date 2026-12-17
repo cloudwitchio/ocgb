@@ -281,18 +281,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           handicap: Number(handicap) || 14.0,
           linkedMemberId: linkedMemberId || undefined,
         });
-        if (res.needsEmailConfirm || !res.authenticated || !res.user) {
-          setInfoMessage(
-            lang === 'kr'
-              ? '회원가입 완료! 입력하신 이메일로 인증 링크를 보냈습니다. 메일함에서 인증 링크를 클릭하신 후 로그인해 주세요.'
-              : 'Account created! Please click the verification link sent to your email inbox, then sign in.',
-          );
-          setMode('login');
-          setPassword('');
-          return;
+        if (res.authenticated && res.user) {
+          onAuthenticated(res.user);
+          onClose();
         }
-        onAuthenticated(res.user);
-        onClose();
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Authentication failed');

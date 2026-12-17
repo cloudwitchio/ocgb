@@ -815,12 +815,10 @@ export const api = {
     if (isSupabaseConfigured) {
       const cleanEmail = payload.email.trim().toLowerCase();
       const cleanName = payload.name.trim();
-      const redirectTo = `${window.location.origin}${import.meta.env.BASE_URL || '/'}`;
       const { data, error } = await supabase.auth.signUp({
         email: cleanEmail,
         password: payload.password,
         options: {
-          emailRedirectTo: redirectTo,
           data: {
             full_name: cleanName,
             member_id: payload.linkedMemberId || '',
@@ -839,13 +837,26 @@ export const api = {
         throw new Error(error.message);
       }
 
-      // If Supabase returned a live session immediately (autoconfirm ON), also upsert profile table if created
-      if (data.session && data.user) {
-        const resolved = resolveSupabaseMember(data.user, store);
+      // Immediately use session if Supabase autoconfirm is enabled; otherwise try direct sign-in
+      let activeSession = data.session;
+      let activeUser = data.user;
+      if (!activeSession) {
+        const signInRes = await supabase.auth.signInWithPassword({
+          email: cleanEmail,
+          password: payload.password,
+        });
+        if (!signInRes.error && signInRes.data.session) {
+          activeSession = signInRes.data.session;
+          activeUser = signInRes.data.user;
+        }
+      }
+
+      if (activeSession && activeUser) {
+        const resolved = resolveSupabaseMember(activeUser, store);
         try {
           await supabase
             .from('ocgb_profiles')
-            .upsert(buildProfileUpsertPayload(data.user.id, resolved), { onConflict: 'user_id' });
+            .upsert(buildProfileUpsertPayload(activeUser.id, resolved), { onConflict: 'user_id' });
         } catch {
           // Optional table not yet created — auth user_metadata already stores everything!
         }
@@ -856,11 +867,9 @@ export const api = {
         };
       }
 
-      return {
-        authenticated: false,
-        needsEmailConfirm: true,
-        user: data.user ? resolveSupabaseMember(data.user, store) : null,
-      };
+      throw new Error(
+        'Supabase 프로젝트 설정에서 "Confirm email"이 아직 켜져 있습니다. Supabase Dashboard → Authentication → Providers → Email → Confirm email을 OFF로 꺼주시면 인증 메일 없이 바로 가입·로그인됩니다.',
+      );
     }
 
     const newMember: Member = {
