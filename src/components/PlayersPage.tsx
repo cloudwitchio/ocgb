@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Briefcase,
-  Camera,
   Check,
   CheckCircle2,
   Edit3,

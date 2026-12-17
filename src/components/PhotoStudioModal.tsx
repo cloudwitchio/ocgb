@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Camera,
   Check,
   Move,
   RotateCcw,
