@@ -3,9 +3,7 @@ import cron from 'node-cron';
 import Parser from 'rss-parser';
 import { db } from './db.ts';
 
-const parser = new Parser({
-  timeout: 8000,
-});
+const parser = new Parser({ timeout: 8000 });
 
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
@@ -33,7 +31,12 @@ function decodeEntities(str: string): string {
     .replace(/&#(\d+);/g, (_m, code) => String.fromCharCode(Number(code)));
 }
 
-/** Convert rich article HTML into clean, readable multi-paragraph plain text for our in-site reader */
+function stripInline(html: string): string {
+  return decodeEntities(html.replace(/<[^>]*>/g, ' '))
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function htmlToReadableParagraphs(html: string, maxChars = 4200): string {
   if (!html) return '';
   const cleaned = html
@@ -41,6 +44,8 @@ function htmlToReadableParagraphs(html: string, maxChars = 4200): string {
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
     .replace(/<figure[\s\S]*?<\/figure>/gi, ' ')
     .replace(/<aside[\s\S]*?<\/aside>/gi, ' ')
+    .replace(/<nav[\s\S]*?<\/nav>/gi, ' ')
+    .replace(/<footer[\s\S]*?<\/footer>/gi, ' ')
     .replace(/<\/(p|div|h[1-6]|li|blockquote)>/gi, '\n\n')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, ' ');
@@ -48,7 +53,13 @@ function htmlToReadableParagraphs(html: string, maxChars = 4200): string {
   const lines = decodeEntities(cleaned)
     .split(/\n+/)
     .map((l) => l.replace(/\s+/g, ' ').trim())
-    .filter((l) => l.length >= 20);
+    .filter(
+      (l) =>
+        l.length >= 25 &&
+        !/^(copyright|subscribe|sign up|cookie|advertisement|follow us|related|read more|무단\s*전재|저작권자|기사제보|구독하기|로그인|회원가입)/i.test(
+          l,
+        ),
+    );
 
   const unique: string[] = [];
   for (const line of lines) {
@@ -57,9 +68,7 @@ function htmlToReadableParagraphs(html: string, maxChars = 4200): string {
 
   let joined = unique.join('\n\n');
   if (!joined) {
-    joined = decodeEntities(html.replace(/<[^>]+>/g, ' '))
-      .replace(/\s+/g, ' ')
-      .trim();
+    joined = stripInline(html);
   }
   if (joined.length > maxChars) {
     joined = `${joined.slice(0, maxChars).trim()}...`;
@@ -67,54 +76,66 @@ function htmlToReadableParagraphs(html: string, maxChars = 4200): string {
   return joined;
 }
 
-function stripInline(html: string): string {
-  return decodeEntities(html.replace(/<[^>]*>/g, ' '))
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 function extractImageFromHtml(html: string): string | null {
   const m = html.match(/<img[^>]+src=["'](https?:\/\/[^"']+)["']/i);
   return m?.[1] ?? null;
 }
 
-/** Classify any golf article into our structured news categories */
+/** Smart classification across General, Equipment, Leaderboard, PGA, LPGA, KLPGA, KPGA, DP World */
 function classifyNewsTag(title: string, text: string, defaultTag: NewsTag): NewsTag {
-  const hay = `${title} ${text.slice(0, 400)}`.toLowerCase();
-  if (defaultTag === 'klpga' || /klpga|한국여자프로골프/.test(hay)) return 'klpga';
-  if (defaultTag === 'kpga' || /kpga|코리안투어|한국프로골프/.test(hay)) return 'kpga';
-  if (defaultTag === 'dp_world' || /dp world|유러피안|european tour|유럽투어/.test(hay)) return 'dp_world';
-  if (defaultTag === 'lpga' || /\blpga\b|미국여자프로골프/.test(hay)) return 'lpga';
+  const titleLow = title.toLowerCase();
+  const hay = `${title} ${text.slice(0, 600)}`.toLowerCase();
+  if (/klpga|한국여자프로골프/.test(hay)) return 'klpga';
+  if (/kpga|코리안투어|한국프로골프/.test(hay)) return 'kpga';
   if (
-    defaultTag === 'equipment' ||
-    /\b(driver|putter|iron|irons|wedge|wedges|shaft|golf ball|witb|tested|review|mygolfspy|golfwrx|titleist|taylormade|ping|callaway|scotty cameron|mizuno|드라이버|퍼터|아이언|웨지|샤프트|장비)\b/.test(
+    /\blpga\b|미국여자프로골프|cme group tour|nelly korda|lydia ko|jin young ko|jeeno thitikul|charley hull|solheim cup|고진영|김효주|유해란|양희영|이민지|리디아 고|넬리 코다/.test(
       hay,
     )
+  ) {
+    return 'lpga';
+  }
+  if (/dp world|유러피안|european tour|유럽투어|유럽 투어|dubai desert|scottish open/.test(hay)) {
+    return 'dp_world';
+  }
+  if (
+    /\b(witb|what's in the bag|review|tested|mygolfspy|golfwrx|launch monitor|rangefinder|golf ball|golf balls|new driver|new irons|new putter|driver|irons|wedges|shaft|fitting|titleist|taylormade|ping|callaway|scotty cameron|mizuno|srixon|cobra|odyssey|드라이버|아이언|웨지|샤프트|골프볼|장비|신제품|출시|피팅|골프용품)\b/.test(
+      titleLow,
+    ) ||
+    (defaultTag === 'equipment' &&
+      !/\b(pga tour|ryder cup|pnc championship|liv golf|masters|u\.s\. open|open championship)\b/.test(
+        titleLow,
+      ))
   ) {
     return 'equipment';
   }
   if (
     defaultTag === 'leaderboard' ||
-    /\b(leaderboard|final round|round [1-4]|wins|victory|champion|playoff|우승|선두|리더보드|최종라운드)\b/.test(
-      hay,
+    /\b(leaderboard|final round|wins the|victory|champion|playoff|우승|선두|리더보드|최종라운드|역전승)\b/.test(
+      titleLow,
     )
   ) {
     return 'leaderboard';
   }
-  if (defaultTag === 'pga' || /\bpga\b|masters|u\.s\. open|fedexcup|scottie scheffler|rory mcilroy/.test(hay)) {
+  if (
+    defaultTag === 'pga' ||
+    /\bpga\b|masters|u\.s\. open|fedexcup|ryder cup|liv golf|pnc championship|scottie scheffler|rory mcilroy|tiger woods|셰플러|매킬로이|김시우|임성재|김주형|타이거/.test(
+      hay,
+    )
+  ) {
     return 'pga';
   }
   return defaultTag;
 }
 
-/** Try extracting clean readable paragraphs from an article URL when RSS only gives a short snippet */
-async function tryFetchFullArticleText(url: string): Promise<{ text: string; image: string | null } | null> {
-  // Skip Google News redirect URLs or non-http
-  if (!/^https?:\/\//i.test(url) || url.includes('news.google.com')) return null;
+/** Fetch full readable article body & og:image from direct publisher URL */
+async function fetchFullArticleFromUrl(
+  url: string,
+): Promise<{ text: string; image: string | null } | null> {
+  if (!/^https?:\/\//i.test(url)) return null;
   try {
     const resp = await fetch(url, {
       headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml' },
-      signal: AbortSignal.timeout(4500),
+      signal: AbortSignal.timeout(5000),
     });
     if (!resp.ok) return null;
     const html = await resp.text();
@@ -123,27 +144,43 @@ async function tryFetchFullArticleText(url: string): Promise<{ text: string; ima
       html.match(/<meta[^>]+content=["'](https?:\/\/[^"']+)["'][^>]+property=["']og:image["']/i)?.[1] ??
       null;
 
-    // Extract main article paragraphs
-    const articleBlock =
-      html.match(/<article[\s\S]*?<\/article>/i)?.[0] ??
-      html.match(/<main[\s\S]*?<\/main>/i)?.[0] ??
-      html;
-    const pMatches = [...articleBlock.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
+    // Strip boilerplate blocks before grabbing paragraphs
+    const cleanedHtml = html
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<header[\s\S]*?<\/header>/gi, ' ')
+      .replace(/<footer[\s\S]*?<\/footer>/gi, ' ')
+      .replace(/<nav[\s\S]*?<\/nav>/gi, ' ')
+      .replace(/<aside[\s\S]*?<\/aside>/gi, ' ');
+
+    const bodyBlock =
+      cleanedHtml.match(/<article[\s\S]*?<\/article>/i)?.[0] ??
+      cleanedHtml.match(/<div[^>]+(?:id|class)=["'][^"']*(?:article[-_]?view|article[-_]?body|news[-_]?body|view[-_]?con|entry[-_]?content|post[-_]?content)[^"']*["'][\s\S]*?<\/div>/i)?.[0] ??
+      cleanedHtml;
+
+    const pMatches = [...bodyBlock.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
       .map((m) => stripInline(m[1]))
       .filter(
         (t) =>
-          t.length >= 35 &&
-          !/^(copyright|subscribe|sign up|cookie|advertisement|follow us|무단 전재|저작권자|기사제보)/i.test(
+          t.length >= 32 &&
+          !/^(copyright|©|subscribe|sign up|cookie|advertisement|follow us|all rights reserved|related|read more|무단\s*전재|저작권자|기사제보|구독|로그인|회원가입|이 기사는|사진=|제공=)/i.test(
             t,
           ),
       );
-    if (pMatches.length >= 2) {
+
+    const unique: string[] = [];
+    for (const p of pMatches) {
+      if (!unique.includes(p)) unique.push(p);
+      if (unique.length >= 12) break;
+    }
+
+    if (unique.length >= 2) {
       return {
-        text: pMatches.slice(0, 14).join('\n\n').slice(0, 4200),
+        text: unique.join('\n\n').slice(0, 4200),
         image: ogImg,
       };
     }
-    return null;
+    return { text: '', image: ogImg };
   } catch {
     return null;
   }
@@ -202,7 +239,7 @@ const WP_JSON_SOURCES: {
   },
 ];
 
-const RSS_SOURCES: {
+const DIRECT_RSS_SOURCES: {
   name: string;
   url: string;
   defaultTag: NewsTag;
@@ -210,42 +247,45 @@ const RSS_SOURCES: {
   limit: number;
   golfKeywordOnly?: boolean;
 }[] = [
+  // === Direct Korean Golf Media (100% Golf, Full In-Site Article Extraction!) ===
   {
-    name: 'Yahoo Sports Golf',
-    url: 'https://sports.yahoo.com/golf/rss/',
-    defaultTag: 'pga',
-    lang: 'en',
-    limit: 4,
-  },
-  {
-    name: 'ESPN Golf',
-    url: 'https://www.espn.com/espn/rss/golf/news',
-    defaultTag: 'pga',
-    lang: 'en',
-    limit: 3,
-  },
-  {
-    name: 'Golf Digest',
-    url: 'https://news.google.com/rss/search?q=site:golfdigest.com+golf+when:7d&hl=en-US&gl=US&ceid=US:en',
+    name: '골프다이제스트 코리아',
+    url: 'https://www.golfdigest.co.kr/rss/allArticle.xml',
     defaultTag: 'general',
-    lang: 'en',
-    limit: 3,
+    lang: 'kr',
+    limit: 8,
   },
   {
-    name: 'DP World Tour',
-    url: 'https://news.google.com/rss/search?q=%22DP+World+Tour%22+golf+when:7d&hl=en-US&gl=US&ceid=US:en',
-    defaultTag: 'dp_world',
-    lang: 'en',
-    limit: 3,
+    name: '골프타임즈',
+    url: 'https://www.thegolftimes.co.kr/rss/allArticle.xml',
+    defaultTag: 'general',
+    lang: 'kr',
+    limit: 8,
+    golfKeywordOnly: true,
   },
   {
-    name: 'LPGA Tour News',
-    url: 'https://news.google.com/rss/search?q=LPGA+golf+when:7d&hl=en-US&gl=US&ceid=US:en',
-    defaultTag: 'lpga',
-    lang: 'en',
-    limit: 3,
+    name: '골프저널',
+    url: 'https://www.golfjournal.co.kr/rss/allArticle.xml',
+    defaultTag: 'general',
+    lang: 'kr',
+    limit: 6,
   },
-  // Korean Golf News (매일경제·한국경제 + 네이버/다음 제휴 국내 주요 골프매체)
+  {
+    name: '조선일보 골프',
+    url: 'https://www.chosun.com/arc/outboundfeeds/rss/category/sports/?outputType=xml',
+    defaultTag: 'general',
+    lang: 'kr',
+    limit: 4,
+    golfKeywordOnly: true,
+  },
+  {
+    name: '연합뉴스 골프',
+    url: 'https://www.yna.co.kr/rss/sports.xml',
+    defaultTag: 'general',
+    lang: 'kr',
+    limit: 4,
+    golfKeywordOnly: true,
+  },
   {
     name: '매일경제 골프',
     url: 'https://www.mk.co.kr/rss/71000001/',
@@ -254,45 +294,47 @@ const RSS_SOURCES: {
     limit: 4,
     golfKeywordOnly: true,
   },
+
+  // === Direct US / Global Golf Media (Full In-Site Articles + Equipment + Tours!) ===
   {
-    name: '한국경제 골프',
-    url: 'https://www.hankyung.com/feed/sports',
-    defaultTag: 'general',
-    lang: 'kr',
-    limit: 4,
-    golfKeywordOnly: true,
+    name: 'Yahoo Sports Golf',
+    url: 'https://sports.yahoo.com/golf/rss/',
+    defaultTag: 'pga',
+    lang: 'en',
+    limit: 6,
   },
   {
-    name: 'KLPGA 한국골프뉴스',
-    url: 'https://news.google.com/rss/search?q=KLPGA+%EA%B3%A8%ED%94%84+when:7d&hl=ko&gl=KR&ceid=KR:ko',
-    defaultTag: 'klpga',
-    lang: 'kr',
-    limit: 4,
+    name: 'Golf Monthly',
+    url: 'https://www.golfmonthly.com/feeds.xml',
+    defaultTag: 'equipment',
+    lang: 'en',
+    limit: 6,
   },
   {
-    name: 'KPGA 한국골프뉴스',
-    url: 'https://news.google.com/rss/search?q=KPGA+%EA%B3%A8%ED%94%84+when:7d&hl=ko&gl=KR&ceid=KR:ko',
-    defaultTag: 'kpga',
-    lang: 'kr',
-    limit: 4,
+    name: 'National Club Golfer',
+    url: 'https://www.nationalclubgolfer.com/feed/',
+    defaultTag: 'equipment',
+    lang: 'en',
+    limit: 6,
   },
   {
-    name: 'LPGA 한국골프뉴스',
-    url: 'https://news.google.com/rss/search?q=LPGA+%ED%95%9C%EA%B5%AD+%EA%B3%A8%ED%94%84+when:7d&hl=ko&gl=KR&ceid=KR:ko',
-    defaultTag: 'lpga',
-    lang: 'kr',
-    limit: 4,
+    name: 'Bunkered',
+    url: 'https://www.bunkered.co.uk/feed/',
+    defaultTag: 'dp_world',
+    lang: 'en',
+    limit: 5,
   },
   {
-    name: '한국 골프 종합뉴스',
-    url: 'https://news.google.com/rss/search?q=%EA%B3%A8%ED%94%84+PGA+OR+%EC%9C%A0%EB%9F%AC%ED%94%BC%EC%95%88%ED%88%AC%EC%96%B4+OR+%EB%93%9C%EB%9D%BC%EC%9D%B4%EB%B2%84+when:5d&hl=ko&gl=KR&ceid=KR:ko',
-    defaultTag: 'general',
-    lang: 'kr',
-    limit: 4,
+    name: 'ESPN Golf',
+    url: 'https://www.espn.com/espn/rss/golf/news',
+    defaultTag: 'pga',
+    lang: 'en',
+    limit: 5,
   },
 ];
 
-const GOLF_KR_FILTER = /골프|pga|lpga|klpga|kpga|유러피안|dp월드|버디|이글|홀인원|드라이버|퍼터|아이언|오거스타|마스터스|타이거|임성재|김주형|고진영|유해란|윤이나|박현경|황유민/i;
+const GOLF_KR_FILTER =
+  /골프|pga|lpga|klpga|kpga|유러피안|dp월드|버디|이글|홀인원|드라이버|퍼터|아이언|오거스타|마스터스|타이거|임성재|김주형|김시우|고진영|유해란|윤이나|박현경|황유민|셰플러|매킬로이/i;
 
 /** Sync Live Pro Tour Leaderboards (PGA, LPGA, DP World Tour) from ESPN Scoreboard JSON */
 export async function syncProTourLeaderboards(): Promise<number> {
@@ -392,14 +434,75 @@ export interface NewsSyncResult {
 }
 
 /**
- * Daily automated KR + US Golf News & Pro Leaderboard aggregator.
- * Fetches full in-site readable articles from MyGolfSpy, GolfWRX, Golf.com, Yahoo Sports,
- * ESPN Golf, Golf Digest, DP World Tour, LPGA, KLPGA, KPGA, 매일경제 & 한국경제.
+ * Daily automated KR + US Full-Text Golf News & Pro Tour Leaderboard aggregator.
+ * Extracts real multi-paragraph articles so members read full news right inside OCGB.
  */
 export async function syncExternalGolfNews(): Promise<NewsSyncResult> {
   const articles: NormalizedArticle[] = [];
   let sourcesSucceeded = 0;
-  const totalSources = WP_JSON_SOURCES.length + RSS_SOURCES.length;
+  const espnJsonSources: { name: string; url: string; defaultTag: NewsTag; limit: number }[] = [
+    {
+      name: 'ESPN LPGA',
+      url: 'https://site.api.espn.com/apis/site/v2/sports/golf/lpga/news',
+      defaultTag: 'lpga',
+      limit: 6,
+    },
+    {
+      name: 'ESPN PGA',
+      url: 'https://site.api.espn.com/apis/site/v2/sports/golf/pga/news',
+      defaultTag: 'pga',
+      limit: 5,
+    },
+  ];
+  const totalSources =
+    WP_JSON_SOURCES.length + DIRECT_RSS_SOURCES.length + espnJsonSources.length;
+
+  // 0. ESPN Official JSON Golf News API (LPGA & PGA, reliable on both local & GitHub Actions)
+  const espnPromise = Promise.allSettled(
+    espnJsonSources.map(async (src) => {
+      const resp = await fetch(src.url, {
+        headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const json = (await resp.json()) as {
+        articles?: Array<{
+          headline?: string;
+          description?: string;
+          published?: string;
+          links?: { web?: { href?: string } };
+          images?: Array<{ url?: string }>;
+        }>;
+      };
+      const items = (json.articles ?? []).slice(0, src.limit);
+      const enriched = await Promise.all(
+        items.map(async (a): Promise<NormalizedArticle | null> => {
+          const title = stripInline(a.headline ?? '').slice(0, 220);
+          const link = (a.links?.web?.href ?? '').trim();
+          if (!title || !link || !/^https?:\/\//i.test(link)) return null;
+          let content = stripInline(a.description ?? '');
+          let imageUrl: string | null = a.images?.[0]?.url ?? null;
+          const fetched = await fetchFullArticleFromUrl(link);
+          if (fetched?.text && fetched.text.length > content.length) {
+            content = fetched.text;
+          }
+          if (!imageUrl && fetched?.image) imageUrl = fetched.image;
+          if (content.length < 100) return null;
+          return {
+            title,
+            content,
+            sourceName: src.name,
+            sourceUrl: link,
+            imageUrl,
+            publishedAt: a.published ?? new Date().toISOString(),
+            newsTag: classifyNewsTag(title, content, src.defaultTag),
+            newsLang: 'en',
+          };
+        }),
+      );
+      return enriched.filter((x): x is NormalizedArticle => x !== null);
+    }),
+  );
 
   // 1. WordPress JSON Full-Article Sources (MyGolfSpy, GolfWRX, Golf.com)
   const wpPromise = Promise.allSettled(
@@ -418,7 +521,9 @@ export async function syncExternalGolfNews(): Promise<NewsSyncResult> {
         if (!title || !link) continue;
 
         const fullHtml = item.content?.rendered || item.excerpt?.rendered || '';
-        const content = htmlToReadableParagraphs(fullHtml, 4200) || title;
+        const content = htmlToReadableParagraphs(fullHtml, 4200);
+        if (content.length < 100) continue;
+
         const featuredImg =
           item._embedded?.['wp:featuredmedia']?.[0]?.source_url ??
           extractImageFromHtml(fullHtml);
@@ -441,9 +546,9 @@ export async function syncExternalGolfNews(): Promise<NewsSyncResult> {
     }),
   );
 
-  // 2. RSS Sources (Yahoo Sports Golf, ESPN, Golf Digest, DP World, LPGA, KLPGA, KPGA, MK, Hankyung)
+  // 2. Direct KR + US Golf RSS Sources (with parallel full-article extraction)
   const rssPromise = Promise.allSettled(
-    RSS_SOURCES.map(async (src) => {
+    DIRECT_RSS_SOURCES.map(async (src) => {
       const resp = await fetch(src.url, {
         headers: {
           'User-Agent': USER_AGENT,
@@ -454,89 +559,90 @@ export async function syncExternalGolfNews(): Promise<NewsSyncResult> {
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const xml = await resp.text();
       const parsed = await parser.parseString(xml);
-      const picked: NormalizedArticle[] = [];
 
-      const rawItems = parsed.items ?? [];
-      for (const item of rawItems) {
-        if (picked.length >= src.limit) break;
-        const title = stripInline(item.title ?? '').slice(0, 220);
-        const link = (item.link ?? item.guid ?? '').trim();
-        if (!title || !link || !/^https?:\/\//i.test(link)) continue;
-
-        const encoded = String(
-          (item as unknown as Record<string, unknown>)['content:encoded'] ??
-            item.content ??
-            item.summary ??
-            item.contentSnippet ??
-            '',
-        );
-
-        if (src.golfKeywordOnly && !GOLF_KR_FILTER.test(`${title} ${encoded}`)) {
-          continue;
-        }
-
-        let content = htmlToReadableParagraphs(encoded, 4200);
-        const enclosure = item.enclosure as { url?: string } | undefined;
-        let imageUrl: string | null =
-          enclosure?.url && /^https?:\/\//i.test(enclosure.url)
-            ? enclosure.url
-            : extractImageFromHtml(encoded);
-
-        // If RSS only had a brief blurb (e.g. MK / Hankyung / ESPN), try fetching full readable paragraphs
-        if (content.length < 280) {
-          const fetched = await tryFetchFullArticleText(link);
-          if (fetched?.text && fetched.text.length > content.length) {
-            content = fetched.text;
+      const candidates = (parsed.items ?? [])
+        .filter((item) => {
+          const title = stripInline(item.title ?? '');
+          const link = (item.link ?? item.guid ?? '').trim();
+          if (!title || !link || !/^https?:\/\//i.test(link)) return false;
+          if (src.golfKeywordOnly) {
+            const desc = stripInline(item.contentSnippet ?? item.content ?? '');
+            return GOLF_KR_FILTER.test(`${title} ${desc}`);
           }
-          if (!imageUrl && fetched?.image) {
-            imageUrl = fetched.image;
+          return true;
+        })
+        .slice(0, src.limit);
+
+      // Fetch full article text in parallel for items with short RSS descriptions
+      const enriched = await Promise.all(
+        candidates.map(async (item): Promise<NormalizedArticle | null> => {
+          const title = stripInline(item.title ?? '').slice(0, 220);
+          const link = (item.link ?? item.guid ?? '').trim();
+          const encoded = String(
+            (item as unknown as Record<string, unknown>)['content:encoded'] ??
+              item.content ??
+              item.summary ??
+              item.contentSnippet ??
+              '',
+          );
+
+          let content = htmlToReadableParagraphs(encoded, 4200);
+          const enclosure = item.enclosure as { url?: string } | undefined;
+          let imageUrl: string | null =
+            enclosure?.url && /^https?:\/\//i.test(enclosure.url)
+              ? enclosure.url
+              : extractImageFromHtml(encoded);
+
+          if (content.length < 450 || !imageUrl) {
+            const fetched = await fetchFullArticleFromUrl(link);
+            if (fetched?.text && fetched.text.length > content.length) {
+              content = fetched.text;
+            }
+            if (!imageUrl && fetched?.image) {
+              imageUrl = fetched.image;
+            }
           }
-        }
 
-        // Clean Google News source suffix in KR/EN titles if present
-        const sourceFromItem =
-          typeof (item as unknown as Record<string, unknown>).source === 'string'
-            ? String((item as unknown as Record<string, unknown>).source)
-            : null;
-        const displaySource = sourceFromItem || src.name;
+          if (content.length < 100) return null;
 
-        if (!content || content.length < 15) {
-          content =
-            src.lang === 'kr'
-              ? `${title}\n\n${displaySource}에서 보도된 최신 골프 뉴스입니다. 자세한 전문은 하단 원문 출처에서도 확인하실 수 있습니다.`
-              : `${title}\n\nLatest golf headline reported by ${displaySource}.`;
-        }
+          return {
+            title,
+            content,
+            sourceName: src.name,
+            sourceUrl: link,
+            imageUrl,
+            publishedAt: item.isoDate ?? new Date().toISOString(),
+            newsTag: classifyNewsTag(title, content, src.defaultTag),
+            newsLang: src.lang,
+          };
+        }),
+      );
 
-        picked.push({
-          title,
-          content,
-          sourceName: displaySource,
-          sourceUrl: link,
-          imageUrl,
-          publishedAt: item.isoDate ?? new Date().toISOString(),
-          newsTag: classifyNewsTag(title, content, src.defaultTag),
-          newsLang: src.lang,
-        });
-      }
-      return picked;
+      return enriched.filter((x): x is NormalizedArticle => x !== null);
     }),
   );
 
   // 3. Live Pro Tour Leaderboards (PGA, LPGA, DP World Tour)
   const lbPromise = syncProTourLeaderboards();
 
-  const [wpResults, rssResults, leaderboardsSynced] = await Promise.all([
+  const [espnResults, wpResults, rssResults, leaderboardsSynced] = await Promise.all([
+    espnPromise,
     wpPromise,
     rssPromise,
     lbPromise,
   ]);
 
-  for (const r of [...wpResults, ...rssResults]) {
+  for (const r of [...espnResults, ...wpResults, ...rssResults]) {
     if (r.status === 'fulfilled') {
       sourcesSucceeded += 1;
       articles.push(...r.value);
     }
   }
+
+  // Clean out any legacy short Google News redirect stubs (<100 chars) so every card has real full content
+  db.prepare(
+    "DELETE FROM board_posts WHERE is_auto_news = 1 AND (source_url LIKE '%news.google.com%' OR LENGTH(content) < 100)",
+  ).run();
 
   const upsertPost = db.prepare(`
     INSERT INTO board_posts (
@@ -547,7 +653,7 @@ export async function syncExternalGolfNews(): Promise<NewsSyncResult> {
     ON CONFLICT(source_url) DO UPDATE SET
       content = CASE WHEN LENGTH(excluded.content) > LENGTH(board_posts.content) THEN excluded.content ELSE board_posts.content END,
       image_url = COALESCE(board_posts.image_url, excluded.image_url),
-      news_tag = CASE WHEN board_posts.news_tag = '' THEN excluded.news_tag ELSE board_posts.news_tag END,
+      news_tag = excluded.news_tag,
       news_lang = excluded.news_lang
   `);
 
@@ -572,7 +678,7 @@ export async function syncExternalGolfNews(): Promise<NewsSyncResult> {
 
   const status: 'ok' | 'partial' | 'fallback' =
     sourcesSucceeded === totalSources ? 'ok' : sourcesSucceeded > 0 ? 'partial' : 'fallback';
-  const message = `Checked ${totalSources} KR/US golf news feeds (${sourcesSucceeded} ok), added ${addedCount} articles, synced ${leaderboardsSynced} pro leaderboards.`;
+  const message = `Checked ${totalSources} direct KR/US golf media feeds (${sourcesSucceeded} ok), synced ${articles.length} full-text articles (${addedCount} new) & ${leaderboardsSynced} pro leaderboards.`;
 
   db.prepare(
     'INSERT INTO news_sync_logs (ran_at, status, added_count, sources_checked, message) VALUES (?, ?, ?, ?, ?)',
@@ -589,9 +695,6 @@ export async function syncExternalGolfNews(): Promise<NewsSyncResult> {
 
 let schedulerStarted = false;
 
-/**
- * Schedules automated daily KR + US Golf News & Pro Tour Leaderboard sync at 07:00 AM PT.
- */
 export function startDailyGolfNewsScheduler() {
   if (schedulerStarted) return;
   schedulerStarted = true;
@@ -599,7 +702,7 @@ export function startDailyGolfNewsScheduler() {
   cron.schedule(
     '0 7 * * *',
     () => {
-      console.log('[OCGB Cron] Running daily KR/US golf news & leaderboard sync (07:00 PT)...');
+      console.log('[OCGB Cron] Running daily KR/US full-text golf news & leaderboard sync (07:00 PT)...');
       void syncExternalGolfNews().then((res) => {
         console.log('[OCGB Cron] Result:', res.message);
       });
@@ -616,7 +719,7 @@ export function startDailyGolfNewsScheduler() {
     Date.now() - new Date(lastLog.ran_at).getTime() > 18 * 60 * 60 * 1000;
 
   if (shouldInitialSync) {
-    console.log('[OCGB Cron] Running initial KR/US golf news & pro leaderboard sync...');
+    console.log('[OCGB Cron] Running initial KR/US full-text golf news & pro leaderboard sync...');
     void syncExternalGolfNews().then((res) => {
       console.log('[OCGB Cron] Initial sync:', res.message);
     });

@@ -103,6 +103,12 @@ export const BoardPage: React.FC<BoardPageProps> = ({
       let okTab = true;
       if (filter === 'club') {
         okTab = !p.isAutoNews;
+      } else if (filter === 'leaderboard') {
+        okTab =
+          p.isAutoNews &&
+          ['leaderboard', 'pga', 'lpga', 'klpga', 'kpga', 'dp_world'].includes(
+            p.newsTag || 'general',
+          );
       } else if (filter !== 'all') {
         okTab = p.isAutoNews && (p.newsTag || 'general') === filter;
       }
@@ -236,8 +242,8 @@ export const BoardPage: React.FC<BoardPageProps> = ({
           </h1>
           <p className="text-sm text-[#39506a] mt-1 font-medium max-w-2xl">
             {lang === 'kr'
-              ? '매일 자동 수집되는 한국(KLPGA·KPGA·매경·한경)·미국(MyGolfSpy·GolfWRX·Yahoo·Golf Digest·Golf.com·ESPN) 골프 기사와 프로 투어 리더보드를 우리 사이트에서 바로 읽어보세요.'
-              : 'Read daily KR & US golf news (MyGolfSpy, GolfWRX, Yahoo Sports, Golf Digest, Golf.com, KLPGA, KPGA, LPGA, PGA, DP World Tour) & live pro leaderboards right inside OCGB.'}
+              ? '매일 자동 수집되는 한국(골프다이제스트 코리아·골프타임즈·골프저널·조선/연합/매경 골프) 및 미국·글로벌(Yahoo Sports·Golf.com·Golf Monthly·National Club Golfer·Bunkered·ESPN PGA/LPGA) 골프 전문 기사와 프로 투어 리더보드를 우리 사이트에서 바로 읽어보세요.'
+              : 'Read daily KR & US/Global full-text golf articles (Golf Digest Korea, Golf Times, Golf Journal, Yahoo Sports, Golf.com, Golf Monthly, National Club Golfer, Bunkered, ESPN PGA/LPGA) & live pro leaderboards right inside OCGB.'}
           </p>
         </div>
 
@@ -270,7 +276,7 @@ export const BoardPage: React.FC<BoardPageProps> = ({
           <span>{tr.board.autoScheduleBadge}</span>
           <span className="hidden md:inline text-white/40">|</span>
           <span className="hidden md:inline text-white/80 font-medium">
-            MyGolfSpy &bull; GolfWRX &bull; Yahoo Sports &bull; Golf Digest &bull; Golf.com &bull; ESPN &bull; 매일경제 &bull; 한국경제 &bull; KLPGA/KPGA
+            골프다이제스트 · 골프타임즈 · 골프저널 · 조선/연합/매경 &bull; Yahoo Sports · Golf.com · Golf Monthly · NCG · Bunkered · ESPN PGA/LPGA
           </span>
         </div>
         {lastNewsSync && (

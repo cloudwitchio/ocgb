@@ -259,8 +259,8 @@ interface StaticBundle {
   donations?: Donation[];
 }
 
-const STATIC_STORE_KEY = 'ocgb_static_store_v9';
-const STATIC_USER_KEY = 'ocgb_static_user_id_v9';
+const STATIC_STORE_KEY = 'ocgb_static_store_v10';
+const STATIC_USER_KEY = 'ocgb_static_user_id_v10';
 
 let backendModePromise: Promise<'backend' | 'static'> | null = null;
 let staticStoreCache: StaticBundle | null = null;
@@ -319,28 +319,46 @@ async function detectMode(): Promise<'backend' | 'static'> {
 
 async function loadStaticStore(): Promise<StaticBundle> {
   if (staticStoreCache) return staticStoreCache;
-  const saved = localStorage.getItem(STATIC_STORE_KEY);
-  if (saved) {
+
+  const base = import.meta.env.BASE_URL || '/';
+  // Always fetch latest deployed static-data.json so daily automated golf news & leaderboards
+  // are never shadowed by stale localStorage cache, then merge any local user-authored edits!
+  const cacheBust = Math.floor(Date.now() / 60000);
+  const res = await fetch(`${base}static-data.json?v=${cacheBust}`);
+  if (!res.ok) {
+    throw new Error('Failed to load static league snapshot.');
+  }
+  const fresh = (await res.json()) as StaticBundle;
+
+  const savedRaw = localStorage.getItem(STATIC_STORE_KEY);
+  if (savedRaw) {
     try {
-      staticStoreCache = JSON.parse(saved) as StaticBundle;
-      return staticStoreCache;
+      const saved = JSON.parse(savedRaw) as StaticBundle;
+      // Preserve local user-written club posts while always using fresh auto-news & pro leaderboards
+      const freshIds = new Set(fresh.board.posts.map((p) => p.id));
+      const userPosts = (saved.board?.posts ?? []).filter(
+        (p) => !p.isAutoNews && !freshIds.has(p.id),
+      );
+      fresh.board.posts = [...userPosts, ...fresh.board.posts];
+      if (saved.tournaments?.length) {
+        const rsvpMap = new Map(saved.tournaments.map((t) => [t.id, t]));
+        fresh.tournaments = fresh.tournaments.map((t) => {
+          const prev = rsvpMap.get(t.id);
+          return prev ? { ...t, isRegistered: prev.isRegistered, rsvpCount: prev.rsvpCount } : t;
+        });
+      }
     } catch {
       localStorage.removeItem(STATIC_STORE_KEY);
     }
   }
-  const base = import.meta.env.BASE_URL || '/';
-  const res = await fetch(`${base}static-data.json`);
-  if (!res.ok) {
-    throw new Error('Failed to load static league snapshot.');
-  }
-  const data = (await res.json()) as StaticBundle;
-  staticStoreCache = data;
+
+  staticStoreCache = fresh;
   try {
-    localStorage.setItem(STATIC_STORE_KEY, JSON.stringify(data));
+    localStorage.setItem(STATIC_STORE_KEY, JSON.stringify(fresh));
   } catch {
     // Ignore quota limits
   }
-  return data;
+  return fresh;
 }
 
 function saveStaticStore(store: StaticBundle) {

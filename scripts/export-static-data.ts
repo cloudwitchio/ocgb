@@ -323,6 +323,41 @@ async function main() {
   }));
 
   const outPath = path.resolve(process.cwd(), 'public', 'static-data.json');
+
+  // Preserve previously exported full-text KR/US news if a CI runner gets rate-limited on any publisher
+  if (fs.existsSync(outPath)) {
+    try {
+      const prev = JSON.parse(fs.readFileSync(outPath, 'utf-8')) as {
+        board?: { posts?: typeof board.posts };
+      };
+      const prevNews = (prev.board?.posts ?? []).filter(
+        (p) =>
+          p.isAutoNews &&
+          typeof p.content === 'string' &&
+          p.content.length >= 150 &&
+          !(p.sourceUrl ?? '').includes('news.google.com'),
+      );
+      const seenUrls = new Set(
+        board.posts.map((p) => p.sourceUrl).filter((u): u is string => Boolean(u)),
+      );
+      const seenTitles = new Set(board.posts.map((p) => p.title.trim().toLowerCase()));
+      const clubPosts = board.posts.filter((p) => !p.isAutoNews);
+      const mergedNews = [...board.posts.filter((p) => p.isAutoNews)];
+      for (const oldItem of prevNews) {
+        const keyTitle = oldItem.title.trim().toLowerCase();
+        if (oldItem.sourceUrl && seenUrls.has(oldItem.sourceUrl)) continue;
+        if (seenTitles.has(keyTitle)) continue;
+        mergedNews.push(oldItem);
+        if (oldItem.sourceUrl) seenUrls.add(oldItem.sourceUrl);
+        seenTitles.add(keyTitle);
+      }
+      mergedNews.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+      board.posts = [...clubPosts, ...mergedNews.slice(0, 65)];
+    } catch {
+      // ignore invalid previous snapshot
+    }
+  }
+
   fs.writeFileSync(
     outPath,
     JSON.stringify(
