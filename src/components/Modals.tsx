@@ -220,7 +220,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [mode, setMode] = useState<'login' | 'register' | 'reset'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
   const [linkedMemberId, setLinkedMemberId] = useState('');
   const [name, setName] = useState('');
@@ -273,13 +272,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               : 'Password must be at least 6 characters.',
           );
         }
-        if (password !== confirmPassword) {
-          throw new Error(
-            lang === 'kr'
-              ? '비밀번호 확인이 일치하지 않습니다.'
-              : 'Passwords do not match.',
-          );
-        }
         const res = await api.register({
           name,
           koreanName: name,
@@ -297,7 +289,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           );
           setMode('login');
           setPassword('');
-          setConfirmPassword('');
           return;
         }
         onAuthenticated(res.user);
@@ -437,36 +428,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   />
                 </div>
               </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold uppercase text-[#334b66] mb-1">
-                    {tr.auth.teamLabel}
-                  </label>
-                  <select
-                    value={teamId}
-                    onChange={(e) => setTeamId(e.target.value as TeamId)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-white border border-[#d6ccb9] text-sm font-semibold text-[#0e2847]"
-                  >
-                    <option value="white-tigers">White Tigers (백호)</option>
-                    <option value="blue-dragons">Blue Dragons (청룡)</option>
-                    <option value="red-phoenix">Red Phoenix (주작)</option>
-                    <option value="black-tortoises">Black Tortoises (현무)</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase text-[#334b66] mb-1">
-                    {tr.auth.handicapLabel}
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={handicap}
-                    onChange={(e) => setHandicap(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847]"
-                  />
-                </div>
-              </div>
             </>
           )}
 
@@ -503,27 +464,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={lang === 'kr' ? '6자 이상 입력' : 'At least 6 characters'}
-                  className="w-full min-h-[46px] pl-9 pr-3 py-2.5 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847] focus:outline-none focus:border-[#0e2847]"
-                />
-              </div>
-            </div>
-          )}
-
-          {mode === 'register' && (
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#334b66] mb-1.5">
-                {lang === 'kr' ? '비밀번호 확인' : 'Confirm Password'}
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-[#62758a] absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  autoComplete="new-password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder={lang === 'kr' ? '비밀번호 다시 입력' : 'Re-enter password'}
                   className="w-full min-h-[46px] pl-9 pr-3 py-2.5 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847] focus:outline-none focus:border-[#0e2847]"
                 />
               </div>
