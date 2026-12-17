@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T17:19:07.270Z",
+  "generatedAt": "2026-12-17T17:22:53.997Z",
   "teams": [
     {
       "id": "white-tigers",
@@ -3256,10 +3256,10 @@
   },
   "board": {
     "lastNewsSync": {
-      "ran_at": "2026-12-17T17:19:07.265Z",
+      "ran_at": "2026-12-17T17:22:53.993Z",
       "status": "partial",
-      "added_count": 3,
-      "message": "Checked 4 feeds (2 succeeded), added 3 new articles."
+      "added_count": 0,
+      "message": "Checked 4 feeds (2 succeeded), added 0 new articles."
     },
     "posts": [
       {

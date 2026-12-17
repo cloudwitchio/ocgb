@@ -63,43 +63,60 @@ export async function syncExternalGolfNews(maxPerSource = 3): Promise<NewsSyncRe
     ) VALUES (?, 'golf_news', ?, ?, NULL, ?, NULL, ?, ?, ?, 0, 1, 0, ?)
   `);
 
-  for (const feed of GOLF_RSS_FEEDS) {
-    try {
-      const parsed = await parser.parseURL(feed.url);
-      sourcesSucceeded += 1;
-      const items = (parsed.items ?? []).slice(0, maxPerSource);
+  const feedResults = await Promise.allSettled(
+    GOLF_RSS_FEEDS.map(async (feed) => {
+      const resp = await fetch(feed.url, {
+        headers: {
+          'User-Agent': 'OCGB-Golf-League-NewsBot/1.0 (+https://ocgbgolf.org)',
+          Accept: 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8',
+        },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const xml = await resp.text();
+      const parsed = await parser.parseString(xml);
+      return { feed, parsed };
+    }),
+  );
 
-      for (const item of items) {
-        const title = stripHtml(item.title ?? '').slice(0, 220);
-        const link = (item.link ?? item.guid ?? '').trim();
-        if (!title || !link || !/^https?:\/\//i.test(link)) continue;
+  for (let i = 0; i < feedResults.length; i++) {
+    const settled = feedResults[i];
+    const feed = GOLF_RSS_FEEDS[i];
+    if (settled.status === 'rejected') {
+      errors.push(`${feed.name}: ${settled.reason instanceof Error ? settled.reason.message : String(settled.reason)}`);
+      continue;
+    }
+    sourcesSucceeded += 1;
+    const items = (settled.value.parsed.items ?? []).slice(0, maxPerSource);
 
-        const rawSnippet = stripHtml(
-          item.contentSnippet ?? item.summary ?? item.content ?? '',
-        );
-        const summary =
-          rawSnippet.length > 420 ? `${rawSnippet.slice(0, 417)}...` : rawSnippet;
-        const body = `${summary || title}\n\n[Source: ${feed.name}]`;
-        const image = extractImageFromItem(item as unknown as Record<string, unknown>);
-        const publishedAt = item.isoDate ?? new Date().toISOString();
-        const postId = `news-${crypto.createHash('sha1').update(link).digest('hex').slice(0, 14)}`;
+    for (const item of items) {
+      const title = stripHtml(item.title ?? '').slice(0, 220);
+      const link = (item.link ?? item.guid ?? '').trim();
+      if (!title || !link || !/^https?:\/\//i.test(link)) continue;
 
-        const result = insertPost.run(
-          postId,
-          title,
-          body,
-          `${feed.name} (Auto News)`,
-          feed.name,
-          link,
-          image,
-          publishedAt,
-        );
-        if (Number(result.changes) > 0) {
-          addedCount += 1;
-        }
+      const rawSnippet = stripHtml(
+        item.contentSnippet ?? item.summary ?? item.content ?? '',
+      );
+      const summary =
+        rawSnippet.length > 420 ? `${rawSnippet.slice(0, 417)}...` : rawSnippet;
+      const body = `${summary || title}\n\n[Source: ${feed.name}]`;
+      const image = extractImageFromItem(item as unknown as Record<string, unknown>);
+      const publishedAt = item.isoDate ?? new Date().toISOString();
+      const postId = `news-${crypto.createHash('sha1').update(link).digest('hex').slice(0, 14)}`;
+
+      const result = insertPost.run(
+        postId,
+        title,
+        body,
+        `${feed.name} (Auto News)`,
+        feed.name,
+        link,
+        image,
+        publishedAt,
+      );
+      if (Number(result.changes) > 0) {
+        addedCount += 1;
       }
-    } catch (err) {
-      errors.push(`${feed.name}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 
