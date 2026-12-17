@@ -153,18 +153,20 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
                           onSelectMember(linked);
                         }
                       }}
-                      className={`group rounded-xl bg-white border border-[#e3dac9] p-4 flex flex-col sm:flex-row gap-4 transition-all ${
+                      className={`group rounded-xl bg-white border border-[#e3dac9] p-4 sm:p-5 flex flex-col sm:flex-row items-center sm:items-stretch gap-5 transition-all ${
                         linked
                           ? 'hover:border-[#9b1c22]/60 hover:shadow-md hover:-translate-y-0.5 cursor-pointer'
                           : 'hover:shadow-sm'
                       }`}
                     >
-                      <img
-                        src={displayPhoto}
-                        alt={officer.name}
-                        className="w-24 h-24 rounded-xl object-cover border-2 border-[#d8cebc] group-hover:border-[#9b1c22] transition-colors shrink-0 bg-[#f7f2e7]"
-                      />
-                      <div className="min-w-0 flex-1">
+                      <div className="w-48 h-48 sm:w-44 sm:h-44 lg:w-48 lg:h-48 rounded-xl overflow-hidden border-2 border-[#d8cebc] group-hover:border-[#9b1c22] transition-colors shrink-0 bg-[#f7f2e7] shadow-xs">
+                        <img
+                          src={displayPhoto}
+                          alt={officer.name}
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1 flex flex-col justify-between w-full">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="px-2.5 py-0.5 rounded bg-[#0e2847]/10 text-[#0e2847] text-[11px] font-extrabold uppercase">
                             {lang === 'kr' ? officer.roleKr : officer.roleEn}
