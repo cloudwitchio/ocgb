@@ -69,18 +69,29 @@
   clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
 }
 
-@keyframes ocgb-marquee {
+@keyframes ocgb-marquee-pass {
   0% {
-    transform: translateX(0%);
+    transform: translateX(100vw);
+    opacity: 1;
+  }
+  82% {
+    transform: translateX(-105%);
+    opacity: 1;
+  }
+  82.01% {
+    transform: translateX(-105%);
+    opacity: 0;
   }
   100% {
-    transform: translateX(-50%);
+    transform: translateX(100vw);
+    opacity: 0;
   }
 }
 
 .ocgb-marquee-track {
   width: max-content;
-  animation: ocgb-marquee 30s linear infinite;
+  animation: ocgb-marquee-pass 36s linear infinite;
+  animation-delay: -5s;
 }
 
 .ocgb-marquee-track:hover {

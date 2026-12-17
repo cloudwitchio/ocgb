@@ -56,9 +56,6 @@ export const DonationMarquee: React.FC<DonationMarqueeProps> = ({
     onNotify(lang === 'kr' ? '후원자 항목이 삭제되었습니다.' : 'Donor removed.');
   };
 
-  // Build rich repeated sequence for seamless infinite horizontal slide
-  const trackItems = [...donations, ...donations];
-
   return (
     <>
       <div className="relative z-50 bg-gradient-to-r from-[#07182d] via-[#0c2340] to-[#07182d] text-white border-b border-[#c59b47]/40 h-[36px] flex items-center overflow-hidden">
@@ -86,31 +83,27 @@ export const DonationMarquee: React.FC<DonationMarqueeProps> = ({
           className="flex-1 overflow-hidden relative h-full flex items-center cursor-pointer group"
         >
           <div className="ocgb-marquee-track flex items-center whitespace-nowrap">
-            {[0, 1].map((loopIdx) => (
-              <div key={loopIdx} className="flex items-center shrink-0">
-                <span className="inline-flex items-center gap-1.5 px-4 text-[11.5px] sm:text-xs font-semibold text-[#e8d29c]">
-                  <Sparkles className="w-3.5 h-3.5 text-[#f0cf80]" />
-                  <span>
-                    {lang === 'kr'
-                      ? '2027 시즌 OCGB를 후원해 주신 회원님들께 감사드립니다'
-                      : 'Thank you to our generous 2027 OCGB Supporters'}
-                  </span>
+            <span className="inline-flex items-center gap-1.5 px-4 text-[11.5px] sm:text-xs font-semibold text-[#e8d29c]">
+              <Sparkles className="w-3.5 h-3.5 text-[#f0cf80]" />
+              <span>
+                {lang === 'kr'
+                  ? '2027 시즌 OCGB를 후원해 주신 회원님들께 감사드립니다'
+                  : 'Thank you to our generous 2027 OCGB Supporters'}
+              </span>
+            </span>
+            {donations.map((d) => (
+              <span
+                key={d.id}
+                className="inline-flex items-center gap-2 px-5 text-xs sm:text-[13px]"
+              >
+                <span className="text-[#c8a253] text-[10px]">◆</span>
+                <span className="font-extrabold text-white tracking-wide">
+                  {d.donorName}
                 </span>
-                {trackItems.map((d, idx) => (
-                  <span
-                    key={`${loopIdx}-${d.id}-${idx}`}
-                    className="inline-flex items-center gap-2 px-4 text-xs sm:text-[13px]"
-                  >
-                    <span className="text-[#c8a253] text-[10px]">◆</span>
-                    <span className="font-extrabold text-white tracking-wide">
-                      {d.donorName}
-                    </span>
-                    <span className="text-[11px] font-medium text-[#d7e2f0]/80">
-                      {lang === 'kr' ? '님 감사합니다' : 'Thank You!'}
-                    </span>
-                  </span>
-                ))}
-              </div>
+                <span className="text-[11px] font-medium text-[#d7e2f0]/80">
+                  {lang === 'kr' ? '님 감사합니다' : 'Thank You!'}
+                </span>
+              </span>
             ))}
           </div>
 
