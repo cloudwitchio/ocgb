@@ -101,7 +101,7 @@ export const MEMBER_TIERS: MemberTierDef[] = [
   },
   {
     id: 'hksingle',
-    en: 'HK SINGLE',
+    en: 'HIGH SINGLE',
     kr: '홍콩싱글',
     rangeEn: 'Index 8.0 – 9.9',
     rangeKr: '핸디 8.0 ~ 10.0 미만',
