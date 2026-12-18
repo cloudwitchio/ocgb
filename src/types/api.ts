@@ -270,7 +270,7 @@ interface StaticBundle {
   donations?: Donation[];
 }
 
-const STATIC_STORE_KEY = 'ocgb_static_store_v18';
+const STATIC_STORE_KEY = 'ocgb_static_store_v19';
 const STATIC_USER_KEY = 'ocgb_static_user_id_v17';
 
 let backendModePromise: Promise<'backend' | 'static'> | null = null;

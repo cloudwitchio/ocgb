@@ -272,7 +272,7 @@ export function seedDatabase() {
     [
       'white-tigers', 'White Tigers', '백호', '白虎',
       'Team A · Guardian of the West', 'A팀 · 서방의 수호신', 'Metal & Autumn Wind', '금(金) · 가을바람',
-      1, 0, 0, 0, 0, '(0 - 0)', null, 'TBD (Live Draw)', 'Coto de Caza Golf & Racquet Club',
+      1, 0, 0, 0, 0, '(0 - 0)', null, 'TBD (Live Draw)', 'Talega Golf Club',
       'Precision under pressure, fearless from tee to green.', '압박 속에서도 흔들리지 않는 정교함, 티잉 그라운드부터 그린까지.',
       'Team A — Channeling the fierce poise of Baekho, the White Tigers bring disciplined course management into the 2027 Season. Team Captain will be selected via the live 4-Captain Draw.',
       'A팀(백호) — 정교한 코스 매니지먼트를 자랑하는 화이트 타이거즈가 2027 시즌에 출사표를 던집니다. 팀 캡틴은 공식 4인 캡틴 추첨 이벤트로 선정됩니다.',
@@ -281,7 +281,7 @@ export function seedDatabase() {
     [
       'blue-dragons', 'Blue Dragons', '청룡', '靑龍',
       'Team B · Guardian of the East', 'B팀 · 동방의 수호신', 'Wood & Spring Rain', '목(木) · 봄비',
-      2, 0, 0, 0, 0, '(0 - 0)', null, 'TBD (Live Draw)', 'Oak Creek Golf Club',
+      2, 0, 0, 0, 0, '(0 - 0)', null, 'TBD (Live Draw)', 'Coyote Hills Golf Course',
       'Command the fairway, rise with every round.', '페어웨이를 지배하고 매 라운드 비상하라.',
       'Team B — Inspired by Cheongnyong, the Blue Dragons bring scratch firepower led by Steve Yang (0.2) into the 2027 Season. Team Captain will be selected via the live 4-Captain Draw.',
       'B팀(청룡) — Steve Yang(0.2)을 필두로 탄탄한 전력을 갖춘 블루 드래곤즈가 2027 시즌에 도전합니다. 팀 캡틴은 공식 4인 캡틴 추첨 이벤트로 선정됩니다.',
