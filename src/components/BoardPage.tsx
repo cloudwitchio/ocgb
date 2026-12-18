@@ -320,8 +320,8 @@ export const BoardPage: React.FC<BoardPageProps> = ({
           </h1>
           <p className="text-sm text-[#39506a] mt-1 font-medium max-w-2xl">
             {lang === 'kr'
-              ? '한국(골프다이제스트·골프타임즈·골프저널·조선/연합/매경) 및 미국·글로벌(MyGolfSpy·GolfWRX WITB·Yahoo Sports·Golf Monthly·NCG·ESPN) 순수 골프 뉴스와 프로 투어 리더보드를 확인하세요.'
-              : 'Browse daily KR & US golf news, MyGolfSpy & GolfWRX Pro WITB headlines alongside dedicated PGA, LPGA, KPGA, KLPGA & DP World Tour leaderboards.'}
+              ? '다음 골프 뉴스(Daum Sports) · 골프다이제스트 · 골프타임즈 · 골프저널 및 미국(MyGolfSpy · GolfWRX Pro WITB · Yahoo Sports · Golf Monthly · ESPN) 순수 골프 뉴스와 프로 투어 리더보드를 확인하세요.'
+              : 'Browse daily Daum Sports Golf, KR & US full-text golf news, MyGolfSpy & GolfWRX Pro WITB headlines alongside PGA, LPGA, KPGA, KLPGA & DP World Tour leaderboards.'}
           </p>
         </div>
 
@@ -416,7 +416,7 @@ export const BoardPage: React.FC<BoardPageProps> = ({
               <span>{tr.board.autoScheduleBadge}</span>
               <span className="hidden md:inline text-white/40">|</span>
               <span className="hidden md:inline text-white/80 font-medium">
-                골프다이제스트 · 골프타임즈 · 골프저널 · 조선/연합 &bull; MyGolfSpy · GolfWRX WITB · Yahoo Sports · Golf Monthly · ESPN
+                다음 골프 뉴스 · 골프다이제스트 · 골프타임즈 · 골프저널 &bull; MyGolfSpy · GolfWRX WITB · Yahoo Sports · Golf Monthly · ESPN
               </span>
             </div>
             {lastNewsSync && (

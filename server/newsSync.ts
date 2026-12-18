@@ -587,7 +587,103 @@ export async function syncExternalGolfNews(): Promise<NewsSyncResult> {
     WP_JSON_SOURCES.length +
     DIRECT_RSS_SOURCES.length +
     CURATED_GNEWS_SOURCES.length +
-    espnJsonSources.length;
+    espnJsonSources.length +
+    1; // +1 Daum Sports Golf official JSON feed
+
+  // 0a. Daum Sports Golf Official Feed (https://sports.daum.net/golf/news) — Full KR Article Extraction!
+  const daumGolfPromise = (async (): Promise<NormalizedArticle[]> => {
+    const resp = await fetch(
+      'https://sports.daum.net/api/arms/SPORTS_NEWS_RANKING?date=&type=latest&category=golf',
+      {
+        headers: {
+          'User-Agent': USER_AGENT,
+          Referer: 'https://sports.daum.net/golf/news',
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(8000),
+      },
+    );
+    if (!resp.ok) throw new Error(`Daum HTTP ${resp.status}`);
+    const json = (await resp.json()) as {
+      document?: {
+        contents?: Array<{
+          id?: string;
+          url?: string;
+          title?: string;
+          summary?: string;
+          image?: string;
+          createdAt?: number;
+          cpName?: string;
+        }>;
+      };
+    };
+    const items = (json.document?.contents ?? [])
+      .filter((it) => Boolean(it.title && it.url) && !NON_GOLF_BLOCKLIST.test(String(it.title)))
+      .slice(0, 15);
+
+    const enriched = await Promise.all(
+      items.map(async (it): Promise<NormalizedArticle | null> => {
+        const title = stripInline(it.title ?? '').slice(0, 220);
+        const link = String(it.url ?? '').trim();
+        if (!title || !link) return null;
+
+        let content = stripInline(it.summary ?? '');
+        let imageUrl: string | null =
+          it.image && /^https?:\/\//i.test(it.image) ? it.image : null;
+
+        try {
+          const artResp = await fetch(link, {
+            headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml' },
+            signal: AbortSignal.timeout(5000),
+          });
+          if (artResp.ok) {
+            const html = await artResp.text();
+            const dmcfPs = [...html.matchAll(/<p[^>]*dmcf-ptype=["']general["'][^>]*>([\s\S]*?)<\/p>/gi)]
+              .map((m) => stripInline(m[1]))
+              .filter(
+                (t) =>
+                  t.length >= 18 &&
+                  !/^(무단\s*전재|저작권자|기사제보|사진=|제공=|\[.*?기자\]$)/i.test(t),
+              );
+            const uniquePs: string[] = [];
+            for (const p of dmcfPs) {
+              if (!uniquePs.includes(p)) uniquePs.push(p);
+              if (uniquePs.length >= 16) break;
+            }
+            if (uniquePs.length >= 2) {
+              content = uniquePs.join('\n\n').slice(0, 4200);
+            }
+            if (!imageUrl) {
+              imageUrl =
+                html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["'](https?:\/\/[^"']+)["']/i)?.[1] ??
+                null;
+            }
+          }
+        } catch {
+          // Keep summary fallback if individual article fetch times out
+        }
+
+        if (content.length < 40) return null;
+        const publishedAt =
+          typeof it.createdAt === 'number' && Number.isFinite(it.createdAt)
+            ? new Date(it.createdAt).toISOString()
+            : new Date().toISOString();
+
+        return {
+          title,
+          content,
+          sourceName: it.cpName ? `다음골프 · ${it.cpName}` : '다음 골프 뉴스',
+          sourceUrl: link,
+          imageUrl,
+          publishedAt,
+          newsTag: classifyNewsTag(title, content, 'general'),
+          newsLang: 'kr',
+        };
+      }),
+    );
+
+    return enriched.filter((x): x is NormalizedArticle => x !== null);
+  })();
 
   // 0. ESPN Official JSON Golf News API (LPGA & PGA, reliable on both local & GitHub Actions)
   const espnPromise = Promise.allSettled(
@@ -796,15 +892,17 @@ export async function syncExternalGolfNews(): Promise<NewsSyncResult> {
   // 3. Live Pro Tour Leaderboards (PGA, LPGA, DP World Tour)
   const lbPromise = syncProTourLeaderboards();
 
-  const [espnResults, wpResults, rssResults, gnewsResults, leaderboardsSynced] = await Promise.all([
-    espnPromise,
-    wpPromise,
-    rssPromise,
-    gnewsPromise,
-    lbPromise,
-  ]);
+  const [daumResult, espnResults, wpResults, rssResults, gnewsResults, leaderboardsSynced] =
+    await Promise.all([
+      Promise.allSettled([daumGolfPromise]),
+      espnPromise,
+      wpPromise,
+      rssPromise,
+      gnewsPromise,
+      lbPromise,
+    ]);
 
-  for (const r of [...espnResults, ...wpResults, ...rssResults, ...gnewsResults]) {
+  for (const r of [...daumResult, ...espnResults, ...wpResults, ...rssResults, ...gnewsResults]) {
     if (r.status === 'fulfilled') {
       sourcesSucceeded += 1;
       articles.push(...r.value);
