@@ -36,9 +36,9 @@ jobs:
       - name: Fetch latest Golf News & export static league snapshot
         run: npx tsx scripts/export-static-data.ts
 
-      - name: Build Vite SPA for GitHub Pages
+      - name: Build Vite SPA for GitHub Pages (ocgbleague.com)
         env:
-          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_BASE_PATH: /
         run: npm run build
 
       - name: Copy 404 fallback for SPA routing
