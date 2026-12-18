@@ -4,6 +4,7 @@ import {
   Award,
   Calendar,
   Camera,
+  ExternalLink,
   Flag,
   History,
   MapPin,
@@ -746,12 +747,33 @@ export const HomePage: React.FC<HomePageProps> = ({
               )}
             </div>
 
-            <div className="px-4 py-2.5 bg-[#faf6ed] border-t border-[#e7dfd0] flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-[#5a6f86]">
-                {lang === 'kr'
-                  ? `총 ${latestNews.length}건 · 클릭 시 사이트 내 전문 보기`
-                  : `${latestNews.length} full articles · Click any headline to read`}
-              </span>
+            <div className="px-4 py-2.5 bg-[#faf6ed] border-t border-[#e7dfd0] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[11px] font-semibold text-[#5a6f86]">
+                  {lang === 'kr'
+                    ? `총 ${latestNews.length}건`
+                    : `${latestNews.length} articles`}
+                </span>
+                <span className="text-[#cfc5b2]">&bull;</span>
+                <a
+                  href="https://sports.daum.net/golf/news"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fff7e6] border border-[#e6c27a] text-[#8a5a00] hover:bg-[#ffefc7] text-[11px] font-extrabold transition-colors"
+                >
+                  <span>{lang === 'kr' ? '다음 골프 뉴스' : 'Daum Golf'}</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+                <a
+                  href="https://sports.news.naver.com/golf/index"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#eefaf3] border border-[#a9dec0] text-[#116b3b] hover:bg-[#dcf4e6] text-[11px] font-extrabold transition-colors"
+                >
+                  <span>{lang === 'kr' ? '네이버 골프' : 'Naver Golf'}</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
               <button
                 type="button"
                 onClick={() => onOpenNewsSection()}

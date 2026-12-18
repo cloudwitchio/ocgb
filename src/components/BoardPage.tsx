@@ -320,8 +320,8 @@ export const BoardPage: React.FC<BoardPageProps> = ({
           </h1>
           <p className="text-sm text-[#39506a] mt-1 font-medium max-w-2xl">
             {lang === 'kr'
-              ? '한국(골프다이제스트·골프타임즈·골프저널·조선/연합/매경) 및 미국·글로벌(Yahoo Sports·Golf.com·Golf Monthly·NCG·Bunkered·ESPN) 골프 뉴스 게시판과 프로 투어 리더보드를 분리해 확인하세요.'
-              : 'Browse daily KR & US full-text golf news in bulletin-board format alongside dedicated PGA, LPGA & DP World Tour leaderboards.'}
+              ? '한국(골프다이제스트·골프타임즈·골프저널·조선/연합/매경) 및 미국·글로벌(MyGolfSpy·GolfWRX WITB·Yahoo Sports·Golf Monthly·NCG·ESPN) 순수 골프 뉴스와 프로 투어 리더보드를 확인하세요.'
+              : 'Browse daily KR & US golf news, MyGolfSpy & GolfWRX Pro WITB headlines alongside dedicated PGA, LPGA, KPGA, KLPGA & DP World Tour leaderboards.'}
           </p>
         </div>
 
@@ -410,13 +410,13 @@ export const BoardPage: React.FC<BoardPageProps> = ({
       {activeSection === 'news' && (
         <>
           {/* Auto-News Sources & Schedule Strip */}
-          <div className="mb-5 rounded-xl bg-gradient-to-r from-[#0c2340] to-[#15365f] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="mb-3 rounded-xl bg-gradient-to-r from-[#0c2340] to-[#15365f] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2.5 font-bold flex-wrap">
               <Newspaper className="w-4 h-4 text-[#e6c98a] shrink-0" />
               <span>{tr.board.autoScheduleBadge}</span>
               <span className="hidden md:inline text-white/40">|</span>
               <span className="hidden md:inline text-white/80 font-medium">
-                골프다이제스트 · 골프타임즈 · 골프저널 · 조선/연합/매경 &bull; Yahoo Sports · Golf.com · Golf Monthly · NCG · Bunkered · ESPN
+                골프다이제스트 · 골프타임즈 · 골프저널 · 조선/연합 &bull; MyGolfSpy · GolfWRX WITB · Yahoo Sports · Golf Monthly · ESPN
               </span>
             </div>
             {lastNewsSync && (
@@ -433,6 +433,50 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                 </span>
               </div>
             )}
+          </div>
+
+          {/* Direct External Golf News Portals Bar */}
+          <div className="mb-5 rounded-xl bg-white border border-[#e3dac9] px-4 py-2.5 flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-extrabold text-[#5a6d82] uppercase tracking-wider text-[11px] mr-1">
+              {lang === 'kr' ? '골프 포털 바로가기:' : 'GOLF PORTALS:'}
+            </span>
+            {[
+              {
+                labelKr: '다음 골프 뉴스',
+                labelEn: 'Daum Golf News',
+                href: 'https://sports.daum.net/golf/news',
+                cls: 'bg-[#fff7e6] border-[#e6c27a] text-[#8a5a00] hover:bg-[#ffefc7]',
+              },
+              {
+                labelKr: '네이버 골프',
+                labelEn: 'Naver Golf',
+                href: 'https://sports.news.naver.com/golf/index',
+                cls: 'bg-[#eefaf3] border-[#a9dec0] text-[#116b3b] hover:bg-[#dcf4e6]',
+              },
+              {
+                labelKr: 'MyGolfSpy (장비)',
+                labelEn: 'MyGolfSpy (Gear)',
+                href: 'https://mygolfspy.com/',
+                cls: 'bg-[#f4f6fa] border-[#c8d4e3] text-[#0e2847] hover:bg-[#e7edf5]',
+              },
+              {
+                labelKr: 'GolfWRX (프로 WITB)',
+                labelEn: 'GolfWRX (Pro WITB)',
+                href: 'https://www.golfwrx.com/category/whats-in-the-bag/',
+                cls: 'bg-[#fdf2f2] border-[#e6bcbc] text-[#9b1c22] hover:bg-[#fae2e2]',
+              },
+            ].map((portal) => (
+              <a
+                key={portal.href}
+                href={portal.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-extrabold transition-colors ${portal.cls}`}
+              >
+                <span>{lang === 'kr' ? portal.labelKr : portal.labelEn}</span>
+                <ExternalLink className="w-3 h-3 shrink-0" />
+              </a>
+            ))}
           </div>
 
           {/* Category Filter Tabs + Region Filter + Search */}
