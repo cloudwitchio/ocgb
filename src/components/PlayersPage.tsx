@@ -437,6 +437,7 @@ export const MemberWitbModal: React.FC<MemberWitbModalProps> = ({
   const [editingWitb, setEditingWitb] = useState(false);
   const [editingGhin, setEditingGhin] = useState(false);
   const [photoStudioOpen, setPhotoStudioOpen] = useState(false);
+  const [photoZoomOpen, setPhotoZoomOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [syncingGhin, setSyncingGhin] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
@@ -544,7 +545,7 @@ export const MemberWitbModal: React.FC<MemberWitbModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#fbf8f1] border border-[#d6ccb9] shadow-2xl"
+        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#fbf8f1] border border-[#d6ccb9] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Banner */}
@@ -556,24 +557,31 @@ export const MemberWitbModal: React.FC<MemberWitbModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close member profile"
-            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer"
+            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer z-10"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <div className="flex flex-col sm:flex-row items-center sm:items-center gap-5">
-            <div className="relative shrink-0 flex flex-col items-center gap-2">
-              <img
-                src={member.profilePhoto}
-                alt={member.name}
-                className="w-36 h-36 sm:w-44 sm:h-44 rounded-2xl object-cover border-[3px] border-[#f1d9a4] shadow-xl bg-white"
-              />
+          <div className="flex flex-col sm:flex-row items-center sm:items-center gap-6">
+            <div className="relative shrink-0 flex flex-col items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setPhotoZoomOpen(true)}
+                title={lang === 'kr' ? '클릭하여 사진 크게 보기' : 'Click to enlarge photo'}
+                className="group relative rounded-2xl overflow-hidden border-[3px] border-[#f1d9a4] shadow-2xl bg-white cursor-zoom-in"
+              >
+                <img
+                  src={member.profilePhoto}
+                  alt={member.name}
+                  className="w-56 h-56 sm:w-64 sm:h-64 object-cover group-hover:scale-[1.02] transition-transform duration-300"
+                />
+              </button>
               {canEdit && (
                 <button
                   type="button"
                   disabled={uploadingPhoto}
                   onClick={() => setPhotoStudioOpen(true)}
-                  className="w-full px-3 py-1.5 rounded-lg bg-[#9b1c22] hover:bg-[#b52229] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-md cursor-pointer border border-white/25 transition-colors"
+                  className="w-full px-3 py-2 rounded-lg bg-[#9b1c22] hover:bg-[#b52229] text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 shadow-md cursor-pointer border border-white/25 transition-colors"
                 >
                   <Wand2 className="w-3.5 h-3.5 text-[#f5dda4]" />
                   <span>
@@ -868,24 +876,53 @@ export const MemberWitbModal: React.FC<MemberWitbModalProps> = ({
               </div>
             </form>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               {witbRows.map((row) => (
                 <div
                   key={row.key}
-                  className="rounded-lg bg-white border border-[#e3dac9] px-3.5 py-2.5"
+                  className="rounded-md bg-white border border-[#e3dac9] px-3 py-1.5 flex items-baseline gap-2 min-h-[34px]"
                 >
-                  <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#62758a]">
+                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#62758a] shrink-0 w-16">
                     {row.label}
-                  </div>
-                  <div className="mt-0.5 text-sm font-bold text-[#0e2847] min-h-[20px]">
+                  </span>
+                  <span className="text-xs font-bold text-[#0e2847] truncate">
                     {member.witb[row.key]?.trim() || '\u00A0'}
-                  </div>
+                  </span>
                 </div>
               ))}
             </div>
           )}
         </div>
       </div>
+
+      {photoZoomOpen && (
+        <div
+          className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-xs flex items-center justify-center p-4 cursor-zoom-out"
+          onClick={(e) => {
+            e.stopPropagation();
+            setPhotoZoomOpen(false);
+          }}
+        >
+          <div className="relative max-w-[540px] w-full" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              onClick={() => setPhotoZoomOpen(false)}
+              aria-label="Close enlarged photo"
+              className="absolute -top-11 right-0 w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <img
+              src={member.profilePhoto}
+              alt={member.name}
+              className="w-full aspect-square object-cover rounded-2xl border-2 border-[#f1d9a4] shadow-2xl bg-white"
+            />
+            <div className="mt-2.5 text-center text-sm font-extrabold text-white tracking-wide">
+              {member.name}
+            </div>
+          </div>
+        </div>
+      )}
 
       <PhotoStudioModal
         open={photoStudioOpen}
