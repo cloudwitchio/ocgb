@@ -435,10 +435,12 @@ function resolveSupabaseMember(authUser: SupabaseUser, store: StaticBundle): Mem
     typeof meta.ghin_club === 'string' && meta.ghin_club ? meta.ghin_club : '';
 
   if (base) {
+    const baseHasHttpPhoto = base.profilePhoto.startsWith('http');
     const baseIsCustomPhoto =
-      base.profilePhoto.startsWith('http') || base.profilePhoto.startsWith('data:image/jpeg');
-    const chosenPhoto =
-      metaPhoto && (!baseIsCustomPhoto || metaPhoto.startsWith('http'))
+      baseHasHttpPhoto || base.profilePhoto.startsWith('data:image/jpeg') || base.profilePhoto.startsWith('data:image/png') || base.profilePhoto.startsWith('data:image/webp');
+    const chosenPhoto = baseHasHttpPhoto
+      ? base.profilePhoto
+      : metaPhoto && (!baseIsCustomPhoto || metaPhoto.startsWith('http'))
         ? metaPhoto
         : base.profilePhoto;
     const nextHcp = metaHandicap ?? base.handicap;
@@ -1250,43 +1252,55 @@ export const api = {
       return normalizeMember(updated);
     }
     const store = await loadStaticStore();
-    const { blob, dataUrl, compactDataUrl } = await compressAvatarImage(file);
     if (isSupabaseConfigured) {
       const { data: sess } = await supabase.auth.getSession();
       const authUser = sess.session?.user;
       if (!authUser) throw new Error('Please sign in first.');
 
-      // 1. Try uploading full 640x640 JPEG to Supabase Storage bucket `ocgb-avatars`
-      let photoUrl = dataUrl;
+      // 1. Upload the EXACT ORIGINAL file (full resolution, zero downscaling!) to Supabase Storage `ocgb-avatars`
+      let photoUrl = '';
       let uploadedToStorage = false;
       try {
-        const storagePath = `${authUser.id}/avatar.jpg`;
+        const mime = file.type || 'image/jpeg';
+        const ext =
+          mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+        const storagePath = `${authUser.id}/avatar-${Date.now()}.${ext}`;
         const { error: uploadErr } = await supabase.storage
           .from('ocgb-avatars')
-          .upload(storagePath, blob, { upsert: true, contentType: 'image/jpeg' });
+          .upload(storagePath, file, { upsert: true, contentType: mime });
         if (!uploadErr) {
           const { data: pub } = supabase.storage.from('ocgb-avatars').getPublicUrl(storagePath);
           if (pub?.publicUrl) {
-            photoUrl = `${pub.publicUrl}?v=${Date.now()}`;
+            photoUrl = pub.publicUrl;
             uploadedToStorage = true;
           }
+        } else {
+          console.warn('[OCGB Avatar Upload]', uploadErr.message);
         }
-      } catch {
-        // Fallback if storage bucket isn't created yet
+      } catch (err) {
+        console.warn('[OCGB Avatar Upload Error]', err);
+      }
+
+      // Fallback only if Storage bucket upload fails
+      let fallbackCompact = '';
+      if (!uploadedToStorage) {
+        const { dataUrl, compactDataUrl } = await compressAvatarImage(file);
+        photoUrl = dataUrl;
+        fallbackCompact = compactDataUrl;
       }
 
       const mergedMembers = await mergeCloudProfiles(store.members);
       const resolved = resolveSupabaseMember(authUser, { ...store, members: mergedMembers });
       const updatedMember = normalizeMember({ ...resolved, profilePhoto: photoUrl });
 
-      // 2. Always persist photo in Supabase Auth user_metadata (CDN URL if storage worked, or compact 220x220 JPEG)
+      // 2. Persist full-res CDN URL in Supabase Auth user_metadata
       await supabase.auth
         .updateUser({
-          data: { profile_photo: uploadedToStorage ? photoUrl : compactDataUrl },
+          data: { profile_photo: uploadedToStorage ? photoUrl : fallbackCompact },
         })
         .catch(() => {});
 
-      // 3. Persist in shared `ocgb_profiles` table so all 48 members see it on every device
+      // 3. Persist in shared `ocgb_profiles` table so all 48 members see full original resolution on every device
       try {
         await supabase
           .from('ocgb_profiles')
@@ -1297,7 +1311,7 @@ export const api = {
         // Optional table not yet created
       }
 
-      // 4. Persist crisp 640x640 local override so instant refresh preserves high-res photo too
+      // 4. Persist override locally for instant refresh
       saveLocalMemberOverride(updatedMember);
       const idx = store.members.findIndex((m) => m.id === updatedMember.id);
       if (idx !== -1) {
@@ -1306,6 +1320,7 @@ export const api = {
       }
       return updatedMember;
     }
+    const { dataUrl } = await compressAvatarImage(file);
     const uid = getStaticUserId();
     const idx = store.members.findIndex((m) => m.id === uid);
     if (idx === -1) throw new Error('Please sign in first.');

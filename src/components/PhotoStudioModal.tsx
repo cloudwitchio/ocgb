@@ -13,6 +13,7 @@ import type { Lang } from '../i18n/translations';
 import type { Member, Team } from '../types/api';
 
 export type StudioThemeId =
+  | 'original'
   | 'clean_pro'
   | 'tour_swing'
   | 'masters_champ'
@@ -29,6 +30,13 @@ interface StudioTheme {
 }
 
 const STUDIO_THEMES: StudioTheme[] = [
+  {
+    id: 'original',
+    labelEn: 'Original HD Photo',
+    labelKr: '원본 사진 그대로 (고화질)',
+    descKr: '리사이즈·합성 없이 원본 해상도 그대로 저장',
+    badge: '📷',
+  },
   {
     id: 'tour_swing',
     labelEn: 'Tour Swing',
@@ -170,10 +178,12 @@ export const PhotoStudioModal: React.FC<PhotoStudioModalProps> = ({
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [sourceImg, setSourceImg] = useState<HTMLImageElement | null>(null);
-  const [theme, setTheme] = useState<StudioThemeId>('tour_swing');
+  const [pickedFile, setPickedFile] = useState<File | null>(null);
+  const [pickedPreviewUrl, setPickedPreviewUrl] = useState<string | null>(null);
+  const [theme, setTheme] = useState<StudioThemeId>('original');
   const [autoEnhance, setAutoEnhance] = useState(true);
   const [warmGlow, setWarmGlow] = useState(25); // 0..60
-  const [zoom, setZoom] = useState(1.12);
+  const [zoom, setZoom] = useState(1.0);
   const [offsetX, setOffsetX] = useState(0);
   const [offsetY, setOffsetY] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -183,6 +193,9 @@ export const PhotoStudioModal: React.FC<PhotoStudioModalProps> = ({
   useEffect(() => {
     if (!open) return;
     setError('');
+    setPickedFile(null);
+    setPickedPreviewUrl(null);
+    setTheme('original');
     if (member.profilePhoto) {
       const img = new Image();
       img.crossOrigin = 'anonymous';
@@ -196,31 +209,38 @@ export const PhotoStudioModal: React.FC<PhotoStudioModalProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
     setError('');
+    setPickedFile(file);
     const reader = new FileReader();
     reader.onload = () => {
+      const dataUrl = String(reader.result);
+      setPickedPreviewUrl(dataUrl);
       const img = new Image();
       img.onload = () => {
         setSourceImg(img);
-        setZoom(1.12);
+        setZoom(1.0);
         setOffsetX(0);
         setOffsetY(0);
       };
-      img.src = String(reader.result);
+      img.src = dataUrl;
     };
     reader.readAsDataURL(file);
   };
 
-  // Render composite canvas whenever any control changes
+  // Render composite canvas whenever any control changes (2x Retina 1280x1280 HD!)
   useEffect(() => {
-    if (!open) return;
+    if (!open || theme === 'original') return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     const S = 640;
-    canvas.width = S;
-    canvas.height = S;
+    const SCALE = 2; // Export crisp 1280x1280 HD
+    canvas.width = S * SCALE;
+    canvas.height = S * SCALE;
+    ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     const teamAccent = team?.accentColor || '#0e2847';
     const teamPill = team?.pillBg || '#0c2340';
@@ -608,13 +628,27 @@ export const PhotoStudioModal: React.FC<PhotoStudioModalProps> = ({
   }, [open, sourceImg, theme, autoEnhance, warmGlow, zoom, offsetX, offsetY, member, team]);
 
   const handleSave = async () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
     setSaving(true);
     setError('');
     try {
+      // Original HD Photo mode: upload the exact untouched original file!
+      if (theme === 'original') {
+        if (!pickedFile) {
+          throw new Error(
+            lang === 'kr'
+              ? '먼저 기기에서 새 원본 사진을 선택해 주세요.'
+              : 'Please choose a new original photo from your device first.',
+          );
+        }
+        await onSaveBlob(pickedFile);
+        onClose();
+        return;
+      }
+
+      const canvas = canvasRef.current;
+      if (!canvas) return;
       const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.9),
+        canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.94),
       );
       if (!blob) throw new Error('Could not export image.');
       const file = new File([blob], `ocgb-profile-${member.id}.jpg`, { type: 'image/jpeg' });
@@ -663,10 +697,24 @@ export const PhotoStudioModal: React.FC<PhotoStudioModalProps> = ({
         </div>
 
         <div className="p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* Left: Large Live Canvas Preview */}
+          {/* Left: Large Live Preview (Original Image or HD Composite Canvas) */}
           <div className="lg:col-span-6 flex flex-col items-center space-y-3">
-            <div className="w-full max-w-[380px] aspect-square rounded-2xl overflow-hidden shadow-xl border-2 border-[#d6ccb9] bg-[#0c2340]">
-              <canvas ref={canvasRef} className="w-full h-full block" />
+            <div className="w-full max-w-[380px] aspect-square rounded-2xl overflow-hidden shadow-xl border-2 border-[#d6ccb9] bg-[#0c2340] flex items-center justify-center">
+              {theme === 'original' ? (
+                pickedPreviewUrl || member.profilePhoto ? (
+                  <img
+                    src={pickedPreviewUrl || member.profilePhoto}
+                    alt={member.name}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="text-sm font-bold text-[#e6c98a]">
+                    {lang === 'kr' ? '사진을 선택해 주세요' : 'Please choose a photo'}
+                  </span>
+                )
+              ) : (
+                <canvas ref={canvasRef} className="w-full h-full block" />
+              )}
             </div>
 
             <label className="w-full max-w-[380px] min-h-[46px] rounded-xl bg-[#0e2847] hover:bg-[#193b63] text-white text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer shadow-sm transition-colors">
@@ -728,8 +776,15 @@ export const PhotoStudioModal: React.FC<PhotoStudioModalProps> = ({
               </div>
             </div>
 
-            {/* Auto Portrait Touch-Up & Zoom/Position */}
-            <div className="rounded-xl bg-white border border-[#e3dac8] p-4 space-y-3">
+            {/* Auto Portrait Touch-Up & Zoom/Position (only for composite themes) */}
+            {theme === 'original' ? (
+              <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-4 text-xs font-semibold text-emerald-900 leading-relaxed">
+                {lang === 'kr'
+                  ? '선택하신 원본 사진 파일이 해상도 손실·압축 없이 그대로 클라우드에 고화질로 저장됩니다. (합성/보정을 원하시면 위 스타일 중 하나를 선택해 주세요)'
+                  : 'Your selected photo will be uploaded at full original resolution with zero compression or downscaling. (Pick any style above if you want golf card effects.)'}
+              </div>
+            ) : (
+              <div className="rounded-xl bg-white border border-[#e3dac8] p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <label className="inline-flex items-center gap-2 text-xs font-extrabold text-[#0e2847] cursor-pointer">
                   <input
@@ -828,11 +883,12 @@ export const PhotoStudioModal: React.FC<PhotoStudioModalProps> = ({
                 </div>
               </div>
             </div>
+            )}
 
             {/* Save Button */}
             <button
               type="button"
-              disabled={saving || !sourceImg}
+              disabled={saving || (theme === 'original' ? !pickedFile : !sourceImg)}
               onClick={handleSave}
               className="w-full min-h-[50px] rounded-xl bg-gradient-to-r from-[#9b1c22] to-[#b5242b] hover:from-[#82151a] hover:to-[#9b1c22] text-white text-sm sm:text-base font-extrabold shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
@@ -842,9 +898,13 @@ export const PhotoStudioModal: React.FC<PhotoStudioModalProps> = ({
                 <>
                   <Check className="w-5 h-5" />
                   <span>
-                    {lang === 'kr'
-                      ? '보정·합성 사진으로 프로필 저장!'
-                      : 'Save Enhanced Golf Profile Photo'}
+                    {theme === 'original'
+                      ? lang === 'kr'
+                        ? '원본 고화질 사진으로 프로필 저장!'
+                        : 'Save Original HD Profile Photo'
+                      : lang === 'kr'
+                        ? '고화질 보정·합성 사진으로 저장!'
+                        : 'Save HD Golf Profile Photo'}
                   </span>
                 </>
               )}
