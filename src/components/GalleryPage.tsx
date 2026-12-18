@@ -7,6 +7,7 @@ import {
   Heart,
   MessageCircle,
   Send,
+  Trash2,
   Upload,
   X,
 } from 'lucide-react';
@@ -42,6 +43,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
   const [uploadOpen, setUploadOpen] = useState(false);
   const [commentText, setCommentText] = useState('');
   const [submittingComment, setSubmittingComment] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   // Upload form
   const [title, setTitle] = useState('');
@@ -106,6 +108,33 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
     }
     await api.toggleGalleryLike(photo.id);
     await onRefresh();
+  };
+
+  const handleDelete = async (photo: GalleryPhoto) => {
+    if (!currentUser || !photo.canDelete) return;
+    const confirmed = window.confirm(
+      lang === 'kr'
+        ? `"${photo.titleKr}" 사진을 삭제하시겠습니까? 삭제 후 복구할 수 없습니다.`
+        : `Delete "${photo.titleEn}" permanently? This cannot be undone.`,
+    );
+    if (!confirmed) return;
+    setDeletingId(photo.id);
+    try {
+      await api.deleteGalleryPhoto(photo.id, photo.imageUrl);
+      setActiveIndex(null);
+      await onRefresh();
+      onNotify(lang === 'kr' ? '사진이 삭제되었습니다.' : 'Photo deleted.');
+    } catch (err) {
+      onNotify(
+        err instanceof Error
+          ? err.message
+          : lang === 'kr'
+            ? '사진 삭제에 실패했습니다.'
+            : 'Failed to delete photo.',
+      );
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   const handleComment = async (e: React.FormEvent) => {
@@ -261,6 +290,17 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                     <MessageCircle className="w-4 h-4" />
                     <span>{photo.comments.length}</span>
                   </button>
+                  {photo.canDelete && (
+                    <button
+                      type="button"
+                      disabled={deletingId === photo.id}
+                      onClick={() => handleDelete(photo)}
+                      title={lang === 'kr' ? '내 사진 삭제' : 'Delete my photo'}
+                      className="inline-flex items-center gap-1 font-bold text-[#9b1c22]/80 hover:text-[#9b1c22] disabled:opacity-40 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -361,6 +401,17 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                   <span className="text-xs font-bold text-[#50647c]">
                     {tr.gallery.comments} ({activePhoto.comments.length})
                   </span>
+                  {activePhoto.canDelete && (
+                    <button
+                      type="button"
+                      disabled={deletingId === activePhoto.id}
+                      onClick={() => handleDelete(activePhoto)}
+                      className="ml-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-[#9b1c22]/40 bg-red-50 text-[#9b1c22] hover:bg-[#9b1c22] hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>{lang === 'kr' ? '삭제' : 'Delete'}</span>
+                    </button>
+                  )}
                 </div>
 
                 {/* Comment List */}

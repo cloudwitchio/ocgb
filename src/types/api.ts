@@ -152,6 +152,8 @@ export interface GalleryPhoto {
   eventDate: string;
   imageUrl: string;
   photographer: string;
+  uploaderId?: string | null;
+  canDelete?: boolean;
   likesCount: number;
   likedByMe: boolean;
   comments: GalleryComment[];
@@ -724,6 +726,8 @@ async function saveCloudGalleryPhotoRow(
     eventDate,
     imageUrl,
     photographer: me.name,
+    uploaderId: authUserId,
+    canDelete: true,
     likesCount: 0,
     likedByMe: false,
     comments: [],
@@ -1774,6 +1778,8 @@ export const api = {
             .like('tournament_id', `${GALLERY_LIKE_PREFIX}%`),
         ]);
 
+        const myUid = sess.session?.user?.id ?? '';
+
         if (!pErr && Array.isArray(cloudRows) && cloudRows.length > 0) {
           const existingIds = new Set(photos.map((p) => p.id));
           const cloudPhotos: GalleryPhoto[] = [];
@@ -1781,6 +1787,7 @@ export const api = {
             id: string;
             title: string;
             content: string;
+            author_id: string | null;
             author_name: string;
             published_at: string;
           }[]) {
@@ -1805,6 +1812,8 @@ export const api = {
                 eventDate: meta.eventDate || (row.published_at || '').slice(0, 10),
                 imageUrl: meta.imageUrl,
                 photographer: row.author_name || 'OCGB Member',
+                uploaderId: row.author_id,
+                canDelete: Boolean(myUid && row.author_id && row.author_id === myUid),
                 likesCount: 0,
                 likedByMe: false,
                 comments: [],
@@ -2041,6 +2050,62 @@ export const api = {
     p.comments.push(c);
     saveStaticStore(store);
     return c;
+  },
+
+  deleteGalleryPhoto: async (photoId: string, imageUrl?: string) => {
+    if ((await detectMode()) === 'backend') {
+      return request<{ ok: boolean }>(`/api/gallery/${photoId}`, { method: 'DELETE' });
+    }
+    const store = await loadStaticStore();
+    if (isSupabaseConfigured) {
+      const { data: sess } = await supabase.auth.getSession();
+      const authUser = sess.session?.user;
+      if (!authUser) throw new Error('Please sign in first.');
+
+      const { data, error } = await supabase
+        .from('ocgb_board_posts')
+        .delete()
+        .eq('id', photoId)
+        .eq('author_id', authUser.id)
+        .select('id');
+
+      if (error) {
+        throw new Error(`사진 삭제 실패: ${error.message}`);
+      }
+      if (!data || data.length === 0) {
+        throw new Error(
+          '본인이 올린 사진만 삭제할 수 있으며, Supabase DELETE 권한이 필요합니다.',
+        );
+      }
+
+      // Best-effort cleanup of likes, comments, and Storage object
+      await supabase
+        .from('ocgb_rsvps')
+        .delete()
+        .eq('tournament_id', `${GALLERY_LIKE_PREFIX}${photoId}`)
+        .eq('user_id', authUser.id)
+        .then(() => {}, () => {});
+
+      if (imageUrl && imageUrl.includes('/object/public/ocgb-avatars/')) {
+        const storagePath = decodeURIComponent(
+          imageUrl.split('/object/public/ocgb-avatars/')[1]?.split('?')[0] ?? '',
+        );
+        if (storagePath) {
+          await supabase.storage
+            .from('ocgb-avatars')
+            .remove([storagePath])
+            .catch(() => {});
+        }
+      }
+
+      store.gallery = store.gallery.filter((x) => x.id !== photoId);
+      saveStaticStore(store);
+      return { ok: true };
+    }
+
+    store.gallery = store.gallery.filter((x) => x.id !== photoId);
+    saveStaticStore(store);
+    return { ok: true };
   },
 
   getHistory: async () => {

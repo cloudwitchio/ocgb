@@ -89,6 +89,12 @@ create policy "Users update own avatar"
   using (bucket_id = 'ocgb-avatars')
   with check (bucket_id = 'ocgb-avatars');
 
+drop policy if exists "Users delete own avatar" on storage.objects;
+create policy "Users delete own avatar"
+  on storage.objects for delete
+  to authenticated
+  using (bucket_id = 'ocgb-avatars');
+
 -- 3. Shared Tournament RSVPs
 create table if not exists public.ocgb_rsvps (
   id bigint generated always as identity primary key,
@@ -143,6 +149,12 @@ create policy "Authenticated users create board posts"
   to authenticated
   with check (auth.uid() = author_id);
 
+drop policy if exists "Authenticated users delete own board posts" on public.ocgb_board_posts;
+create policy "Authenticated users delete own board posts"
+  on public.ocgb_board_posts for delete
+  to authenticated
+  using (auth.uid() = author_id);
+
 -- 5. Shared Comments (Club Board & Golf News)
 create table if not exists public.ocgb_board_comments (
   id text primary key,
@@ -165,6 +177,12 @@ create policy "Authenticated users create board comments"
   on public.ocgb_board_comments for insert
   to authenticated
   with check (auth.uid() = author_id);
+
+drop policy if exists "Authenticated users delete own board comments" on public.ocgb_board_comments;
+create policy "Authenticated users delete own board comments"
+  on public.ocgb_board_comments for delete
+  to authenticated
+  using (auth.uid() = author_id);
 
 -- 6. Auto-sync trigger: whenever a new user signs up in auth.users, register their profile row immediately
 create or replace function public.handle_new_ocgb_user()
@@ -249,7 +267,7 @@ grant insert, delete on public.ocgb_rsvps to authenticated;
 grant usage, select on sequence public.ocgb_rsvps_id_seq to authenticated;
 
 grant select on public.ocgb_board_posts to anon, authenticated;
-grant insert on public.ocgb_board_posts to authenticated;
+grant insert, delete on public.ocgb_board_posts to authenticated;
 
 grant select on public.ocgb_board_comments to anon, authenticated;
-grant insert on public.ocgb_board_comments to authenticated;
+grant insert, delete on public.ocgb_board_comments to authenticated;
