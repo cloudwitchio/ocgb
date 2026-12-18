@@ -34,7 +34,13 @@ import {
   type TeamId,
 } from '../types/api';
 
-export type TierId = 'grandmaster' | 'master' | 'single' | 'contender' | 'darkhorse';
+export type TierId =
+  | 'grandmaster'
+  | 'master'
+  | 'single'
+  | 'hksingle'
+  | 'contender'
+  | 'darkhorse';
 
 export interface MemberTierDef {
   id: TierId;
@@ -56,10 +62,10 @@ export const MEMBER_TIERS: MemberTierDef[] = [
     id: 'grandmaster',
     en: 'GRANDMASTER',
     kr: '절대고수',
-    rangeEn: 'Index < 3.0',
-    rangeKr: '핸디 3.0 미만',
+    rangeEn: 'Index < 2.0',
+    rangeKr: '핸디 2.0 미만',
     min: -10,
-    max: 3,
+    max: 2,
     accentHex: '#b48a3e',
     badgeBg: '#121d2d',
     badgeText: '#f3d896',
@@ -70,9 +76,9 @@ export const MEMBER_TIERS: MemberTierDef[] = [
     id: 'master',
     en: 'MASTER',
     kr: '초고수',
-    rangeEn: 'Index 3.0 – 4.9',
-    rangeKr: '핸디 3.0 ~ 5.0 미만',
-    min: 3,
+    rangeEn: 'Index 2.0 – 4.9',
+    rangeKr: '핸디 2.0 ~ 5.0 미만',
+    min: 2,
     max: 5,
     accentHex: '#9b1c22',
     badgeBg: '#9b1c22',
@@ -84,15 +90,29 @@ export const MEMBER_TIERS: MemberTierDef[] = [
     id: 'single',
     en: 'SINGLE',
     kr: '싱글',
-    rangeEn: 'Index 5.0 – 9.9',
-    rangeKr: '핸디 5.0 ~ 10.0 미만',
+    rangeEn: 'Index 5.0 – 7.9',
+    rangeKr: '핸디 5.0 ~ 8.0 미만',
     min: 5,
-    max: 10,
+    max: 8,
     accentHex: '#0e2847',
     badgeBg: '#0e2847',
     badgeText: '#ffffff',
     headerBg: 'from-[#0c2340] to-[#183c6b]',
     pillActiveBg: '#0e2847',
+  },
+  {
+    id: 'hksingle',
+    en: 'HK SINGLE',
+    kr: '홍콩싱글',
+    rangeEn: 'Index 8.0 – 9.9',
+    rangeKr: '핸디 8.0 ~ 10.0 미만',
+    min: 8,
+    max: 10,
+    accentHex: '#1b5a96',
+    badgeBg: '#1b5a96',
+    badgeText: '#ffffff',
+    headerBg: 'from-[#174d80] to-[#2670b5]',
+    pillActiveBg: '#1b5a96',
   },
   {
     id: 'contender',
@@ -136,6 +156,7 @@ function TierIcon({ tierId, className = 'w-3.5 h-3.5' }: { tierId: TierId; class
   if (tierId === 'grandmaster') return <Crown className={className} />;
   if (tierId === 'master') return <Flame className={className} />;
   if (tierId === 'single') return <Award className={className} />;
+  if (tierId === 'hksingle') return <Sparkles className={className} />;
   if (tierId === 'contender') return <Shield className={className} />;
   return <Zap className={className} />;
 }
@@ -229,6 +250,7 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
       grandmaster: 0,
       master: 0,
       single: 0,
+      hksingle: 0,
       contender: 0,
       darkhorse: 0,
     };
