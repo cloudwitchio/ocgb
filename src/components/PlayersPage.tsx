@@ -553,24 +553,21 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
                     </p>
                   </div>
 
-                  {/* Full Compact WITB Preview (shows all entered clubs; blank when none entered) */}
+                  {/* Full Compact WITB Card (always shown with 8 rows; blank value when not entered) */}
                   {(() => {
                     const witbEntries = [
-                      { label: 'DR', val: player.witb.driver },
-                      { label: 'WD', val: player.witb.wood },
-                      { label: 'HYB', val: player.witb.hybrid },
-                      { label: 'IRN', val: player.witb.irons },
-                      { label: 'WDG', val: player.witb.wedges },
-                      { label: 'PTR', val: player.witb.putter },
-                      { label: 'BALL', val: player.witb.ball },
-                      { label: 'BAG', val: player.witb.bag },
-                    ]
-                      .map((item) => ({ label: item.label, val: item.val.trim() }))
-                      .filter((item) => item.val.length > 0);
-                    if (witbEntries.length === 0) return null;
+                      { label: 'DR', val: player.witb.driver.trim() },
+                      { label: 'WD', val: player.witb.wood.trim() },
+                      { label: 'HYB', val: player.witb.hybrid.trim() },
+                      { label: 'IRN', val: player.witb.irons.trim() },
+                      { label: 'WDG', val: player.witb.wedges.trim() },
+                      { label: 'PTR', val: player.witb.putter.trim() },
+                      { label: 'BALL', val: player.witb.ball.trim() },
+                      { label: 'BAG', val: player.witb.bag.trim() },
+                    ];
                     return (
-                      <div className="mt-3 rounded-lg bg-[#faf7ef] border border-[#eae2d2] px-2.5 py-2 space-y-1 text-[11px]">
-                        <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#9b1c22] pb-1 border-b border-[#ebe2cf]">
+                      <div className="mt-3 rounded-lg bg-[#faf7ef] border border-[#eae2d2] px-2.5 py-2 space-y-0.5 text-[11px]">
+                        <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#9b1c22] pb-1 mb-1 border-b border-[#ebe2cf]">
                           <img
                             src={assetUrl('/assets/icon-witb.png')}
                             alt="WITB"
@@ -579,12 +576,12 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
                           <span>WITB</span>
                         </div>
                         {witbEntries.map((item) => (
-                          <div key={item.label} className="flex items-baseline gap-1.5 leading-snug">
+                          <div key={item.label} className="flex items-baseline gap-1.5 leading-snug min-h-[16px]">
                             <span className="text-[9.5px] font-extrabold text-[#6c7f94] w-7 shrink-0">
                               {item.label}
                             </span>
                             <span className="text-[#0e2847] font-semibold truncate">
-                              {item.val}
+                              {item.val || '\u00A0'}
                             </span>
                           </div>
                         ))}
