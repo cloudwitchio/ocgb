@@ -270,8 +270,8 @@ interface StaticBundle {
   donations?: Donation[];
 }
 
-const STATIC_STORE_KEY = 'ocgb_static_store_v12';
-const STATIC_USER_KEY = 'ocgb_static_user_id_v12';
+const STATIC_STORE_KEY = 'ocgb_static_store_v13';
+const STATIC_USER_KEY = 'ocgb_static_user_id_v13';
 
 let backendModePromise: Promise<'backend' | 'static'> | null = null;
 let staticStoreCache: StaticBundle | null = null;
@@ -503,14 +503,14 @@ function resolveSupabaseMember(authUser: SupabaseUser, store: StaticBundle): Mem
     bioEn: typeof meta.bio_en === 'string' && meta.bio_en ? meta.bio_en : 'OCGB Registered Member',
     bioKr: typeof meta.bio_kr === 'string' && meta.bio_kr ? meta.bio_kr : 'OCGB 등록 정회원',
     witb: {
-      driver: metaWitb?.driver || 'Titleist GT2 10°',
-      wood: metaWitb?.wood || 'Titleist GT2 15° 3W',
-      hybrid: metaWitb?.hybrid || 'Titleist TSR2 21°',
-      irons: metaWitb?.irons || 'Titleist T150 5-PW',
-      wedges: metaWitb?.wedges || 'Vokey SM10 52°/56°/60°',
-      putter: metaWitb?.putter || 'Scotty Cameron Newport 2',
-      ball: metaWitb?.ball || 'Titleist Pro V1',
-      bag: metaWitb?.bag || 'Vessel Player IV Stand',
+      driver: metaWitb?.driver || '',
+      wood: metaWitb?.wood || '',
+      hybrid: metaWitb?.hybrid || '',
+      irons: metaWitb?.irons || '',
+      wedges: metaWitb?.wedges || '',
+      putter: metaWitb?.putter || '',
+      ball: metaWitb?.ball || '',
+      bag: metaWitb?.bag || '',
     },
     ghin: {
       number: '',
@@ -658,14 +658,14 @@ function applyCloudProfileToMember(base: Member, p: CloudProfileRow): Member {
     bioEn: p.bio_en?.trim() || base.bioEn,
     bioKr: p.bio_kr?.trim() || base.bioKr,
     witb: {
-      driver: p.witb_driver?.trim() || base.witb.driver,
-      wood: p.witb_wood?.trim() || base.witb.wood,
-      hybrid: p.witb_hybrid?.trim() || base.witb.hybrid,
-      irons: p.witb_irons?.trim() || base.witb.irons,
-      wedges: p.witb_wedges?.trim() || base.witb.wedges,
-      putter: p.witb_putter?.trim() || base.witb.putter,
-      ball: p.witb_ball?.trim() || base.witb.ball,
-      bag: p.witb_bag?.trim() || base.witb.bag,
+      driver: typeof p.witb_driver === 'string' ? p.witb_driver.trim() : base.witb.driver,
+      wood: typeof p.witb_wood === 'string' ? p.witb_wood.trim() : base.witb.wood,
+      hybrid: typeof p.witb_hybrid === 'string' ? p.witb_hybrid.trim() : base.witb.hybrid,
+      irons: typeof p.witb_irons === 'string' ? p.witb_irons.trim() : base.witb.irons,
+      wedges: typeof p.witb_wedges === 'string' ? p.witb_wedges.trim() : base.witb.wedges,
+      putter: typeof p.witb_putter === 'string' ? p.witb_putter.trim() : base.witb.putter,
+      ball: typeof p.witb_ball === 'string' ? p.witb_ball.trim() : base.witb.ball,
+      bag: typeof p.witb_bag === 'string' ? p.witb_bag.trim() : base.witb.bag,
     },
     ghin: {
       number: nextGhinNum,
@@ -745,14 +745,14 @@ async function mergeCloudProfiles(baseMembers: Member[]): Promise<Member[]> {
               bioEn: p.bio_en?.trim() || 'OCGB Registered Member',
               bioKr: p.bio_kr?.trim() || 'OCGB 등록 정회원',
               witb: {
-                driver: p.witb_driver?.trim() || 'Titleist GT2 10°',
-                wood: p.witb_wood?.trim() || '—',
-                hybrid: p.witb_hybrid?.trim() || '—',
-                irons: p.witb_irons?.trim() || '—',
-                wedges: p.witb_wedges?.trim() || '—',
-                putter: p.witb_putter?.trim() || '—',
-                ball: p.witb_ball?.trim() || 'Titleist Pro V1',
-                bag: p.witb_bag?.trim() || 'OCGB Stand Bag',
+                driver: p.witb_driver?.trim() || '',
+                wood: p.witb_wood?.trim() || '',
+                hybrid: p.witb_hybrid?.trim() || '',
+                irons: p.witb_irons?.trim() || '',
+                wedges: p.witb_wedges?.trim() || '',
+                putter: p.witb_putter?.trim() || '',
+                ball: p.witb_ball?.trim() || '',
+                bag: p.witb_bag?.trim() || '',
               },
               ghin: {
                 number: gNum,
@@ -1076,14 +1076,14 @@ export const api = {
       bioEn: 'New 2027 OCGB member!',
       bioKr: '2027년 OCGB 신규 정회원입니다!',
       witb: {
-        driver: 'Titleist GT2 10°',
-        wood: 'Titleist GT2 15° 3W',
-        hybrid: 'Titleist TSR2 21°',
-        irons: 'Titleist T150 5-PW',
-        wedges: 'Vokey SM10 52°/56°/60°',
-        putter: 'Scotty Cameron Newport 2',
-        ball: 'Titleist Pro V1',
-        bag: 'Vessel Player IV Stand',
+        driver: '',
+        wood: '',
+        hybrid: '',
+        irons: '',
+        wedges: '',
+        putter: '',
+        ball: '',
+        bag: '',
       },
       ghin: {
         number: String(10490000 + store.members.length),

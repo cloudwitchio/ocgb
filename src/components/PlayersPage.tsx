@@ -340,14 +340,33 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
                     </p>
                   </div>
 
-                  {/* Mini WITB Preview */}
-                  <div className="mt-3.5 rounded-lg bg-[#faf7ef] border border-[#eae2d2] px-3 py-2 space-y-1 text-[11.5px]">
-                    <div className="flex items-center gap-1.5 text-[#0e2847] font-bold">
-                      <Briefcase className="w-3.5 h-3.5 text-[#9b1c22] shrink-0" />
-                      <span className="truncate">{player.witb.driver}</span>
-                    </div>
-                    <div className="text-[#4a6078] truncate pl-5">{player.witb.putter}</div>
-                  </div>
+                  {/* Mini WITB Preview (blank when member hasn't entered WITB yet) */}
+                  {(() => {
+                    const clubs = [
+                      player.witb.driver,
+                      player.witb.putter,
+                      player.witb.irons,
+                      player.witb.wood,
+                      player.witb.hybrid,
+                      player.witb.wedges,
+                      player.witb.ball,
+                      player.witb.bag,
+                    ]
+                      .map((v) => v.trim())
+                      .filter(Boolean);
+                    if (clubs.length === 0) return null;
+                    return (
+                      <div className="mt-3.5 rounded-lg bg-[#faf7ef] border border-[#eae2d2] px-3 py-2 space-y-1 text-[11.5px]">
+                        <div className="flex items-center gap-1.5 text-[#0e2847] font-bold">
+                          <Briefcase className="w-3.5 h-3.5 text-[#9b1c22] shrink-0" />
+                          <span className="truncate">{clubs[0]}</span>
+                        </div>
+                        {clubs[1] && (
+                          <div className="text-[#4a6078] truncate pl-5">{clubs[1]}</div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {/* Bottom Stats + CTA */}
@@ -858,8 +877,8 @@ export const MemberWitbModal: React.FC<MemberWitbModalProps> = ({
                   <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#62758a]">
                     {row.label}
                   </div>
-                  <div className="mt-0.5 text-sm font-bold text-[#0e2847]">
-                    {member.witb[row.key] || '—'}
+                  <div className="mt-0.5 text-sm font-bold text-[#0e2847] min-h-[20px]">
+                    {member.witb[row.key]?.trim() || '\u00A0'}
                   </div>
                 </div>
               ))}
