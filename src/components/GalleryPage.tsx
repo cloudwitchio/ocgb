@@ -3,6 +3,7 @@ import {
   Camera,
   ChevronLeft,
   ChevronRight,
+  ExternalLink,
   Heart,
   MessageCircle,
   Send,
@@ -77,6 +78,26 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
   }, [file]);
 
   const activePhoto = activeIndex !== null ? visiblePhotos[activeIndex] ?? null : null;
+
+  const openOriginalInNewTab = (src: string) => {
+    if (!src) return;
+    if (src.startsWith('data:')) {
+      try {
+        const [header, b64] = src.split(',');
+        const mimeMatch = header.match(/data:([^;]+)/);
+        const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const blobUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+        window.open(blobUrl, '_blank', 'noopener,noreferrer');
+        return;
+      } catch {
+        // fallback below
+      }
+    }
+    window.open(src, '_blank', 'noopener,noreferrer');
+  };
 
   const handleLike = async (photo: GalleryPhoto) => {
     if (!currentUser) {
@@ -194,12 +215,12 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
             <button
               type="button"
               onClick={() => setActiveIndex(idx)}
-              className="relative aspect-[16/10] overflow-hidden bg-[#0e2847]/10 cursor-pointer block w-full"
+              className="relative aspect-[4/3] overflow-hidden bg-[#0d1929] cursor-pointer flex items-center justify-center w-full"
             >
               <img
                 src={photo.imageUrl}
                 alt={lang === 'kr' ? photo.titleKr : photo.titleEn}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
               />
               <span className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#0e2847]/85 text-white text-[10px] font-extrabold uppercase tracking-wider">
                 {tr.gallery.albums[photo.album as keyof typeof tr.gallery.albums] ?? photo.album}
@@ -259,12 +280,20 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
             onClick={(e) => e.stopPropagation()}
           >
             {/* Image Stage */}
-            <div className="lg:col-span-7 relative bg-[#081526] flex items-center justify-center min-h-[280px]">
+            <div className="lg:col-span-7 relative bg-[#081526] flex items-center justify-center min-h-[300px]">
               <img
                 src={activePhoto.imageUrl}
                 alt={activePhoto.titleEn}
-                className="w-full h-full max-h-[68vh] object-contain"
+                className="w-full h-full max-h-[80vh] object-contain"
               />
+              <button
+                type="button"
+                onClick={() => openOriginalInNewTab(activePhoto.imageUrl)}
+                className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 hover:bg-black/85 text-white text-[11px] font-bold backdrop-blur-xs transition-colors cursor-pointer"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>{lang === 'kr' ? '원본 크게 보기' : 'View Original'}</span>
+              </button>
               {visiblePhotos.length > 1 && (
                 <>
                   <button

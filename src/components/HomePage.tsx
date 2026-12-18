@@ -653,11 +653,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                     onClick={() => onOpenGalleryPhoto(photo.id)}
                     className="group text-left rounded-[8px] overflow-hidden bg-white border border-[#e3dac9] hover:border-[#9b1c22]/60 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
                   >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0e2847]/10">
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0d1929] flex items-center justify-center">
                       <img
                         src={photo.imageUrl}
                         alt={lang === 'kr' ? photo.titleKr : photo.titleEn}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                       />
                       <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#0e2847]/85 text-white text-[10px] font-extrabold uppercase tracking-wider">
                         {albumLabel}

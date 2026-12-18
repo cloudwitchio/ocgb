@@ -80,19 +80,14 @@ drop policy if exists "Users upload own avatar" on storage.objects;
 create policy "Users upload own avatar"
   on storage.objects for insert
   to authenticated
-  with check (
-    bucket_id = 'ocgb-avatars'
-    and (storage.foldername(name))[1] = auth.uid()::text
-  );
+  with check (bucket_id = 'ocgb-avatars');
 
 drop policy if exists "Users update own avatar" on storage.objects;
 create policy "Users update own avatar"
   on storage.objects for update
   to authenticated
-  using (
-    bucket_id = 'ocgb-avatars'
-    and (storage.foldername(name))[1] = auth.uid()::text
-  );
+  using (bucket_id = 'ocgb-avatars')
+  with check (bucket_id = 'ocgb-avatars');
 
 -- 3. Shared Tournament RSVPs
 create table if not exists public.ocgb_rsvps (

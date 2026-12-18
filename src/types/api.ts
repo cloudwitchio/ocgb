@@ -641,31 +641,51 @@ async function compressAvatarImage(
   });
 }
 
-async function compressGalleryImage(
+/**
+ * Preserves 100% original pixel dimensions and resolution!
+ * - PNG: automatically converts to HD JPEG (0.93) at the EXACT original width x height.
+ * - JPEG / WEBP / GIF: preserves the exact untouched original file (zero re-encoding, zero resizing).
+ */
+async function prepareOriginalImage(
   file: File,
-  maxDim = 1280,
-  quality = 0.84,
-): Promise<{ blob: Blob; dataUrl: string }> {
+): Promise<{ blob: Blob; dataUrl: string; mime: string; ext: string }> {
   const rawUrl = await fileToDataUrl(file);
+  const isPng = file.type === 'image/png' || file.name.toLowerCase().endsWith('.png');
+
+  if (!isPng) {
+    const mime = file.type || 'image/jpeg';
+    const ext = mime === 'image/webp' ? 'webp' : mime === 'image/gif' ? 'gif' : 'jpg';
+    return { blob: file, dataUrl: rawUrl, mime, ext };
+  }
+
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
-      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-      const w = Math.max(1, Math.round(img.width * scale));
-      const h = Math.max(1, Math.round(img.height * scale));
       const canvas = document.createElement('canvas');
-      canvas.width = w;
-      canvas.height = h;
+      canvas.width = img.naturalWidth || img.width;
+      canvas.height = img.naturalHeight || img.height;
       const ctx = canvas.getContext('2d');
       if (!ctx) {
-        resolve({ blob: file, dataUrl: rawUrl });
+        resolve({ blob: file, dataUrl: rawUrl, mime: 'image/png', ext: 'png' });
         return;
       }
-      ctx.drawImage(img, 0, 0, w, h);
-      const dataUrl = canvas.toDataURL('image/jpeg', quality);
-      canvas.toBlob((b) => resolve({ blob: b ?? file, dataUrl }), 'image/jpeg', quality);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.93);
+      canvas.toBlob(
+        (b) =>
+          resolve({
+            blob: b ?? file,
+            dataUrl,
+            mime: 'image/jpeg',
+            ext: 'jpg',
+          }),
+        'image/jpeg',
+        0.93,
+      );
     };
-    img.onerror = () => resolve({ blob: file, dataUrl: rawUrl });
+    img.onerror = () => resolve({ blob: file, dataUrl: rawUrl, mime: 'image/png', ext: 'png' });
     img.src = rawUrl;
   });
 }
@@ -1327,17 +1347,15 @@ export const api = {
       const authUser = sess.session?.user;
       if (!authUser) throw new Error('Please sign in first.');
 
-      // 1. Upload the EXACT ORIGINAL file (full resolution, zero downscaling!) to Supabase Storage `ocgb-avatars`
+      // 1. Keep 100% original dimensions & resolution (PNG auto-converted to HD JPEG at original size)
+      const prepared = await prepareOriginalImage(file);
       let photoUrl = '';
       let uploadedToStorage = false;
       try {
-        const mime = file.type || 'image/jpeg';
-        const ext =
-          mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
-        const storagePath = `${authUser.id}/avatar-${Date.now()}.${ext}`;
+        const storagePath = `${authUser.id}/avatar-${Date.now()}.${prepared.ext}`;
         const { error: uploadErr } = await supabase.storage
           .from('ocgb-avatars')
-          .upload(storagePath, file, { upsert: false, contentType: mime });
+          .upload(storagePath, prepared.blob, { upsert: false, contentType: prepared.mime });
         if (!uploadErr) {
           const { data: pub } = supabase.storage.from('ocgb-avatars').getPublicUrl(storagePath);
           if (pub?.publicUrl) {
@@ -1351,11 +1369,11 @@ export const api = {
         console.warn('[OCGB Avatar Upload Error]', err);
       }
 
-      // Fallback only if Storage bucket upload fails
+      // Fallback when Storage bucket policy blocks upload: keep FULL ORIGINAL resolution in `ocgb_profiles`
       let fallbackCompact = '';
       if (!uploadedToStorage) {
-        const { dataUrl, compactDataUrl } = await compressAvatarImage(file);
-        photoUrl = dataUrl;
+        photoUrl = prepared.dataUrl;
+        const { compactDataUrl } = await compressAvatarImage(file);
         fallbackCompact = compactDataUrl;
       }
 
@@ -1876,28 +1894,14 @@ export const api = {
       const mergedMembers = await mergeCloudProfiles(store.members);
       const me = resolveSupabaseMember(authUser, { ...store, members: mergedMembers });
 
-      // 1. Try uploading image to Supabase Storage `ocgb-avatars` under `${authUser.id}/gallery-...`
+      // 1. Preserve 100% original dimensions & resolution (PNG auto-converted to HD JPEG at original size)
+      const prepared = await prepareOriginalImage(file);
       let imageUrl = '';
       try {
-        let uploadBlob: Blob = file;
-        let mime = file.type || 'image/jpeg';
-        if (file.size > 10 * 1024 * 1024) {
-          const compressed = await compressGalleryImage(file, 1920, 0.88);
-          uploadBlob = compressed.blob;
-          mime = 'image/jpeg';
-        }
-        const ext =
-          mime === 'image/png'
-            ? 'png'
-            : mime === 'image/webp'
-              ? 'webp'
-              : mime === 'image/gif'
-                ? 'gif'
-                : 'jpg';
-        const storagePath = `${authUser.id}/gallery-${Date.now()}.${ext}`;
+        const storagePath = `${authUser.id}/gallery-${Date.now()}.${prepared.ext}`;
         const { error: upErr } = await supabase.storage
           .from('ocgb-avatars')
-          .upload(storagePath, uploadBlob, { upsert: false, contentType: mime });
+          .upload(storagePath, prepared.blob, { upsert: false, contentType: prepared.mime });
 
         if (!upErr) {
           const { data: pub } = supabase.storage.from('ocgb-avatars').getPublicUrl(storagePath);
@@ -1909,10 +1913,9 @@ export const api = {
         console.warn('[OCGB Gallery Storage Error]', err);
       }
 
-      // 2. Seamless HD fallback: if Storage bucket rejects upload (e.g. HTTP 400 RLS), store crisp 1280px JPEG directly in Supabase DB
+      // 2. Fallback: save 100% original-resolution image directly in Supabase DB
       if (!imageUrl) {
-        const compressed = await compressGalleryImage(file, 1280, 0.84);
-        imageUrl = compressed.dataUrl;
+        imageUrl = prepared.dataUrl;
       }
 
       return await saveCloudGalleryPhotoRow(authUser.id, me, title, caption, album, imageUrl);
