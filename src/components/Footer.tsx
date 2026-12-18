@@ -47,7 +47,10 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
                 <span className="font-condensed font-extrabold text-[22px] tracking-wider text-white leading-none">
                   OCGB
                 </span>
-                <KoreanSealStamp size="sm" className="w-3.5 h-5" />
+                <KoreanSealStamp
+                  size="sm"
+                  className="!h-8 w-auto bg-[#fbf7ee] rounded-[3px] px-[2px] py-[1px] shadow-xs"
+                />
                 <span className="text-[11px] font-semibold tracking-[0.2em] text-[#e2c685] uppercase ml-1">
                   {tr.brandSub}
                 </span>

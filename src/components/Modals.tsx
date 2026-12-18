@@ -348,7 +348,10 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 <span className="font-condensed font-extrabold text-xl tracking-wide leading-none">
                   {tr.auth.portalTitle}
                 </span>
-                <KoreanSealStamp size="sm" className="w-3.5 h-5" />
+                <KoreanSealStamp
+                  size="sm"
+                  className="!h-7 w-auto bg-[#fbf7ee] rounded-[3px] px-[2px] py-[1px] shadow-xs"
+                />
               </div>
               <p className="text-[11px] text-white/75 mt-1">{tr.auth.portalSub}</p>
             </div>
