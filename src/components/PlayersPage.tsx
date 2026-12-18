@@ -483,26 +483,23 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
                 }`}
               >
                 <div>
-                  <div className="flex items-start justify-between gap-1.5 mb-3">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {isTeamCaptain(player) ? (
-                        <span className="inline-flex items-center justify-center px-2 py-0.5 rounded bg-[#9b1c22] text-white text-[10px] font-extrabold tracking-wider uppercase">
-                          ★ CAPTAIN
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center justify-center px-2 py-0.5 rounded bg-[#0e2847]/10 text-[#0e2847] text-[11px] font-extrabold">
-                          HCP {getEffectiveHandicap(player).toFixed(1)}
-                        </span>
-                      )}
-                      <span
-                        style={{ backgroundColor: tier.badgeBg, color: tier.badgeText }}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold tracking-wide uppercase"
-                      >
-                        <TierIcon tierId={tier.id} className="w-2.5 h-2.5" />
-                        <span>{lang === 'kr' ? tier.kr : tier.en}</span>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    {isTeamCaptain(player) ? (
+                      <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded bg-[#9b1c22] text-white text-[10.5px] font-extrabold tracking-wider uppercase">
+                        ★ CAPTAIN
                       </span>
-                    </div>
-                    <GhinStatusBadge status={player.ghin.status} lang={lang} />
+                    ) : (
+                      <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded bg-[#0e2847]/10 text-[#0e2847] text-xs font-extrabold">
+                        HCP {getEffectiveHandicap(player).toFixed(1)}
+                      </span>
+                    )}
+                    <span
+                      style={{ backgroundColor: tier.badgeBg, color: tier.badgeText }}
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide uppercase shadow-2xs"
+                    >
+                      <TierIcon tierId={tier.id} className="w-3 h-3" />
+                      <span>{lang === 'kr' ? tier.kr : tier.en}</span>
+                    </span>
                   </div>
 
                   {/* Large Showcase Profile Photo + Name */}
