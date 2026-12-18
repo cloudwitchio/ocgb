@@ -270,7 +270,7 @@ interface StaticBundle {
   donations?: Donation[];
 }
 
-const STATIC_STORE_KEY = 'ocgb_static_store_v17';
+const STATIC_STORE_KEY = 'ocgb_static_store_v18';
 const STATIC_USER_KEY = 'ocgb_static_user_id_v17';
 
 let backendModePromise: Promise<'backend' | 'static'> | null = null;
@@ -688,9 +688,8 @@ async function mergeCloudProfiles(baseMembers: Member[]): Promise<Member[]> {
   for (const ov of Object.values(localOverrides)) {
     const idx = list.findIndex((m) => m.id === ov.id);
     if (idx !== -1) {
-      // Keep canonical unassigned (null) teamId for captain candidates
-      const canonicalTeamId = list[idx].teamId === null ? null : (ov.teamId ?? list[idx].teamId);
-      list[idx] = normalizeMember({ ...list[idx], ...ov, teamId: canonicalTeamId });
+      // Always preserve canonical league roster teamId (members do not self-assign teams)
+      list[idx] = normalizeMember({ ...list[idx], ...ov, teamId: list[idx].teamId });
     } else {
       list.push(normalizeMember(ov));
     }
