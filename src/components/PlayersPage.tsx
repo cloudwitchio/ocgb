@@ -2,7 +2,6 @@ import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Award,
-  Briefcase,
   Check,
   CheckCircle2,
   Crown,
@@ -572,7 +571,11 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
                     return (
                       <div className="mt-3 rounded-lg bg-[#faf7ef] border border-[#eae2d2] px-2.5 py-2 space-y-1 text-[11px]">
                         <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#9b1c22] pb-1 border-b border-[#ebe2cf]">
-                          <Briefcase className="w-3 h-3 shrink-0" />
+                          <img
+                            src={assetUrl('/assets/icon-witb.png')}
+                            alt="WITB"
+                            className="w-4 h-4 object-contain shrink-0"
+                          />
                           <span>WITB</span>
                         </div>
                         {witbEntries.map((item) => (
@@ -1071,7 +1074,11 @@ export const MemberWitbModal: React.FC<MemberWitbModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2 mb-3">
-            <Sparkles className="w-4 h-4 text-[#9b1c22]" />
+            <img
+              src={assetUrl('/assets/icon-witb.png')}
+              alt="WITB"
+              className="w-5 h-5 object-contain shrink-0"
+            />
             <h3 className="font-condensed font-extrabold text-lg tracking-[0.06em] uppercase text-[#0e2847]">
               {tr.players.witbTitle}
             </h3>
