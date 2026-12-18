@@ -606,6 +606,90 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         )}
 
+        {/* HOME SECTION: LATEST PHOTO GALLERY */}
+        <div className="mt-6 ocgb-card rounded-[9px] overflow-hidden">
+          <div className="bg-gradient-to-r from-[#0c2340] to-[#15365f] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenGalleryPhoto()}
+              className="flex items-center gap-2 group cursor-pointer hover:text-[#e2c685] transition-colors text-left"
+            >
+              <Camera className="w-4 h-4 text-[#e2c685] shrink-0" />
+              <h3 className="font-condensed font-bold text-[17px] tracking-[0.06em] uppercase">
+                {lang === 'kr' ? '최신 포토 갤러리' : 'LATEST PHOTO GALLERY'}
+              </h3>
+              <ArrowRight className="w-4 h-4 text-[#e2c685] opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onOpenGalleryPhoto()}
+              className="inline-flex items-center gap-1 text-xs font-extrabold text-[#e2c685] hover:text-white transition-colors cursor-pointer"
+            >
+              <span>{lang === 'kr' ? `전체 사진 보기 (${photos.length})` : `View All Photos (${photos.length})`}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {photos.length === 0 ? (
+            <div className="py-10 px-4 text-center">
+              <p className="text-sm font-semibold text-[#55677d]">
+                {lang === 'kr'
+                  ? '아직 등록된 갤러리 사진이 없습니다.'
+                  : 'No gallery photos uploaded yet.'}
+              </p>
+            </div>
+          ) : (
+            <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 bg-[#fcfaf4]">
+              {photos.slice(0, 4).map((photo) => {
+                const albumLabel =
+                  photo.album === 'tournament'
+                    ? tr.gallery.albums.tournament
+                    : tr.gallery.albums.free;
+                return (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    onClick={() => onOpenGalleryPhoto(photo.id)}
+                    className="group text-left rounded-[8px] overflow-hidden bg-white border border-[#e3dac9] hover:border-[#9b1c22]/60 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
+                  >
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0e2847]/10">
+                      <img
+                        src={photo.imageUrl}
+                        alt={lang === 'kr' ? photo.titleKr : photo.titleEn}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#0e2847]/85 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                        {albumLabel}
+                      </span>
+                    </div>
+                    <div className="p-3 flex-1 flex flex-col justify-between">
+                      <h4 className="text-[13.5px] font-extrabold text-[#0e2847] group-hover:text-[#9b1c22] transition-colors line-clamp-1">
+                        {lang === 'kr' ? photo.titleKr : photo.titleEn}
+                      </h4>
+                      <div className="mt-2 flex items-center justify-between text-[11px] font-semibold text-[#5e7186]">
+                        <span className="truncate pr-2">
+                          {photo.photographer} &middot; {photo.eventDate.slice(5)}
+                        </span>
+                        <span className="inline-flex items-center gap-2 shrink-0">
+                          <span className="inline-flex items-center gap-0.5">
+                            <Heart className="w-3 h-3 text-[#9b1c22]" />
+                            {photo.likesCount}
+                          </span>
+                          <span className="inline-flex items-center gap-0.5">
+                            <MessageCircle className="w-3 h-3" />
+                            {photo.comments.length}
+                          </span>
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         {/* SEPARATE HOME EXPOSURE: 1. DAILY GOLF NEWS (BULLETIN BOARD) & 2. PRO TOUR LEADERBOARD */}
         <div className="mt-7 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-5 items-stretch">
           {/* HOME SECTION A: LATEST GOLF NEWS (BULLETIN LIST) */}
@@ -847,90 +931,6 @@ export const HomePage: React.FC<HomePageProps> = ({
               </button>
             </div>
           </div>
-        </div>
-
-        {/* HOME SECTION C: LATEST PHOTO GALLERY */}
-        <div className="mt-7 ocgb-card rounded-[9px] overflow-hidden">
-          <div className="bg-gradient-to-r from-[#0c2340] to-[#15365f] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={() => onOpenGalleryPhoto()}
-              className="flex items-center gap-2 group cursor-pointer hover:text-[#e2c685] transition-colors text-left"
-            >
-              <Camera className="w-4 h-4 text-[#e2c685] shrink-0" />
-              <h3 className="font-condensed font-bold text-[17px] tracking-[0.06em] uppercase">
-                {lang === 'kr' ? '최신 포토 갤러리' : 'LATEST PHOTO GALLERY'}
-              </h3>
-              <ArrowRight className="w-4 h-4 text-[#e2c685] opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onOpenGalleryPhoto()}
-              className="inline-flex items-center gap-1 text-xs font-extrabold text-[#e2c685] hover:text-white transition-colors cursor-pointer"
-            >
-              <span>{lang === 'kr' ? `전체 사진 보기 (${photos.length})` : `View All Photos (${photos.length})`}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          {photos.length === 0 ? (
-            <div className="py-10 px-4 text-center">
-              <p className="text-sm font-semibold text-[#55677d]">
-                {lang === 'kr'
-                  ? '아직 등록된 갤러리 사진이 없습니다.'
-                  : 'No gallery photos uploaded yet.'}
-              </p>
-            </div>
-          ) : (
-            <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 bg-[#fcfaf4]">
-              {photos.slice(0, 4).map((photo) => {
-                const albumLabel =
-                  photo.album === 'tournament'
-                    ? tr.gallery.albums.tournament
-                    : tr.gallery.albums.free;
-                return (
-                  <button
-                    key={photo.id}
-                    type="button"
-                    onClick={() => onOpenGalleryPhoto(photo.id)}
-                    className="group text-left rounded-[8px] overflow-hidden bg-white border border-[#e3dac9] hover:border-[#9b1c22]/60 shadow-xs hover:shadow-md transition-all cursor-pointer flex flex-col"
-                  >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0e2847]/10">
-                      <img
-                        src={photo.imageUrl}
-                        alt={lang === 'kr' ? photo.titleKr : photo.titleEn}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#0e2847]/85 text-white text-[10px] font-extrabold uppercase tracking-wider">
-                        {albumLabel}
-                      </span>
-                    </div>
-                    <div className="p-3 flex-1 flex flex-col justify-between">
-                      <h4 className="text-[13.5px] font-extrabold text-[#0e2847] group-hover:text-[#9b1c22] transition-colors line-clamp-1">
-                        {lang === 'kr' ? photo.titleKr : photo.titleEn}
-                      </h4>
-                      <div className="mt-2 flex items-center justify-between text-[11px] font-semibold text-[#5e7186]">
-                        <span className="truncate pr-2">
-                          {photo.photographer} &middot; {photo.eventDate.slice(5)}
-                        </span>
-                        <span className="inline-flex items-center gap-2 shrink-0">
-                          <span className="inline-flex items-center gap-0.5">
-                            <Heart className="w-3 h-3 text-[#9b1c22]" />
-                            {photo.likesCount}
-                          </span>
-                          <span className="inline-flex items-center gap-0.5">
-                            <MessageCircle className="w-3 h-3" />
-                            {photo.comments.length}
-                          </span>
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
       </section>
 
