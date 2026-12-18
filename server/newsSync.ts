@@ -215,27 +215,38 @@ const WP_JSON_SOURCES: {
   defaultTag: NewsTag;
   lang: 'en' | 'kr';
   limit: number;
+}[] = [];
+
+const CURATED_GNEWS_SOURCES: {
+  name: string;
+  url: string;
+  defaultTag: NewsTag;
+  lang: 'en' | 'kr';
+  limit: number;
+  noteEn: string;
+  noteKr: string;
 }[] = [
   {
     name: 'MyGolfSpy',
-    url: 'https://mygolfspy.com/wp-json/wp/v2/posts?per_page=4&_embed',
+    url: 'https://news.google.com/rss/search?q=site:mygolfspy.com+when:14d&hl=en-US&gl=US&ceid=US:en',
     defaultTag: 'equipment',
     lang: 'en',
-    limit: 4,
+    limit: 6,
+    noteEn:
+      'Independent golf equipment testing, club reviews, and data-driven gear insights from MyGolfSpy. Click the original source button below to view full test charts and photos on MyGolfSpy.',
+    noteKr:
+      'MyGolfSpy의 최신 골프 장비 독립 테스트 및 리뷰 헤드라인입니다. 아래 원문 링크를 클릭하면 MyGolfSpy에서 전체 테스트 데이터와 사진을 바로 보실 수 있습니다.',
   },
   {
-    name: 'GolfWRX',
-    url: 'https://www.golfwrx.com/wp-json/wp/v2/posts?per_page=4&_embed',
+    name: 'GolfWRX · Pro WITB',
+    url: 'https://news.google.com/rss/search?q=site:golfwrx.com+WITB+when:30d&hl=en-US&gl=US&ceid=US:en',
     defaultTag: 'equipment',
     lang: 'en',
-    limit: 4,
-  },
-  {
-    name: 'Golf.com',
-    url: 'https://golf.com/wp-json/wp/v2/posts?per_page=4&_embed',
-    defaultTag: 'general',
-    lang: 'en',
-    limit: 4,
+    limit: 6,
+    noteEn:
+      'Tour Pro What’s In The Bag (WITB) equipment breakdown from GolfWRX. Click the original source button below to view the full club specs and tour bag photos on GolfWRX.',
+    noteKr:
+      'GolfWRX에서 소개한 프로 골퍼들의 최신 WITB(사용 장비 스펙) 소식입니다. 아래 원문 링크를 클릭하면 클럽별 상세 스펙과 투어 백 사진을 바로 확인하실 수 있습니다.',
   },
 ];
 
@@ -247,21 +258,27 @@ const DIRECT_RSS_SOURCES: {
   limit: number;
   golfKeywordOnly?: boolean;
 }[] = [
-  // === Direct Korean Golf Media (100% Golf, Full In-Site Article Extraction!) ===
+  // === Direct Korean Golf Media (100% Pure Golf Sections, Full In-Site Article Extraction!) ===
   {
     name: '골프다이제스트 코리아',
     url: 'https://www.golfdigest.co.kr/rss/allArticle.xml',
     defaultTag: 'general',
     lang: 'kr',
-    limit: 8,
+    limit: 10,
   },
   {
     name: '골프타임즈',
-    url: 'https://www.thegolftimes.co.kr/rss/allArticle.xml',
+    url: 'https://www.thegolftimes.co.kr/rss/S1N1.xml',
     defaultTag: 'general',
     lang: 'kr',
-    limit: 8,
-    golfKeywordOnly: true,
+    limit: 10,
+  },
+  {
+    name: '골프타임즈 레슨·칼럼',
+    url: 'https://www.thegolftimes.co.kr/rss/S1N2.xml',
+    defaultTag: 'general',
+    lang: 'kr',
+    limit: 6,
   },
   {
     name: '골프저널',
@@ -283,7 +300,7 @@ const DIRECT_RSS_SOURCES: {
     url: 'https://www.yna.co.kr/rss/sports.xml',
     defaultTag: 'general',
     lang: 'kr',
-    limit: 4,
+    limit: 5,
     golfKeywordOnly: true,
   },
   {
@@ -333,8 +350,11 @@ const DIRECT_RSS_SOURCES: {
   },
 ];
 
-const GOLF_KR_FILTER =
-  /골프|pga|lpga|klpga|kpga|유러피안|dp월드|버디|이글|홀인원|드라이버|퍼터|아이언|오거스타|마스터스|타이거|임성재|김주형|김시우|고진영|유해란|윤이나|박현경|황유민|셰플러|매킬로이/i;
+const GOLF_KR_TITLE_FILTER =
+  /골프|pga|lpga|klpga|kpga|유러피안|dp\s*월드|버디|홀인원|퍼터|아이언|웨지|티샷|페어웨이|오거스타|마스터스|라이더컵|솔하임컵|리브\s*골프|liv\s*golf|타이거\s*우즈|임성재|김주형|김시우|안병훈|고진영|유해란|윤이나|박현경|황유민|김효주|양희영|이민지|리디아\s*고|셰플러|매킬로이|비거리|골프장|스크린골프|파크골프/i;
+
+export const NON_GOLF_BLOCKLIST =
+  /치과|인비절라인|임플란트|교통사고|입원치료|건강라이프|한의원|성형외과|피부과|정형외과|비뇨기|전용\s*\d+㎡|아파트|오피스텔|도보권|분양|청약|부동산|KARA|모터스포츠|레이싱|포뮬러|F1|프로야구|KBO|MLB|빅리그|이닝|선발투수|5선발|홈런|타율|한화\s*이글스|한화에선|두산\s*베어스|KIA\s*타이거즈|LG\s*트윈스|삼성\s*라이온즈|롯데\s*자이언츠|SSG\s*랜더스|키움\s*히어로즈|프리미어리그|EPL|K리그|챔피언스리그|월드컵|손흥민|NBA|KBL|WKBL|V리그|배구|농구|UFC|격투기|핸드볼|복싱/i;
 
 /** Sync Live Pro Tour Leaderboards (PGA, LPGA, DP World Tour) from ESPN Scoreboard JSON */
 export async function syncProTourLeaderboards(): Promise<number> {
@@ -564,7 +584,10 @@ export async function syncExternalGolfNews(): Promise<NewsSyncResult> {
     },
   ];
   const totalSources =
-    WP_JSON_SOURCES.length + DIRECT_RSS_SOURCES.length + espnJsonSources.length;
+    WP_JSON_SOURCES.length +
+    DIRECT_RSS_SOURCES.length +
+    CURATED_GNEWS_SOURCES.length +
+    espnJsonSources.length;
 
   // 0. ESPN Official JSON Golf News API (LPGA & PGA, reliable on both local & GitHub Actions)
   const espnPromise = Promise.allSettled(
@@ -674,9 +697,11 @@ export async function syncExternalGolfNews(): Promise<NewsSyncResult> {
           const title = stripInline(item.title ?? '');
           const link = (item.link ?? item.guid ?? '').trim();
           if (!title || !link || !/^https?:\/\//i.test(link)) return false;
-          if (src.golfKeywordOnly) {
-            const desc = stripInline(item.contentSnippet ?? item.content ?? '');
-            return GOLF_KR_FILTER.test(`${title} ${desc}`);
+          if (src.lang === 'kr') {
+            if (NON_GOLF_BLOCKLIST.test(title)) return false;
+            if (src.golfKeywordOnly) {
+              return GOLF_KR_TITLE_FILTER.test(title);
+            }
           }
           return true;
         })
@@ -731,26 +756,64 @@ export async function syncExternalGolfNews(): Promise<NewsSyncResult> {
     }),
   );
 
+  // 2c. Curated Gear & Pro WITB feeds (MyGolfSpy & GolfWRX Pro WITB via official RSS)
+  const gnewsPromise = Promise.allSettled(
+    CURATED_GNEWS_SOURCES.map(async (src) => {
+      const resp = await fetch(src.url, {
+        headers: { 'User-Agent': USER_AGENT, Accept: 'application/rss+xml, text/xml' },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const xml = await resp.text();
+      const parsed = await parser.parseString(xml);
+      const out: NormalizedArticle[] = [];
+      for (const item of (parsed.items ?? []).slice(0, src.limit)) {
+        const rawTitle = stripInline(item.title ?? '');
+        const title = rawTitle.replace(/\s*[-–—|]\s*(MyGolfSpy|GolfWRX)\s*$/i, '').trim().slice(0, 220);
+        const link = (item.link ?? item.guid ?? '').trim();
+        if (!title || !link) continue;
+        const snippet = stripInline(item.contentSnippet ?? item.content ?? '');
+        const bodyParts = [
+          snippet && snippet.toLowerCase() !== rawTitle.toLowerCase() ? snippet : '',
+          src.noteEn,
+          src.noteKr,
+        ].filter(Boolean);
+        out.push({
+          title,
+          content: bodyParts.join('\n\n'),
+          sourceName: src.name,
+          sourceUrl: link,
+          imageUrl: '/assets/gallery-witb.jpg',
+          publishedAt: item.isoDate ?? new Date().toISOString(),
+          newsTag: 'equipment',
+          newsLang: src.lang,
+        });
+      }
+      return out;
+    }),
+  );
+
   // 3. Live Pro Tour Leaderboards (PGA, LPGA, DP World Tour)
   const lbPromise = syncProTourLeaderboards();
 
-  const [espnResults, wpResults, rssResults, leaderboardsSynced] = await Promise.all([
+  const [espnResults, wpResults, rssResults, gnewsResults, leaderboardsSynced] = await Promise.all([
     espnPromise,
     wpPromise,
     rssPromise,
+    gnewsPromise,
     lbPromise,
   ]);
 
-  for (const r of [...espnResults, ...wpResults, ...rssResults]) {
+  for (const r of [...espnResults, ...wpResults, ...rssResults, ...gnewsResults]) {
     if (r.status === 'fulfilled') {
       sourcesSucceeded += 1;
       articles.push(...r.value);
     }
   }
 
-  // Clean out any legacy short Google News redirect stubs (<100 chars) so every card has real full content
+  // Clean out any legacy ultra-short stubs (<60 chars)
   db.prepare(
-    "DELETE FROM board_posts WHERE is_auto_news = 1 AND (source_url LIKE '%news.google.com%' OR LENGTH(content) < 100)",
+    'DELETE FROM board_posts WHERE is_auto_news = 1 AND LENGTH(content) < 60',
   ).run();
 
   const upsertPost = db.prepare(`

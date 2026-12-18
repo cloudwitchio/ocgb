@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { db, initSchema } from '../server/db.ts';
-import { syncExternalGolfNews } from '../server/newsSync.ts';
+import { NON_GOLF_BLOCKLIST, syncExternalGolfNews } from '../server/newsSync.ts';
 import { seedDatabase } from '../server/seedData.ts';
 
 function computeGhinStatus(
@@ -339,15 +339,17 @@ async function main() {
         (p) =>
           p.isAutoNews &&
           typeof p.content === 'string' &&
-          p.content.length >= 150 &&
-          !(p.sourceUrl ?? '').includes('news.google.com'),
+          p.content.length >= 120 &&
+          !NON_GOLF_BLOCKLIST.test(p.title),
       );
       const seenUrls = new Set(
         board.posts.map((p) => p.sourceUrl).filter((u): u is string => Boolean(u)),
       );
       const seenTitles = new Set(board.posts.map((p) => p.title.trim().toLowerCase()));
       const clubPosts = board.posts.filter((p) => !p.isAutoNews);
-      const mergedNews = [...board.posts.filter((p) => p.isAutoNews)];
+      const mergedNews = [
+        ...board.posts.filter((p) => p.isAutoNews && !NON_GOLF_BLOCKLIST.test(p.title)),
+      ];
       for (const oldItem of prevNews) {
         const keyTitle = oldItem.title.trim().toLowerCase();
         if (oldItem.sourceUrl && seenUrls.has(oldItem.sourceUrl)) continue;
@@ -357,7 +359,7 @@ async function main() {
         seenTitles.add(keyTitle);
       }
       mergedNews.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
-      board.posts = [...clubPosts, ...mergedNews.slice(0, 65)];
+      board.posts = [...clubPosts, ...mergedNews.slice(0, 80)];
     } catch {
       // ignore invalid previous snapshot
     }

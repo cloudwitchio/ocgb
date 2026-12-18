@@ -962,18 +962,6 @@ export function seedDatabase() {
       '안녕하세요, OCGB(OC골프방) 2027 시즌 운영진입니다.\n\n드디어 2027 시즌 첫 대회가 2027년 1월 16일(토) 오전 11시 40분 Talega Golf Club (San Clemente)에서 열립니다.\n\n• 체크인 & 워밍업: 오전 11:00\n• 첫 티오프: 오전 11:40 정각\n• 드레스 코드: 각 팀 공식 로고 폴로셔츠 권장\n• 2027 시즌 후원해 주신 Jay Kim, Kiho Choi, Steve Yang, Heeyoung Na 회원님께 진심으로 감사드립니다!\n\nSchedule 탭에서 RSVP를 꼭 체크해 주시기 바랍니다!',
       'ilam-park', 'Ilam Park', null, null, null, '/assets/pelican-hill-card.jpg', 1, 0, 84, '2027-01-05T15:00:00.000Z',
     ],
-    [
-      'post-review-1', 'round_review',
-      'Coto de Caza Invitational 65타(-7) 라운드 후기 & 코스 공략 팁',
-      '코토 드 카자 노스 코스는 그린 스피드가 빨라서 오르막 퍼트를 남기는 전략이 주효했습니다.\n\n특히 파5 6번 홀과 14번 홀에서 3번 우드 세컨샷이 잘 맞아주면서 버디 찬스를 많이 만들 수 있었네요. 1월 16일 탈레가 개막전에서도 좋은 라운드 기대합니다!',
-      'steve-yang', 'Steve Yang', 'blue-dragons', null, null, '/assets/gallery-canyon.jpg', 0, 0, 62, '2026-11-16T18:30:00.000Z',
-    ],
-    [
-      'post-gear-1', 'gear_witb',
-      '2027 시즌 대비 L.A.B. DF3 퍼터 실전 사용기 (강력 추천)',
-      '제로토크 퍼터로 바꾸고 나서 6피트 이내 쇼트퍼트 성공률이 체감상 20% 이상 올라갔습니다. 처음 어드레스할 때만 약간 어색하고, 2라운드 정도 치고 나니 스트로크가 정말 편해지네요. 궁금하신 분들은 1월 16일 탈레가 연습 그린에서 시타해 보세요!',
-      'sukjoo-hong', 'Sukjoo Hong', 'red-phoenix', null, null, '/assets/gallery-witb.jpg', 0, 0, 51, '2026-12-10T20:15:00.000Z',
-    ],
   ];
 
   for (const row of postsSeed) {
@@ -1000,7 +988,6 @@ export function seedDatabase() {
     'INSERT INTO board_comments (id, post_id, member_id, author_name, content) VALUES (?, ?, ?, ?, ?)',
   );
   insertBoardComment.run('bc-1', 'post-notice-1', 'eric-lee', 'Eric Lee', '2027 시즌 개막전 너무 기대됩니다! 탈레가에서 뵙겠습니다.');
-  insertBoardComment.run('bc-2', 'post-gear-1', 'kiho-choi', 'Kiho Choi', '토요일 아침 퍼팅그린에서 꼭 시타해 보고 싶습니다!');
 
   console.log(`[OCGB Seed] Seeding complete (${OFFICIAL_48_ROSTER.length} real Oc Golfbang members across 4 teams ready).`);
 }
