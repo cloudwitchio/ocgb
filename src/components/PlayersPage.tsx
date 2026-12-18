@@ -1,20 +1,25 @@
 import React, { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  Award,
   Briefcase,
   Check,
   CheckCircle2,
+  Crown,
   Edit3,
   ExternalLink,
   FileSpreadsheet,
+  Flame,
   MapPin,
   RefreshCw,
   Search,
+  Shield,
   ShieldCheck,
   Sparkles,
   Upload,
   Wand2,
   X,
+  Zap,
 } from 'lucide-react';
 import { TRANSLATIONS, type Lang } from '../i18n/translations';
 import { assetUrl } from '../utils/assetUrl';
@@ -28,6 +33,112 @@ import {
   type Team,
   type TeamId,
 } from '../types/api';
+
+export type TierId = 'grandmaster' | 'master' | 'single' | 'contender' | 'darkhorse';
+
+export interface MemberTierDef {
+  id: TierId;
+  en: string;
+  kr: string;
+  rangeEn: string;
+  rangeKr: string;
+  min: number;
+  max: number;
+  accentHex: string;
+  badgeBg: string;
+  badgeText: string;
+  headerBg: string;
+  pillActiveBg: string;
+}
+
+export const MEMBER_TIERS: MemberTierDef[] = [
+  {
+    id: 'grandmaster',
+    en: 'GRANDMASTER',
+    kr: '절대고수',
+    rangeEn: 'Index < 3.0',
+    rangeKr: '핸디 3.0 미만',
+    min: -10,
+    max: 3,
+    accentHex: '#b48a3e',
+    badgeBg: '#121d2d',
+    badgeText: '#f3d896',
+    headerBg: 'from-[#101a29] to-[#1e2d44]',
+    pillActiveBg: '#121d2d',
+  },
+  {
+    id: 'master',
+    en: 'MASTER',
+    kr: '초고수',
+    rangeEn: 'Index 3.0 – 4.9',
+    rangeKr: '핸디 3.0 ~ 5.0 미만',
+    min: 3,
+    max: 5,
+    accentHex: '#9b1c22',
+    badgeBg: '#9b1c22',
+    badgeText: '#ffffff',
+    headerBg: 'from-[#8a171c] to-[#b0252c]',
+    pillActiveBg: '#9b1c22',
+  },
+  {
+    id: 'single',
+    en: 'SINGLE',
+    kr: '싱글',
+    rangeEn: 'Index 5.0 – 9.9',
+    rangeKr: '핸디 5.0 ~ 10.0 미만',
+    min: 5,
+    max: 10,
+    accentHex: '#0e2847',
+    badgeBg: '#0e2847',
+    badgeText: '#ffffff',
+    headerBg: 'from-[#0c2340] to-[#183c6b]',
+    pillActiveBg: '#0e2847',
+  },
+  {
+    id: 'contender',
+    en: 'CONTENDER',
+    kr: '정예',
+    rangeEn: 'Index 10.0 – 14.9',
+    rangeKr: '핸디 10.0 ~ 15.0 미만',
+    min: 10,
+    max: 15,
+    accentHex: '#1f5c43',
+    badgeBg: '#1f5c43',
+    badgeText: '#ffffff',
+    headerBg: 'from-[#1a4e39] to-[#276f52]',
+    pillActiveBg: '#1f5c43',
+  },
+  {
+    id: 'darkhorse',
+    en: 'DARK HORSE',
+    kr: '다크호스',
+    rangeEn: 'Index 15.0+',
+    rangeKr: '핸디 15.0 이상',
+    min: 15,
+    max: 99,
+    accentHex: '#3a4e7a',
+    badgeBg: '#3a4e7a',
+    badgeText: '#ffffff',
+    headerBg: 'from-[#2e4066] to-[#465d8f]',
+    pillActiveBg: '#3a4e7a',
+  },
+];
+
+function getEffectiveHandicap(m: Member): number {
+  return m.ghin?.index ?? m.handicap;
+}
+
+export function getMemberTier(hcp: number): MemberTierDef {
+  return MEMBER_TIERS.find((t) => hcp >= t.min && hcp < t.max) ?? MEMBER_TIERS[MEMBER_TIERS.length - 1];
+}
+
+function TierIcon({ tierId, className = 'w-3.5 h-3.5' }: { tierId: TierId; className?: string }) {
+  if (tierId === 'grandmaster') return <Crown className={className} />;
+  if (tierId === 'master') return <Flame className={className} />;
+  if (tierId === 'single') return <Award className={className} />;
+  if (tierId === 'contender') return <Shield className={className} />;
+  return <Zap className={className} />;
+}
 
 interface PlayersPageProps {
   lang: Lang;
@@ -88,6 +199,7 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
 }) => {
   const tr = TRANSLATIONS[lang];
   const [teamFilter, setTeamFilter] = useState<TeamId | 'all' | 'unassigned'>('all');
+  const [tierFilter, setTierFilter] = useState<TierId | 'all'>('all');
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState<'handicap' | 'captain_hcp' | 'rank' | 'name'>('handicap');
   const [csvModalOpen, setCsvModalOpen] = useState(false);
@@ -112,11 +224,31 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
     );
   };
 
+  const tierCounts = useMemo(() => {
+    const counts: Record<TierId, number> = {
+      grandmaster: 0,
+      master: 0,
+      single: 0,
+      contender: 0,
+      darkhorse: 0,
+    };
+    for (const m of members) {
+      const okTeam =
+        teamFilter === 'all' ||
+        (teamFilter === 'unassigned' ? !m.teamId : m.teamId === teamFilter);
+      if (!okTeam) continue;
+      counts[getMemberTier(getEffectiveHandicap(m)).id] += 1;
+    }
+    return counts;
+  }, [members, teamFilter]);
+
   const list = useMemo(() => {
     const filtered = members.filter((p) => {
       const okTeam =
         teamFilter === 'all' ||
         (teamFilter === 'unassigned' ? !p.teamId : p.teamId === teamFilter);
+      const okTier =
+        tierFilter === 'all' || getMemberTier(getEffectiveHandicap(p)).id === tierFilter;
       const q = search.trim().toLowerCase();
       const okSearch =
         !q ||
@@ -126,7 +258,7 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
         p.witb.driver.toLowerCase().includes(q) ||
         p.witb.irons.toLowerCase().includes(q) ||
         p.witb.putter.toLowerCase().includes(q);
-      return okTeam && okSearch;
+      return okTeam && okTier && okSearch;
     });
     return [...filtered].sort((a, b) => {
       if (sortBy === 'captain_hcp') {
@@ -141,14 +273,21 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
         return a.handicap - b.handicap || a.name.localeCompare(b.name);
       }
       if (sortBy === 'handicap') {
-        const aIdx = a.ghin?.index ?? a.handicap;
-        const bIdx = b.ghin?.index ?? b.handicap;
+        const aIdx = getEffectiveHandicap(a);
+        const bIdx = getEffectiveHandicap(b);
         return aIdx - bIdx || a.name.localeCompare(b.name);
       }
       if (sortBy === 'name') return a.name.localeCompare(b.name);
       return a.rank - b.rank;
     });
-  }, [members, teamFilter, search, sortBy, teamMap]);
+  }, [members, teamFilter, tierFilter, search, sortBy, teamMap]);
+
+  const tierGroups = useMemo(() => {
+    return MEMBER_TIERS.map((tier) => ({
+      tier,
+      members: list.filter((p) => getMemberTier(getEffectiveHandicap(p)).id === tier.id),
+    })).filter((g) => g.members.length > 0);
+  }, [list]);
 
   return (
     <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28">
@@ -275,18 +414,65 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
             </button>
           ))}
         </div>
+
+        {/* Handicap Tier Filter Pills */}
+        <div className="pt-2.5 border-t border-[#ebe3d3] flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#5a6d82] mr-1">
+            {lang === 'kr' ? '핸디캡 티어:' : 'TIER:'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setTierFilter('all')}
+            className={`min-h-[34px] px-3 py-1 rounded-full text-[11.5px] font-extrabold cursor-pointer transition-colors ${
+              tierFilter === 'all'
+                ? 'bg-[#0e2847] text-white'
+                : 'bg-[#faf7ef] border border-[#d6ccb9] text-[#28405c] hover:border-[#0e2847]'
+            }`}
+          >
+            {lang === 'kr' ? '전체 티어' : 'All Tiers'}
+          </button>
+          {MEMBER_TIERS.map((tier) => {
+            const active = tierFilter === tier.id;
+            return (
+              <button
+                key={tier.id}
+                type="button"
+                onClick={() => setTierFilter(active ? 'all' : tier.id)}
+                style={
+                  active
+                    ? { backgroundColor: tier.pillActiveBg, color: tier.badgeText }
+                    : undefined
+                }
+                className={`min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-extrabold cursor-pointer transition-colors ${
+                  active
+                    ? 'shadow-xs'
+                    : 'bg-white border border-[#d6ccb9] text-[#28405c] hover:border-[#0e2847]'
+                }`}
+              >
+                <TierIcon tierId={tier.id} className="w-3.5 h-3.5" />
+                <span>
+                  {lang === 'kr' ? `${tier.kr} (${tier.en})` : tier.en}
+                </span>
+                <span className={active ? 'opacity-85' : 'text-[#6c7f94]'}>
+                  {tierCounts[tier.id]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Member Cards Grid */}
+      {/* Member Cards Grid (Grouped by Handicap Tier when sorted by GHIN Index) */}
       {list.length === 0 ? (
         <div className="ocgb-card rounded-xl p-12 text-center text-[#55677d] font-semibold">
           {tr.players.noMatches}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {list.map((player) => {
+        (() => {
+          const renderMemberCard = (player: Member) => {
             const team = player.teamId ? teamMap.get(player.teamId) : undefined;
             const isMe = currentUser?.id === player.id;
+            const tier = getMemberTier(getEffectiveHandicap(player));
             return (
               <button
                 key={player.id}
@@ -297,16 +483,25 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
                 }`}
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2 mb-3">
-                    {isTeamCaptain(player) ? (
-                      <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded bg-[#9b1c22] text-white text-[10.5px] font-extrabold tracking-wider uppercase">
-                        ★ CAPTAIN
+                  <div className="flex items-start justify-between gap-1.5 mb-3">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {isTeamCaptain(player) ? (
+                        <span className="inline-flex items-center justify-center px-2 py-0.5 rounded bg-[#9b1c22] text-white text-[10px] font-extrabold tracking-wider uppercase">
+                          ★ CAPTAIN
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center justify-center px-2 py-0.5 rounded bg-[#0e2847]/10 text-[#0e2847] text-[11px] font-extrabold">
+                          HCP {getEffectiveHandicap(player).toFixed(1)}
+                        </span>
+                      )}
+                      <span
+                        style={{ backgroundColor: tier.badgeBg, color: tier.badgeText }}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-extrabold tracking-wide uppercase"
+                      >
+                        <TierIcon tierId={tier.id} className="w-2.5 h-2.5" />
+                        <span>{lang === 'kr' ? tier.kr : tier.en}</span>
                       </span>
-                    ) : (
-                      <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded bg-[#0e2847]/10 text-[#0e2847] text-xs font-extrabold">
-                        HCP {player.handicap.toFixed(1)}
-                      </span>
-                    )}
+                    </div>
                     <GhinStatusBadge status={player.ghin.status} lang={lang} />
                   </div>
 
@@ -396,8 +591,60 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
                 </div>
               </button>
             );
-          })}
-        </div>
+          };
+
+          if (sortBy === 'handicap') {
+            return (
+              <div className="space-y-8">
+                {tierGroups.map(({ tier, members: tierMembers }) => (
+                  <section key={tier.id}>
+                    <div
+                      className={`mb-4 rounded-xl bg-gradient-to-r ${tier.headerBg} text-white px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 shadow-sm`}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className="w-8 h-8 rounded-lg bg-white/15 flex items-center justify-center shrink-0"
+                          style={{ color: tier.id === 'grandmaster' ? '#f3d896' : '#ffffff' }}
+                        >
+                          <TierIcon tierId={tier.id} className="w-4 h-4" />
+                        </span>
+                        <div>
+                          <div className="flex flex-wrap items-baseline gap-2">
+                            <h2 className="font-condensed font-extrabold text-xl tracking-[0.07em] uppercase leading-none">
+                              {tier.en}
+                            </h2>
+                            <span className="font-kr text-sm font-bold text-white/90">
+                              {tier.kr}
+                            </span>
+                          </div>
+                          <p className="text-[11px] font-semibold text-white/75 mt-0.5">
+                            {lang === 'kr' ? tier.rangeKr : tier.rangeEn}
+                          </p>
+                        </div>
+                      </div>
+
+                      <span className="px-3 py-1 rounded-full bg-white/15 text-xs font-extrabold tracking-wide">
+                        {lang === 'kr'
+                          ? `${tierMembers.length}명`
+                          : `${tierMembers.length} ${tierMembers.length === 1 ? 'Golfer' : 'Golfers'}`}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                      {tierMembers.map(renderMemberCard)}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            );
+          }
+
+          return (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {list.map(renderMemberCard)}
+            </div>
+          );
+        })()
       )}
 
       {/* Admin SCGA / GHIN Roster CSV Bulk Importer Modal */}
@@ -621,6 +868,20 @@ export const MemberWitbModal: React.FC<MemberWitbModalProps> = ({
               )}
 
               <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
+                {(() => {
+                  const modalTier = getMemberTier(getEffectiveHandicap(member));
+                  return (
+                    <span
+                      style={{ backgroundColor: modalTier.badgeBg, color: modalTier.badgeText }}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-white/25"
+                    >
+                      <TierIcon tierId={modalTier.id} className="w-3.5 h-3.5" />
+                      <span>
+                        {lang === 'kr' ? `${modalTier.kr} · ${modalTier.en}` : modalTier.en}
+                      </span>
+                    </span>
+                  );
+                })()}
                 <span className="px-2.5 py-1 rounded bg-white/15">
                   GHIN {member.ghin.index.toFixed(1)}
                 </span>
