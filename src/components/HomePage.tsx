@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Flag,
   Heart,
-  History,
   MapPin,
   MessageCircle,
   Newspaper,
@@ -606,76 +605,6 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           </div>
         )}
-
-        {/* CLUBHOUSE QUICK ACCESS STRIP (Senior-Friendly Large Cards for New Features) */}
-        <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {[
-            {
-              tab: 'players' as NavTab,
-              icon: Users,
-              title:
-                lang === 'kr'
-                  ? `정회원 ${members.length}인 · GHIN & WITB`
-                  : `${members.length} Members · GHIN & WITB`,
-              desc:
-                lang === 'kr'
-                  ? '전 회원 GHIN 핸디캡과 드라이버·아이언·퍼터 장비 보기'
-                  : 'Inspect all Oc Golfbang GHIN indexes & full bag setups',
-            },
-            {
-              tab: 'gallery' as NavTab,
-              icon: Camera,
-              title: lang === 'kr' ? '포토 갤러리' : 'Photo Gallery',
-              desc:
-                lang === 'kr'
-                  ? '토너먼트·자유 갤러리 사진 감상 및 회원 업로드'
-                  : 'Tournament & free gallery photos and member uploads',
-            },
-            {
-              tab: 'history' as NavTab,
-              icon: History,
-              title: lang === 'kr' ? '역대 운영진 · 연혁' : 'History & Leadership',
-              desc:
-                lang === 'kr'
-                  ? '2018~2027 역대 1~7기 회장 및 운영진 프로필과 리그 역사'
-                  : 'Past & present 1st–7th executive boards (2018–2027)',
-            },
-            {
-              tab: 'board' as NavTab,
-              icon: Newspaper,
-              title: lang === 'kr' ? '뉴스 & 투어 리더보드' : 'News & Tour Leaderboard',
-              desc:
-                latestNews[0]?.title
-                  ? latestNews[0].title.slice(0, 48) + '...'
-                  : lang === 'kr'
-                    ? '매일 자동 수집되는 골프 뉴스 및 프로 투어 리더보드'
-                    : 'Daily golf news bulletin board & pro tour leaderboards',
-            },
-          ].map((card) => {
-            const Icon = card.icon;
-            return (
-              <button
-                key={card.tab}
-                type="button"
-                onClick={() => onNavigate(card.tab)}
-                className="ocgb-card rounded-[9px] p-4 text-left hover:border-[#9b1c22]/60 hover:-translate-y-0.5 transition-all cursor-pointer group flex items-start gap-3.5"
-              >
-                <div className="w-11 h-11 rounded-lg bg-[#0e2847] text-[#e6c98a] flex items-center justify-center shrink-0 group-hover:bg-[#9b1c22] group-hover:text-white transition-colors">
-                  <Icon className="w-5 h-5" />
-                </div>
-                <div className="min-w-0">
-                  <div className="text-sm font-extrabold text-[#0e2847] group-hover:text-[#9b1c22] transition-colors flex items-center gap-1">
-                    <span>{card.title}</span>
-                    <ArrowRight className="w-3.5 h-3.5 opacity-60 group-hover:translate-x-0.5 transition-transform" />
-                  </div>
-                  <p className="mt-1 text-xs text-[#4b6078] line-clamp-2 leading-relaxed">
-                    {card.desc}
-                  </p>
-                </div>
-              </button>
-            );
-          })}
-        </div>
 
         {/* SEPARATE HOME EXPOSURE: 1. DAILY GOLF NEWS (BULLETIN BOARD) & 2. PRO TOUR LEADERBOARD */}
         <div className="mt-7 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-5 items-stretch">
