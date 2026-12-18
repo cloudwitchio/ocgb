@@ -37,7 +37,7 @@ function stripInline(html: string): string {
     .trim();
 }
 
-function htmlToReadableParagraphs(html: string, maxChars = 4200): string {
+function htmlToReadableParagraphs(html: string, maxChars = 12000): string {
   if (!html) return '';
   const cleaned = html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
@@ -55,8 +55,8 @@ function htmlToReadableParagraphs(html: string, maxChars = 4200): string {
     .map((l) => l.replace(/\s+/g, ' ').trim())
     .filter(
       (l) =>
-        l.length >= 25 &&
-        !/^(copyright|subscribe|sign up|cookie|advertisement|follow us|related|read more|무단\s*전재|저작권자|기사제보|구독하기|로그인|회원가입)/i.test(
+        l.length >= 18 &&
+        !/^(copyright|©|subscribe|sign up|cookie|advertisement|follow us|related|read more|무단\s*전재|저작권자|기사제보|구독하기|로그인|회원가입|사진=|제공=|\[.*?기자\]$)/i.test(
           l,
         ),
     );
@@ -154,6 +154,8 @@ async function fetchFullArticleFromUrl(
       .replace(/<aside[\s\S]*?<\/aside>/gi, ' ');
 
     const bodyBlock =
+      cleanedHtml.match(/<article[^>]+id=["']article-view-content-div["'][\s\S]*?<\/article>/i)?.[0] ??
+      cleanedHtml.match(/<div[^>]+class=["'][^"']*article_view[^"']*["'][\s\S]*?<\/section>/i)?.[0] ??
       cleanedHtml.match(/<article[\s\S]*?<\/article>/i)?.[0] ??
       cleanedHtml.match(/<div[^>]+(?:id|class)=["'][^"']*(?:article[-_]?view|article[-_]?body|news[-_]?body|view[-_]?con|entry[-_]?content|post[-_]?content)[^"']*["'][\s\S]*?<\/div>/i)?.[0] ??
       cleanedHtml;
@@ -162,7 +164,7 @@ async function fetchFullArticleFromUrl(
       .map((m) => stripInline(m[1]))
       .filter(
         (t) =>
-          t.length >= 32 &&
+          t.length >= 22 &&
           !/^(copyright|©|subscribe|sign up|cookie|advertisement|follow us|all rights reserved|related|read more|무단\s*전재|저작권자|기사제보|구독|로그인|회원가입|이 기사는|사진=|제공=)/i.test(
             t,
           ),
@@ -171,12 +173,16 @@ async function fetchFullArticleFromUrl(
     const unique: string[] = [];
     for (const p of pMatches) {
       if (!unique.includes(p)) unique.push(p);
-      if (unique.length >= 12) break;
+      if (unique.length >= 40) break;
     }
 
-    if (unique.length >= 2) {
+    const pJoined = unique.join('\n\n').slice(0, 12000);
+    const blockJoined = htmlToReadableParagraphs(bodyBlock, 12000);
+    const bestText = blockJoined.length > pJoined.length ? blockJoined : pJoined;
+
+    if (bestText.length >= 120) {
       return {
-        text: unique.join('\n\n').slice(0, 4200),
+        text: bestText,
         image: ogImg,
       };
     }
@@ -638,20 +644,14 @@ export async function syncExternalGolfNews(): Promise<NewsSyncResult> {
           });
           if (artResp.ok) {
             const html = await artResp.text();
-            const dmcfPs = [...html.matchAll(/<p[^>]*dmcf-ptype=["']general["'][^>]*>([\s\S]*?)<\/p>/gi)]
-              .map((m) => stripInline(m[1]))
-              .filter(
-                (t) =>
-                  t.length >= 18 &&
-                  !/^(무단\s*전재|저작권자|기사제보|사진=|제공=|\[.*?기자\]$)/i.test(t),
-              );
-            const uniquePs: string[] = [];
-            for (const p of dmcfPs) {
-              if (!uniquePs.includes(p)) uniquePs.push(p);
-              if (uniquePs.length >= 16) break;
-            }
-            if (uniquePs.length >= 2) {
-              content = uniquePs.join('\n\n').slice(0, 4200);
+            const articleView =
+              html.match(/<div[^>]+class=["'][^"']*article_view[^"']*["'][\s\S]*?<\/section>/i)?.[0] ??
+              '';
+            const fullFromView = articleView
+              ? htmlToReadableParagraphs(articleView, 12000)
+              : '';
+            if (fullFromView.length > content.length) {
+              content = fullFromView;
             }
             if (!imageUrl) {
               imageUrl =
@@ -816,14 +816,14 @@ export async function syncExternalGolfNews(): Promise<NewsSyncResult> {
               '',
           );
 
-          let content = htmlToReadableParagraphs(encoded, 4200);
+          let content = htmlToReadableParagraphs(encoded, 12000);
           const enclosure = item.enclosure as { url?: string } | undefined;
           let imageUrl: string | null =
             enclosure?.url && /^https?:\/\//i.test(enclosure.url)
               ? enclosure.url
               : extractImageFromHtml(encoded);
 
-          if (content.length < 450 || !imageUrl) {
+          if (content.length < 900 || !imageUrl) {
             const fetched = await fetchFullArticleFromUrl(link);
             if (fetched?.text && fetched.text.length > content.length) {
               content = fetched.text;
