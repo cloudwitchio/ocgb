@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Camera,
   ChevronLeft,
@@ -16,17 +16,21 @@ interface GalleryPageProps {
   lang: Lang;
   photos: GalleryPhoto[];
   currentUser: Member | null;
+  initialPhotoId?: string | null;
+  onClearInitialPhoto?: () => void;
   onRefresh: () => Promise<void>;
   onRequireLogin: () => void;
   onNotify: (msg: string) => void;
 }
 
-const ALBUMS = ['all', 'tournament', 'banquet', 'courses', 'witb'] as const;
+const ALBUMS = ['all', 'tournament', 'free'] as const;
 
 export const GalleryPage: React.FC<GalleryPageProps> = ({
   lang,
   photos,
   currentUser,
+  initialPhotoId,
+  onClearInitialPhoto,
   onRefresh,
   onRequireLogin,
   onNotify,
@@ -41,8 +45,9 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
   // Upload form
   const [title, setTitle] = useState('');
   const [caption, setCaption] = useState('');
-  const [uploadAlbum, setUploadAlbum] = useState('tournament');
+  const [uploadAlbum, setUploadAlbum] = useState<'tournament' | 'free'>('tournament');
   const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadErr, setUploadErr] = useState('');
 
@@ -50,6 +55,26 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
     if (album === 'all') return photos;
     return photos.filter((p) => p.album === album);
   }, [photos, album]);
+
+  useEffect(() => {
+    if (!initialPhotoId) return;
+    setAlbum('all');
+    const idx = photos.findIndex((p) => p.id === initialPhotoId);
+    if (idx !== -1) {
+      setActiveIndex(idx);
+    }
+    onClearInitialPhoto?.();
+  }, [initialPhotoId, photos, onClearInitialPhoto]);
+
+  useEffect(() => {
+    if (!file) {
+      setPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
 
   const activePhoto = activeIndex !== null ? visiblePhotos[activeIndex] ?? null : null;
 
@@ -150,6 +175,16 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
       </div>
 
       {/* Photo Grid */}
+      {visiblePhotos.length === 0 ? (
+        <div className="ocgb-card rounded-[11px] py-16 px-6 text-center">
+          <Camera className="w-10 h-10 text-[#9aa8b8] mx-auto mb-3" />
+          <p className="text-sm font-bold text-[#0e2847]">
+            {lang === 'kr'
+              ? '아직 등록된 사진이 없습니다. 첫 번째 사진을 올려보세요!'
+              : 'No photos in this album yet. Be the first to share!'}
+          </p>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {visiblePhotos.map((photo, idx) => (
           <div
@@ -211,6 +246,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
           </div>
         ))}
       </div>
+      )}
 
       {/* Lightbox Modal */}
       {activePhoto && activeIndex !== null && (
@@ -385,13 +421,11 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                 </label>
                 <select
                   value={uploadAlbum}
-                  onChange={(e) => setUploadAlbum(e.target.value)}
+                  onChange={(e) => setUploadAlbum(e.target.value as 'tournament' | 'free')}
                   className="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#d6ccb9] text-sm font-semibold text-[#0e2847]"
                 >
                   <option value="tournament">{tr.gallery.albums.tournament}</option>
-                  <option value="banquet">{tr.gallery.albums.banquet}</option>
-                  <option value="courses">{tr.gallery.albums.courses}</option>
-                  <option value="witb">{tr.gallery.albums.witb}</option>
+                  <option value="free">{tr.gallery.albums.free}</option>
                 </select>
               </div>
               <div>
@@ -412,10 +446,19 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                 <input
                   type="file"
                   required
-                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  accept="image/*"
                   onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                   className="w-full text-sm text-[#0e2847] file:mr-3 file:py-2 file:px-4 file:rounded-md file:border-0 file:bg-[#0e2847] file:text-white file:text-xs file:font-bold hover:file:bg-[#193a63] cursor-pointer"
                 />
+                {previewUrl && (
+                  <div className="mt-2.5 rounded-lg overflow-hidden border border-[#d6ccb9] bg-[#0e2847]/5 max-h-48 flex items-center justify-center">
+                    <img
+                      src={previewUrl}
+                      alt="Preview"
+                      className="max-h-48 w-full object-contain"
+                    />
+                  </div>
+                )}
               </div>
 
               <button

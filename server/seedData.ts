@@ -586,40 +586,10 @@ export function seedDatabase() {
 
   const gallerySeed = [
     [
-      'gal-1', 'Coto de Caza Championship Banquet', '코토 드 카자 우승 만찬 및 시상식',
-      'Sunset trophy presentation overlooking the 18th green after Tournament #4.',
-      '제4회 토너먼트 종료 후 18번 홀 노을을 배경으로 열린 우승 트로피 시상식입니다.',
-      'banquet', '2025-04-05', '/assets/gallery-banquet.jpg', 'Ilam Park', 'ilam-park',
-    ],
-    [
       'gal-2', 'Morning Tee-Off Over the Pacific', '태평양을 향한 아침 첫 티샷',
       'White Tigers and Blue Dragons pairing off during coastal practice rounds.',
       '해안 코스 연습 라운드에서 백호와 청룡 멤버들이 함께한 상쾌한 첫 티샷 순간.',
-      'tournament', '2025-04-12', '/assets/gallery-teeoff.jpg', 'Eric Lee', 'eric-lee',
-    ],
-    [
-      'gal-3', 'Pelican Hill Ocean South Preview', '펠리컨 힐 오션 사우스 코스 프리뷰',
-      'Tom Fazio’s coastal masterpiece awaits OCGB for Tournament #5.',
-      '다가오는 제5회 펠리컨 힐 클래식이 열릴 오션 사우스 코스 전경.',
-      'courses', '2025-04-14', '/assets/pelican-hill-card.jpg', 'Jonathan Cho', 'jonathan-cho',
-    ],
-    [
-      'gal-4', 'Orange County Canyon Fairways', '오렌지카운티 캐년 페어웨이의 아침',
-      'Crisp morning dew and sculpted bunkers at Coto de Caza North Course.',
-      '코토 드 카자 노스 코스의 상쾌한 아침 이슬과 아름다운 벙커 라인.',
-      'courses', '2025-04-05', '/assets/gallery-canyon.jpg', 'Kiho Choi', 'kiho-choi',
-    ],
-    [
-      'gal-5', '2025 WITB Tour-Style Staff Setup', '2025 시즌 회원 WITB 장비 셋업',
-      'Forged irons, milled putters, and fresh Pro V1s ready for Saturday shotgun.',
-      '토요일 샷건 대회를 앞두고 정갈하게 세팅된 단조 아이언과 퍼터 장비들.',
-      'witb', '2025-03-29', '/assets/gallery-witb.jpg', 'JJ Kang', 'jj-kang',
-    ],
-    [
-      'gal-6', 'Newport Coast Golden Hour Green', '뉴포트 코스트 골든아워 그린',
-      'Finishing hole serenity with ocean breeze across Newport Coast.',
-      '뉴포트 코스트 바닷바람이 불어오는 마지막 홀의 평화로운 골든아워.',
-      'courses', '2025-03-15', '/assets/hero-golf-coast.jpg', 'Sukjoo Hong', 'sukjoo-hong',
+      'tournament', '2026-10-17', '/assets/gallery-teeoff.jpg', 'OCGB Official', 'ilam-park',
     ],
   ];
 
@@ -629,18 +599,12 @@ export function seedDatabase() {
 
   const insertGalLike = db.prepare('INSERT OR IGNORE INTO gallery_likes (photo_id, member_id) VALUES (?, ?)');
   ['ilam-park', 'eric-lee', 'jonathan-cho', 'kiho-choi', 'steve-yang'].forEach((m) => {
-    insertGalLike.run('gal-1', m);
     insertGalLike.run('gal-2', m);
   });
-  insertGalLike.run('gal-3', 'ilam-park');
-  insertGalLike.run('gal-3', 'sukjoo-hong');
-  insertGalLike.run('gal-5', 'paul-kim');
 
   const insertGalComment = db.prepare(
     'INSERT INTO gallery_comments (id, photo_id, member_id, author_name, content) VALUES (?, ?, ?, ?, ?)',
   );
-  insertGalComment.run('gc-1', 'gal-1', 'eric-lee', 'Eric Lee', 'Great evening everyone! Looking forward to the 2027 season opener at Talega!');
-  insertGalComment.run('gc-2', 'gal-1', 'ilam-park', 'Ilam Park', '최고의 날씨와 완벽한 시상식이었습니다. OCGB 멤버 모두 수고하셨습니다!');
   insertGalComment.run('gc-3', 'gal-2', 'kiho-choi', 'Kiho Choi', '오션뷰가 정말 예술이네요. 2027 시즌도 모두 파이팅입니다!');
 
   // Seed History: 역대 운영진 (1기 ~ 7기, 2018 ~ 2027+)

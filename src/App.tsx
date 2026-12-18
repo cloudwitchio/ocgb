@@ -46,6 +46,7 @@ export const App: React.FC = () => {
   const [boardSection, setBoardSection] = useState<'news' | 'leaderboard'>('news');
   const [boardTourKey, setBoardTourKey] = useState<string>('pga');
   const [boardInitialPostId, setBoardInitialPostId] = useState<string | null>(null);
+  const [galleryInitialPhotoId, setGalleryInitialPhotoId] = useState<string | null>(null);
   const [selectedTeamId, setSelectedTeamId] = useState<TeamId>('white-tigers');
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [activeTournamentId, setActiveTournamentId] = useState<string | null>(null);
@@ -175,6 +176,12 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleOpenGalleryPhoto = (photoId?: string) => {
+    setGalleryInitialPhotoId(photoId ?? null);
+    setActiveTab('gallery');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleToggleRegister = async (tournamentId: string) => {
     const res = await api.toggleRsvp(tournamentId);
     await refreshTournaments();
@@ -259,6 +266,7 @@ export const App: React.FC = () => {
               teams={teams}
               members={members}
               tournaments={tournaments}
+              photos={photos}
               latestNews={latestNews}
               proLeaderboards={proLeaderboards}
               onNavigate={setActiveTab}
@@ -267,6 +275,7 @@ export const App: React.FC = () => {
               onSelectMember={handleSelectMember}
               onOpenNewsSection={handleOpenNewsSection}
               onOpenTourLeaderboard={handleOpenTourLeaderboard}
+              onOpenGalleryPhoto={handleOpenGalleryPhoto}
             />
           )}
           {activeTab === 'leaderboard' && (
@@ -316,6 +325,8 @@ export const App: React.FC = () => {
               lang={lang}
               photos={photos}
               currentUser={currentUser}
+              initialPhotoId={galleryInitialPhotoId}
+              onClearInitialPhoto={() => setGalleryInitialPhotoId(null)}
               onRefresh={refreshGallery}
               onRequireLogin={() => setLoginOpen(true)}
               onNotify={notify}

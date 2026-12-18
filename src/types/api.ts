@@ -270,7 +270,9 @@ interface StaticBundle {
   donations?: Donation[];
 }
 
-const STATIC_STORE_KEY = 'ocgb_static_store_v19';
+const STATIC_STORE_KEY = 'ocgb_static_store_v20';
+const GALLERY_POST_CATEGORY = 'gallery_photo';
+const GALLERY_LIKE_PREFIX = 'gal-like:';
 const STATIC_USER_KEY = 'ocgb_static_user_id_v17';
 
 let backendModePromise: Promise<'backend' | 'static'> | null = null;
@@ -636,6 +638,70 @@ async function compressAvatarImage(
     };
     img.onerror = () => resolve({ blob: file, dataUrl: rawUrl, compactDataUrl: rawUrl });
     img.src = rawUrl;
+  });
+}
+
+async function compressGalleryImage(file: File, maxDim = 1920): Promise<{ blob: Blob }> {
+  const rawUrl = await fileToDataUrl(file);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve({ blob: file });
+        return;
+      }
+      ctx.drawImage(img, 0, 0, w, h);
+      canvas.toBlob((b) => resolve({ blob: b ?? file }), 'image/jpeg', 0.88);
+    };
+    img.onerror = () => resolve({ blob: file });
+    img.src = rawUrl;
+  });
+}
+
+async function saveCloudGalleryPhotoRow(
+  authUserId: string,
+  me: Member,
+  title: string,
+  caption: string,
+  album: string,
+  imageUrl: string,
+): Promise<GalleryPhoto> {
+  const id = `gal-u-${Date.now().toString(36)}`;
+  const nowIso = new Date().toISOString();
+  const eventDate = nowIso.slice(0, 10);
+  const { error } = await supabase.from('ocgb_board_posts').insert({
+    id,
+    category: GALLERY_POST_CATEGORY,
+    title,
+    content: JSON.stringify({ caption, album, imageUrl, eventDate }),
+    author_id: authUserId,
+    author_name: me.name,
+    author_team_id: me.teamId,
+    published_at: nowIso,
+  });
+  if (error) {
+    throw new Error(`갤러리 저장 실패: ${error.message}`);
+  }
+  return normalizePhoto({
+    id,
+    titleEn: title,
+    titleKr: title,
+    captionEn: caption,
+    captionKr: caption,
+    album,
+    eventDate,
+    imageUrl,
+    photographer: me.name,
+    likesCount: 0,
+    likedByMe: false,
+    comments: [],
   });
 }
 
@@ -1575,6 +1641,7 @@ export const api = {
           const counts = new Map<string, number>();
           const mySet = new Set<string>();
           for (const r of rsvps as { tournament_id: string; user_id: string }[]) {
+            if (r.tournament_id.startsWith(GALLERY_LIKE_PREFIX)) continue;
             counts.set(r.tournament_id, (counts.get(r.tournament_id) ?? 0) + 1);
             if (myUid && r.user_id === myUid) mySet.add(r.tournament_id);
           }
@@ -1658,7 +1725,127 @@ export const api = {
       return list.map(normalizePhoto);
     }
     const store = await loadStaticStore();
-    return store.gallery.map(normalizePhoto);
+    let photos = store.gallery.map(normalizePhoto);
+
+    if (isSupabaseConfigured) {
+      try {
+        const [
+          { data: sess },
+          { data: cloudRows, error: pErr },
+          { data: cloudComments, error: cErr },
+          { data: cloudLikes, error: lErr },
+        ] = await Promise.all([
+          supabase.auth.getSession(),
+          supabase
+            .from('ocgb_board_posts')
+            .select('*')
+            .eq('category', GALLERY_POST_CATEGORY)
+            .order('published_at', { ascending: false }),
+          supabase
+            .from('ocgb_board_comments')
+            .select('*')
+            .order('created_at', { ascending: true }),
+          supabase
+            .from('ocgb_rsvps')
+            .select('tournament_id, user_id')
+            .like('tournament_id', `${GALLERY_LIKE_PREFIX}%`),
+        ]);
+
+        if (!pErr && Array.isArray(cloudRows) && cloudRows.length > 0) {
+          const existingIds = new Set(photos.map((p) => p.id));
+          const cloudPhotos: GalleryPhoto[] = [];
+          for (const row of cloudRows as {
+            id: string;
+            title: string;
+            content: string;
+            author_name: string;
+            published_at: string;
+          }[]) {
+            if (existingIds.has(row.id)) continue;
+            let meta: { caption?: string; album?: string; imageUrl?: string; eventDate?: string } =
+              {};
+            try {
+              meta = JSON.parse(row.content || '{}') as typeof meta;
+            } catch {
+              meta = { caption: row.content };
+            }
+            if (!meta.imageUrl) continue;
+            const normAlbum = meta.album === 'tournament' ? 'tournament' : 'free';
+            cloudPhotos.push(
+              normalizePhoto({
+                id: row.id,
+                titleEn: row.title,
+                titleKr: row.title,
+                captionEn: meta.caption ?? '',
+                captionKr: meta.caption ?? '',
+                album: normAlbum,
+                eventDate: meta.eventDate || (row.published_at || '').slice(0, 10),
+                imageUrl: meta.imageUrl,
+                photographer: row.author_name || 'OCGB Member',
+                likesCount: 0,
+                likedByMe: false,
+                comments: [],
+              }),
+            );
+          }
+          photos = [...cloudPhotos, ...photos];
+        }
+
+        if (!cErr && Array.isArray(cloudComments) && cloudComments.length > 0) {
+          const byPhoto = new Map<string, GalleryComment[]>();
+          for (const cc of cloudComments as {
+            id: string;
+            post_id: string;
+            author_name: string;
+            content: string;
+            created_at: string;
+          }[]) {
+            if (!byPhoto.has(cc.post_id)) byPhoto.set(cc.post_id, []);
+            byPhoto.get(cc.post_id)!.push({
+              id: cc.id,
+              authorName: cc.author_name,
+              content: cc.content,
+              createdAt: cc.created_at,
+            });
+          }
+          photos = photos.map((p) => {
+            const extra = byPhoto.get(p.id);
+            if (!extra) return p;
+            const seen = new Set(p.comments.map((c) => c.id));
+            return {
+              ...p,
+              comments: [...p.comments, ...extra.filter((c) => !seen.has(c.id))],
+            };
+          });
+        }
+
+        if (!lErr && Array.isArray(cloudLikes) && cloudLikes.length > 0) {
+          const myUid = sess.session?.user?.id ?? '';
+          const likeCounts = new Map<string, number>();
+          const likedSet = new Set<string>();
+          for (const lk of cloudLikes as { tournament_id: string; user_id: string }[]) {
+            const pid = lk.tournament_id.slice(GALLERY_LIKE_PREFIX.length);
+            likeCounts.set(pid, (likeCounts.get(pid) ?? 0) + 1);
+            if (myUid && lk.user_id === myUid) likedSet.add(pid);
+          }
+          photos = photos.map((p) => {
+            const cloudCnt = likeCounts.get(p.id) ?? 0;
+            return {
+              ...p,
+              likesCount: p.id.startsWith('gal-u-') ? cloudCnt : p.likesCount + cloudCnt,
+              likedByMe: likedSet.has(p.id) || p.likedByMe,
+            };
+          });
+        }
+      } catch (err) {
+        console.warn('[OCGB Gallery Load]', err);
+      }
+    }
+
+    if (album && album !== 'all') {
+      return photos.filter((p) => p.album === album);
+    }
+    return photos;
   },
 
   uploadGalleryPhoto: async (fd: FormData) => {
@@ -1667,16 +1854,72 @@ export const api = {
       return normalizePhoto(p);
     }
     const store = await loadStaticStore();
-    const uid = getStaticUserId();
-    const me = store.members.find((m) => m.id === uid);
     const file = fd.get('image') as File | null;
     const title = String(fd.get('title') ?? '').trim();
     const caption = String(fd.get('caption') ?? '').trim();
-    const album = String(fd.get('album') ?? 'tournament');
+    const rawAlbum = String(fd.get('album') ?? 'tournament');
+    const album = rawAlbum === 'tournament' ? 'tournament' : 'free';
     if (!file || !title) throw new Error('Title and image file are required.');
+
+    if (isSupabaseConfigured) {
+      const { data: sess } = await supabase.auth.getSession();
+      const authUser = sess.session?.user;
+      if (!authUser) {
+        throw new Error('Please sign in first to upload gallery photos.');
+      }
+
+      const mergedMembers = await mergeCloudProfiles(store.members);
+      const me = resolveSupabaseMember(authUser, { ...store, members: mergedMembers });
+
+      // Upload image to Supabase Storage `ocgb-avatars` under `${authUser.id}/gallery-...`
+      let uploadBlob: Blob = file;
+      let mime = file.type || 'image/jpeg';
+      if (file.size > 10 * 1024 * 1024) {
+        const compressed = await compressGalleryImage(file, 1920);
+        uploadBlob = compressed.blob;
+        mime = 'image/jpeg';
+      }
+      const ext =
+        mime === 'image/png'
+          ? 'png'
+          : mime === 'image/webp'
+            ? 'webp'
+            : mime === 'image/gif'
+              ? 'gif'
+              : 'jpg';
+      const storagePath = `${authUser.id}/gallery-${Date.now()}.${ext}`;
+      let { error: upErr } = await supabase.storage
+        .from('ocgb-avatars')
+        .upload(storagePath, uploadBlob, { upsert: true, contentType: mime });
+
+      if (upErr) {
+        // Retry once with JPEG conversion in case of unsupported mobile format (e.g., HEIC/large)
+        const compressed = await compressGalleryImage(file, 1600);
+        const fallbackPath = `${authUser.id}/gallery-${Date.now()}.jpg`;
+        const retry = await supabase.storage
+          .from('ocgb-avatars')
+          .upload(fallbackPath, compressed.blob, { upsert: true, contentType: 'image/jpeg' });
+        if (retry.error) {
+          throw new Error(`사진 파일 업로드 실패: ${retry.error.message}`);
+        }
+        upErr = null;
+        const { data: pubRetry } = supabase.storage.from('ocgb-avatars').getPublicUrl(fallbackPath);
+        const imageUrl = pubRetry?.publicUrl;
+        if (!imageUrl) throw new Error('업로드된 사진 URL을 가져오지 못했습니다.');
+        return await saveCloudGalleryPhotoRow(authUser.id, me, title, caption, album, imageUrl);
+      }
+
+      const { data: pub } = supabase.storage.from('ocgb-avatars').getPublicUrl(storagePath);
+      const imageUrl = pub?.publicUrl;
+      if (!imageUrl) throw new Error('업로드된 사진 URL을 가져오지 못했습니다.');
+      return await saveCloudGalleryPhotoRow(authUser.id, me, title, caption, album, imageUrl);
+    }
+
+    const uid = getStaticUserId();
+    const me = store.members.find((m) => m.id === uid);
     const dataUrl = await fileToDataUrl(file);
     const photo: GalleryPhoto = {
-      id: `gal-${Date.now().toString(36)}`,
+      id: `gal-u-${Date.now().toString(36)}`,
       titleEn: title,
       titleKr: title,
       captionEn: caption,
@@ -1702,6 +1945,44 @@ export const api = {
       );
     }
     const store = await loadStaticStore();
+    if (isSupabaseConfigured) {
+      const { data: sess } = await supabase.auth.getSession();
+      const authUser = sess.session?.user;
+      if (authUser) {
+        const key = `${GALLERY_LIKE_PREFIX}${photoId}`;
+        const { data: existing, error: selErr } = await supabase
+          .from('ocgb_rsvps')
+          .select('id')
+          .eq('tournament_id', key)
+          .eq('user_id', authUser.id)
+          .maybeSingle();
+        if (!selErr) {
+          let likedByMe = false;
+          if (existing) {
+            await supabase
+              .from('ocgb_rsvps')
+              .delete()
+              .eq('tournament_id', key)
+              .eq('user_id', authUser.id);
+            likedByMe = false;
+          } else {
+            const mergedMembers = await mergeCloudProfiles(store.members);
+            const me = resolveSupabaseMember(authUser, { ...store, members: mergedMembers });
+            await supabase.from('ocgb_rsvps').insert({
+              tournament_id: key,
+              user_id: authUser.id,
+              member_name: me.name,
+            });
+            likedByMe = true;
+          }
+          const { count } = await supabase
+            .from('ocgb_rsvps')
+            .select('*', { count: 'exact', head: true })
+            .eq('tournament_id', key);
+          return { photoId, likedByMe, likesCount: count ?? 0 };
+        }
+      }
+    }
     const p = store.gallery.find((x) => x.id === photoId);
     if (!p) throw new Error('Photo not found.');
     p.likedByMe = !p.likedByMe;
@@ -1718,16 +1999,39 @@ export const api = {
       });
     }
     const store = await loadStaticStore();
-    const uid = getStaticUserId();
-    const me = store.members.find((m) => m.id === uid);
-    const p = store.gallery.find((x) => x.id === photoId);
-    if (!p) throw new Error('Photo not found.');
+    let me: Member | undefined;
+    let authUserId: string | null = null;
+    if (isSupabaseConfigured) {
+      const { data } = await supabase.auth.getSession();
+      if (data.session?.user) {
+        authUserId = data.session.user.id;
+        const mergedMembers = await mergeCloudProfiles(store.members);
+        me = resolveSupabaseMember(data.session.user, { ...store, members: mergedMembers });
+      }
+    } else {
+      const uid = getStaticUserId();
+      me = store.members.find((m) => m.id === uid);
+    }
     const c: GalleryComment = {
       id: `gc-${Date.now().toString(36)}`,
       authorName: me?.name ?? 'OCGB Member',
       content,
       createdAt: new Date().toISOString(),
     };
+    if (isSupabaseConfigured && authUserId) {
+      const { error } = await supabase.from('ocgb_board_comments').insert({
+        id: c.id,
+        post_id: photoId,
+        author_id: authUserId,
+        author_name: c.authorName,
+        content: c.content,
+        created_at: c.createdAt,
+      });
+      if (error) throw new Error(`댓글 저장 실패: ${error.message}`);
+      return c;
+    }
+    const p = store.gallery.find((x) => x.id === photoId);
+    if (!p) throw new Error('Photo not found.');
     p.comments.push(c);
     saveStaticStore(store);
     return c;
@@ -1769,6 +2073,7 @@ export const api = {
             supabase
               .from('ocgb_board_posts')
               .select('*')
+              .neq('category', GALLERY_POST_CATEGORY)
               .order('published_at', { ascending: false }),
             supabase
               .from('ocgb_board_comments')
