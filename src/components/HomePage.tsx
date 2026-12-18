@@ -27,6 +27,7 @@ import {
   HeroCloudTopLeft,
   TeamCardCloudWatermark,
 } from './KoreanAccents';
+import { RESULTS_2026 } from '../data/results2026';
 import { assetUrl } from '../utils/assetUrl';
 
 interface HomePageProps {
@@ -102,10 +103,16 @@ export const HomePage: React.FC<HomePageProps> = ({
   const topFivePlayers = members.slice(0, 5);
   const upcomingTournament =
     tournaments.find((t) => t.status === 'upcoming') ?? tournaments[0];
-  const recentTournament = tournaments.find((t) => t.status === 'completed');
-  const recentChampTeam = recentTournament?.teamChampionId
-    ? teamMap.get(recentTournament.teamChampionId) ?? teams[0]
-    : teams[0];
+  const completed2027 = tournaments
+    .filter((t) => t.number > 0 && t.status === 'completed')
+    .sort((a, b) => a.number - b.number);
+  const recentTournament2027 =
+    completed2027.length > 0 ? completed2027[completed2027.length - 1] : null;
+  const recentChampTeam = recentTournament2027?.teamChampionId
+    ? teamMap.get(recentTournament2027.teamChampionId) ?? teams[0]
+    : null;
+  const latestResult2026 =
+    RESULTS_2026.length > 0 ? RESULTS_2026[RESULTS_2026.length - 1] : null;
 
   return (
     <div>
@@ -461,70 +468,129 @@ export const HomePage: React.FC<HomePageProps> = ({
           )}
         </div>
 
-        {/* RECENT RESULTS HORIZONTAL STRIP */}
-        {recentTournament && recentChampTeam && (
+        {/* RECENT RESULTS HORIZONTAL STRIP (Automatically tracks latest Result record) */}
+        {(recentTournament2027 || latestResult2026) && (
           <div className="mt-5 ocgb-card rounded-[7px] overflow-hidden flex flex-col lg:flex-row items-stretch lg:items-center justify-between">
-            <div className="lg:ribbon-tab-left bg-gradient-to-r from-[#0b223e] to-[#123157] text-white px-5 lg:pr-9 py-3.5 flex items-center gap-2.5 shrink-0">
-              <Flag className="w-4 h-4 text-white fill-white/20" />
+            <button
+              type="button"
+              onClick={() => onNavigate('results')}
+              className="lg:ribbon-tab-left bg-gradient-to-r from-[#0b223e] to-[#123157] hover:from-[#123157] hover:to-[#1a406e] text-white px-5 lg:pr-9 py-3.5 flex items-center gap-2.5 shrink-0 cursor-pointer transition-colors"
+            >
+              <Flag className="w-4 h-4 text-[#e2c685] fill-[#e2c685]/20" />
               <span className="font-condensed font-bold text-[16px] tracking-[0.09em] uppercase whitespace-nowrap">
                 {tr.overview.recentResults}
               </span>
-            </div>
+            </button>
 
-            <div className="flex-1 flex flex-col md:flex-row md:items-center justify-around divide-y md:divide-y-0 md:divide-x divide-[#e4dccb] px-4 py-2.5 lg:py-2 min-w-0">
-              <div className="flex items-center gap-2.5 py-1.5 md:py-0 md:pr-5 min-w-0">
-                <div className="w-8 h-8 rounded-full bg-[#b48a3e]/15 flex items-center justify-center shrink-0">
-                  <Trophy className="w-4 h-4 text-[#a97d2d]" />
+            {recentTournament2027 && recentChampTeam ? (
+              <div className="flex-1 flex flex-col md:flex-row md:items-center justify-around divide-y md:divide-y-0 md:divide-x divide-[#e4dccb] px-4 py-2.5 lg:py-2 min-w-0">
+                <div className="flex items-center gap-2.5 py-1.5 md:py-0 md:pr-5 min-w-0">
+                  <div className="w-8 h-8 rounded-full bg-[#b48a3e]/15 flex items-center justify-center shrink-0">
+                    <Trophy className="w-4 h-4 text-[#a97d2d]" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[9.5px] font-extrabold tracking-[0.12em] text-[#5d6f84] uppercase">
+                      {`${tr.overview.tournamentNum} #${recentTournament2027.number}`}
+                    </p>
+                    <p className="text-[14px] font-extrabold text-[#0e2847] md:whitespace-nowrap truncate">
+                      {lang === 'kr' ? recentTournament2027.nameKr : recentTournament2027.name}
+                    </p>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <p className="text-[9.5px] font-extrabold tracking-[0.12em] text-[#5d6f84] uppercase">
-                    {recentTournament.number === 0
-                      ? lang === 'kr'
-                        ? '직전 시즌 결과'
-                        : 'LAST EVENT RESULT'
-                      : `${tr.overview.tournamentNum} #${recentTournament.number}`}
-                  </p>
-                  <p className="text-[14px] font-extrabold text-[#0e2847] md:whitespace-nowrap truncate">
-                    {lang === 'kr' ? recentTournament.nameKr : recentTournament.name}
-                  </p>
-                </div>
-              </div>
 
-              <div className="flex items-center gap-2.5 py-1.5 md:py-0 md:px-5 flex-wrap sm:flex-nowrap md:whitespace-nowrap">
-                <img
-                  src={recentChampTeam.emblem}
-                  alt={recentChampTeam.name}
-                  className="w-8 h-8 object-contain shrink-0"
-                />
-                <span className="text-[10px] font-extrabold tracking-[0.1em] text-[#5d6f84] uppercase">
-                  {tr.overview.teamChampion}
-                </span>
-                <span className="text-[14.5px] font-extrabold text-[#0e2847]">
-                  {lang === 'kr' ? recentChampTeam.koreanName : recentChampTeam.name}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2.5 py-1.5 md:py-0 md:pl-5 flex-wrap sm:flex-nowrap md:whitespace-nowrap">
-                <div className="w-8 h-8 rounded-full bg-[#b48a3e]/15 flex items-center justify-center shrink-0">
-                  <Award className="w-4 h-4 text-[#a97d2d]" />
-                </div>
-                <span className="text-[10px] font-extrabold tracking-[0.1em] text-[#5d6f84] uppercase">
-                  {tr.overview.indChampion}
-                </span>
-                <span className="text-[14.5px] font-extrabold text-[#0e2847]">
-                  {recentTournament.individualChampion?.name}{' '}
-                  <span className="text-[#9b1c22]">
-                    ({formatToPar(recentTournament.individualChampion?.toPar ?? -7)})
+                <div className="flex items-center gap-2.5 py-1.5 md:py-0 md:px-5 flex-wrap sm:flex-nowrap md:whitespace-nowrap">
+                  <img
+                    src={recentChampTeam.emblem}
+                    alt={recentChampTeam.name}
+                    className="w-8 h-8 object-contain shrink-0"
+                  />
+                  <span className="text-[10px] font-extrabold tracking-[0.1em] text-[#5d6f84] uppercase">
+                    {tr.overview.teamChampion}
                   </span>
-                </span>
+                  <span className="text-[14.5px] font-extrabold text-[#0e2847]">
+                    {lang === 'kr' ? recentChampTeam.koreanName : recentChampTeam.name}
+                  </span>
+                </div>
+
+                {recentTournament2027.individualChampion && (
+                  <div className="flex items-center gap-2.5 py-1.5 md:py-0 md:pl-5 flex-wrap sm:flex-nowrap md:whitespace-nowrap">
+                    <div className="w-8 h-8 rounded-full bg-[#b48a3e]/15 flex items-center justify-center shrink-0">
+                      <Award className="w-4 h-4 text-[#a97d2d]" />
+                    </div>
+                    <span className="text-[10px] font-extrabold tracking-[0.1em] text-[#5d6f84] uppercase">
+                      {tr.overview.indChampion}
+                    </span>
+                    <span className="text-[14.5px] font-extrabold text-[#0e2847]">
+                      {recentTournament2027.individualChampion.name}{' '}
+                      <span className="text-[#9b1c22]">
+                        ({formatToPar(recentTournament2027.individualChampion.toPar)})
+                      </span>
+                    </span>
+                  </div>
+                )}
               </div>
-            </div>
+            ) : (
+              latestResult2026 && (
+                <div className="flex-1 flex flex-col md:flex-row md:items-center justify-around divide-y md:divide-y-0 md:divide-x divide-[#e4dccb] px-4 py-2.5 lg:py-2 min-w-0">
+                  <div className="flex items-center gap-2.5 py-1.5 md:py-0 md:pr-4 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-[#b48a3e]/15 flex items-center justify-center shrink-0">
+                      <Trophy className="w-4 h-4 text-[#a97d2d]" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[9.5px] font-extrabold tracking-[0.12em] text-[#5d6f84] uppercase truncate">
+                        {lang === 'kr' ? latestResult2026.dateLabelKr : latestResult2026.dateLabelEn}
+                      </p>
+                      <p className="text-[13.5px] font-extrabold text-[#0e2847] truncate max-w-[260px]">
+                        {lang === 'kr' ? latestResult2026.courseKr : latestResult2026.courseEn}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 py-1.5 md:py-0 md:px-4 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-[#9b1c22]/12 flex items-center justify-center shrink-0">
+                      <Trophy className="w-4 h-4 text-[#9b1c22]" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[9.5px] font-extrabold tracking-[0.1em] text-[#5d6f84] uppercase truncate">
+                        {lang === 'kr'
+                          ? latestResult2026.awards.slot1TitleKr
+                          : latestResult2026.awards.slot1TitleEn}
+                      </p>
+                      <p className="text-[14px] font-extrabold text-[#0e2847] whitespace-nowrap">
+                        {latestResult2026.awards.slot1Player}{' '}
+                        <span className="text-[#9b1c22] text-xs font-extrabold">
+                          ({latestResult2026.matchPlay
+                            ? `${latestResult2026.matchPlay.teamATotal} : ${latestResult2026.matchPlay.teamBTotal}`
+                            : latestResult2026.awards.slot1Score})
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 py-1.5 md:py-0 md:pl-4 min-w-0">
+                    <div className="w-8 h-8 rounded-full bg-[#b48a3e]/15 flex items-center justify-center shrink-0">
+                      <Award className="w-4 h-4 text-[#a97d2d]" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[9.5px] font-extrabold tracking-[0.1em] text-[#5d6f84] uppercase truncate">
+                        {lang === 'kr'
+                          ? latestResult2026.awards.slot3TitleKr
+                          : latestResult2026.awards.slot3TitleEn}
+                      </p>
+                      <p className="text-[13.5px] font-extrabold text-[#0e2847] truncate max-w-[220px]">
+                        {latestResult2026.awards.slot3Player}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )
+            )}
 
             <div className="px-4 pb-3 lg:pb-0 lg:py-2 lg:pl-2 flex items-center justify-end shrink-0">
               <button
                 type="button"
                 onClick={() => onNavigate('results')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[#0e2847]/70 bg-white hover:bg-[#0e2847] hover:text-white text-[#0e2847] text-[12px] font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] border border-[#0e2847]/70 bg-white hover:bg-[#0e2847] hover:text-white text-[#0e2847] text-[12px] font-bold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>{tr.overview.viewAllResults}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
