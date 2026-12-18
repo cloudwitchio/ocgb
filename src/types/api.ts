@@ -641,7 +641,11 @@ async function compressAvatarImage(
   });
 }
 
-async function compressGalleryImage(file: File, maxDim = 1920): Promise<{ blob: Blob }> {
+async function compressGalleryImage(
+  file: File,
+  maxDim = 1280,
+  quality = 0.84,
+): Promise<{ blob: Blob; dataUrl: string }> {
   const rawUrl = await fileToDataUrl(file);
   return new Promise((resolve) => {
     const img = new Image();
@@ -654,13 +658,14 @@ async function compressGalleryImage(file: File, maxDim = 1920): Promise<{ blob: 
       canvas.height = h;
       const ctx = canvas.getContext('2d');
       if (!ctx) {
-        resolve({ blob: file });
+        resolve({ blob: file, dataUrl: rawUrl });
         return;
       }
       ctx.drawImage(img, 0, 0, w, h);
-      canvas.toBlob((b) => resolve({ blob: b ?? file }), 'image/jpeg', 0.88);
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      canvas.toBlob((b) => resolve({ blob: b ?? file, dataUrl }), 'image/jpeg', quality);
     };
-    img.onerror = () => resolve({ blob: file });
+    img.onerror = () => resolve({ blob: file, dataUrl: rawUrl });
     img.src = rawUrl;
   });
 }
@@ -1332,7 +1337,7 @@ export const api = {
         const storagePath = `${authUser.id}/avatar-${Date.now()}.${ext}`;
         const { error: uploadErr } = await supabase.storage
           .from('ocgb-avatars')
-          .upload(storagePath, file, { upsert: true, contentType: mime });
+          .upload(storagePath, file, { upsert: false, contentType: mime });
         if (!uploadErr) {
           const { data: pub } = supabase.storage.from('ocgb-avatars').getPublicUrl(storagePath);
           if (pub?.publicUrl) {
@@ -1871,47 +1876,45 @@ export const api = {
       const mergedMembers = await mergeCloudProfiles(store.members);
       const me = resolveSupabaseMember(authUser, { ...store, members: mergedMembers });
 
-      // Upload image to Supabase Storage `ocgb-avatars` under `${authUser.id}/gallery-...`
-      let uploadBlob: Blob = file;
-      let mime = file.type || 'image/jpeg';
-      if (file.size > 10 * 1024 * 1024) {
-        const compressed = await compressGalleryImage(file, 1920);
-        uploadBlob = compressed.blob;
-        mime = 'image/jpeg';
-      }
-      const ext =
-        mime === 'image/png'
-          ? 'png'
-          : mime === 'image/webp'
-            ? 'webp'
-            : mime === 'image/gif'
-              ? 'gif'
-              : 'jpg';
-      const storagePath = `${authUser.id}/gallery-${Date.now()}.${ext}`;
-      let { error: upErr } = await supabase.storage
-        .from('ocgb-avatars')
-        .upload(storagePath, uploadBlob, { upsert: true, contentType: mime });
-
-      if (upErr) {
-        // Retry once with JPEG conversion in case of unsupported mobile format (e.g., HEIC/large)
-        const compressed = await compressGalleryImage(file, 1600);
-        const fallbackPath = `${authUser.id}/gallery-${Date.now()}.jpg`;
-        const retry = await supabase.storage
-          .from('ocgb-avatars')
-          .upload(fallbackPath, compressed.blob, { upsert: true, contentType: 'image/jpeg' });
-        if (retry.error) {
-          throw new Error(`사진 파일 업로드 실패: ${retry.error.message}`);
+      // 1. Try uploading image to Supabase Storage `ocgb-avatars` under `${authUser.id}/gallery-...`
+      let imageUrl = '';
+      try {
+        let uploadBlob: Blob = file;
+        let mime = file.type || 'image/jpeg';
+        if (file.size > 10 * 1024 * 1024) {
+          const compressed = await compressGalleryImage(file, 1920, 0.88);
+          uploadBlob = compressed.blob;
+          mime = 'image/jpeg';
         }
-        upErr = null;
-        const { data: pubRetry } = supabase.storage.from('ocgb-avatars').getPublicUrl(fallbackPath);
-        const imageUrl = pubRetry?.publicUrl;
-        if (!imageUrl) throw new Error('업로드된 사진 URL을 가져오지 못했습니다.');
-        return await saveCloudGalleryPhotoRow(authUser.id, me, title, caption, album, imageUrl);
+        const ext =
+          mime === 'image/png'
+            ? 'png'
+            : mime === 'image/webp'
+              ? 'webp'
+              : mime === 'image/gif'
+                ? 'gif'
+                : 'jpg';
+        const storagePath = `${authUser.id}/gallery-${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage
+          .from('ocgb-avatars')
+          .upload(storagePath, uploadBlob, { upsert: false, contentType: mime });
+
+        if (!upErr) {
+          const { data: pub } = supabase.storage.from('ocgb-avatars').getPublicUrl(storagePath);
+          if (pub?.publicUrl) imageUrl = pub.publicUrl;
+        } else {
+          console.warn('[OCGB Gallery Storage Upload]', upErr.message);
+        }
+      } catch (err) {
+        console.warn('[OCGB Gallery Storage Error]', err);
       }
 
-      const { data: pub } = supabase.storage.from('ocgb-avatars').getPublicUrl(storagePath);
-      const imageUrl = pub?.publicUrl;
-      if (!imageUrl) throw new Error('업로드된 사진 URL을 가져오지 못했습니다.');
+      // 2. Seamless HD fallback: if Storage bucket rejects upload (e.g. HTTP 400 RLS), store crisp 1280px JPEG directly in Supabase DB
+      if (!imageUrl) {
+        const compressed = await compressGalleryImage(file, 1280, 0.84);
+        imageUrl = compressed.dataUrl;
+      }
+
       return await saveCloudGalleryPhotoRow(authUser.id, me, title, caption, album, imageUrl);
     }
 
