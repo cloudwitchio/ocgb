@@ -486,7 +486,7 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
                   <div className="flex items-center justify-between gap-2 mb-3">
                     {isTeamCaptain(player) ? (
                       <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded bg-[#9b1c22] text-white text-[10.5px] font-extrabold tracking-wider uppercase">
-                        ★ CAPTAIN
+                        ★ CAPTAIN &middot; {getEffectiveHandicap(player).toFixed(1)}
                       </span>
                     ) : (
                       <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded bg-[#0e2847]/10 text-[#0e2847] text-xs font-extrabold">
@@ -532,59 +532,40 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
                     </p>
                   </div>
 
-                  {/* Mini WITB Preview (blank when member hasn't entered WITB yet) */}
+                  {/* Full Compact WITB Preview (shows all entered clubs; blank when none entered) */}
                   {(() => {
-                    const clubs = [
-                      player.witb.driver,
-                      player.witb.putter,
-                      player.witb.irons,
-                      player.witb.wood,
-                      player.witb.hybrid,
-                      player.witb.wedges,
-                      player.witb.ball,
-                      player.witb.bag,
+                    const witbEntries = [
+                      { label: 'DR', val: player.witb.driver },
+                      { label: 'WD', val: player.witb.wood },
+                      { label: 'HYB', val: player.witb.hybrid },
+                      { label: 'IRN', val: player.witb.irons },
+                      { label: 'WDG', val: player.witb.wedges },
+                      { label: 'PTR', val: player.witb.putter },
+                      { label: 'BALL', val: player.witb.ball },
+                      { label: 'BAG', val: player.witb.bag },
                     ]
-                      .map((v) => v.trim())
-                      .filter(Boolean);
-                    if (clubs.length === 0) return null;
+                      .map((item) => ({ label: item.label, val: item.val.trim() }))
+                      .filter((item) => item.val.length > 0);
+                    if (witbEntries.length === 0) return null;
                     return (
-                      <div className="mt-3.5 rounded-lg bg-[#faf7ef] border border-[#eae2d2] px-3 py-2 space-y-1 text-[11.5px]">
-                        <div className="flex items-center gap-1.5 text-[#0e2847] font-bold">
-                          <Briefcase className="w-3.5 h-3.5 text-[#9b1c22] shrink-0" />
-                          <span className="truncate">{clubs[0]}</span>
+                      <div className="mt-3 rounded-lg bg-[#faf7ef] border border-[#eae2d2] px-2.5 py-2 space-y-1 text-[11px]">
+                        <div className="flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-[#9b1c22] pb-1 border-b border-[#ebe2cf]">
+                          <Briefcase className="w-3 h-3 shrink-0" />
+                          <span>WITB</span>
                         </div>
-                        {clubs[1] && (
-                          <div className="text-[#4a6078] truncate pl-5">{clubs[1]}</div>
-                        )}
+                        {witbEntries.map((item) => (
+                          <div key={item.label} className="flex items-baseline gap-1.5 leading-snug">
+                            <span className="text-[9.5px] font-extrabold text-[#6c7f94] w-7 shrink-0">
+                              {item.label}
+                            </span>
+                            <span className="text-[#0e2847] font-semibold truncate">
+                              {item.val}
+                            </span>
+                          </div>
+                        ))}
                       </div>
                     );
                   })()}
-                </div>
-
-                {/* Bottom Stats + CTA */}
-                <div className="mt-3.5 pt-3 border-t border-[#eae2d3] flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-3 text-xs">
-                    <div>
-                      <span className="text-[10px] font-bold text-[#617489] block">GHIN IDX</span>
-                      <span className="font-extrabold text-[#0e2847]">
-                        {player.ghin.index.toFixed(1)}
-                      </span>
-                    </div>
-                    <div className="border-l border-[#eae2d3] pl-3">
-                      <span className="text-[10px] font-bold text-[#617489] block">TO PAR</span>
-                      <span
-                        className={`font-extrabold ${
-                          player.toPar < 0 ? 'text-[#9b1c22]' : 'text-[#0e2847]'
-                        }`}
-                      >
-                        {player.rounds > 0 ? formatToPar(player.toPar) : '—'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <span className="px-2.5 py-1 rounded bg-[#0e2847]/8 group-hover:bg-[#0e2847] group-hover:text-white text-[#0e2847] text-[11px] font-extrabold transition-colors">
-                    WITB &rarr;
-                  </span>
                 </div>
               </button>
             );
