@@ -692,6 +692,56 @@ async function prepareOriginalImage(
   });
 }
 
+/**
+ * Aspect-ratio-preserving HD JPEG encoder used ONLY as a safety fallback when
+ * Supabase Storage is blocked AND an original raw photo exceeds Postgres REST payload limits (~1.4MB).
+ */
+async function encodeBoundedHdJpeg(
+  file: File,
+  maxBytes = 1_400_000,
+  startMaxDim = 1600,
+): Promise<string> {
+  const rawUrl = await fileToDataUrl(file);
+  if (rawUrl.length <= maxBytes) return rawUrl;
+
+  const tryEncode = (img: HTMLImageElement, maxDim: number, quality: number): string => {
+    const natW = img.naturalWidth || img.width;
+    const natH = img.naturalHeight || img.height;
+    const scale = Math.min(1, maxDim / Math.max(natW, natH));
+    const w = Math.max(1, Math.round(natW * scale));
+    const h = Math.max(1, Math.round(natH * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return rawUrl;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    return canvas.toDataURL('image/jpeg', quality);
+  };
+
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const passes: [number, number][] = [
+        [startMaxDim, 0.88],
+        [1280, 0.84],
+        [960, 0.8],
+        [720, 0.76],
+      ];
+      let out = rawUrl;
+      for (const [dim, q] of passes) {
+        out = tryEncode(img, dim, q);
+        if (out.length <= maxBytes) break;
+      }
+      resolve(out);
+    };
+    img.onerror = () => resolve(rawUrl);
+    img.src = rawUrl;
+  });
+}
+
 async function saveCloudGalleryPhotoRow(
   authUserId: string,
   me: Member,
@@ -1373,35 +1423,72 @@ export const api = {
         console.warn('[OCGB Avatar Upload Error]', err);
       }
 
-      // Fallback when Storage bucket policy blocks upload: keep FULL ORIGINAL resolution in `ocgb_profiles`
+      // Fallback when Storage bucket policy blocks upload: keep FULL ORIGINAL if <= 1.4MB,
+      // or smoothly fit to crisp Retina HD JPEG so Supabase Postgres upsert NEVER hits 413 Payload Too Large!
       let fallbackCompact = '';
       if (!uploadedToStorage) {
-        photoUrl = prepared.dataUrl;
+        photoUrl =
+          prepared.dataUrl.length <= 1_400_000
+            ? prepared.dataUrl
+            : await encodeBoundedHdJpeg(file, 1_400_000, 1400);
         const { compactDataUrl } = await compressAvatarImage(file);
         fallbackCompact = compactDataUrl;
       }
 
       const mergedMembers = await mergeCloudProfiles(store.members);
       const resolved = resolveSupabaseMember(authUser, { ...store, members: mergedMembers });
-      const updatedMember = normalizeMember({ ...resolved, profilePhoto: photoUrl });
+      let updatedMember = normalizeMember({ ...resolved, profilePhoto: photoUrl });
 
-      // 2. Persist full-res CDN URL in Supabase Auth user_metadata
+      // 2. Persist in shared `ocgb_profiles` table FIRST and verify success (never fail silently!)
+      let dbErrorMsg = '';
+      const payload = buildProfileUpsertPayload(authUser.id, updatedMember);
+      let { error: dbErr } = await supabase
+        .from('ocgb_profiles')
+        .upsert(payload, { onConflict: 'user_id' });
+
+      if (dbErr) {
+        console.warn('[OCGB Profile Photo Upsert Retry]', dbErr.message);
+        // Retry 1: direct UPDATE by user_id (avoids any unique member_id conflict)
+        const updRes = await supabase
+          .from('ocgb_profiles')
+          .update({
+            profile_photo_url: photoUrl,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('user_id', authUser.id)
+          .select('user_id');
+
+        if (!updRes.error && updRes.data && updRes.data.length > 0) {
+          dbErr = null;
+        } else if (!uploadedToStorage) {
+          // Retry 2: smaller crisp 960px JPEG in case payload size caused the error
+          const smallerUrl = await encodeBoundedHdJpeg(file, 600_000, 960);
+          updatedMember = normalizeMember({ ...resolved, profilePhoto: smallerUrl });
+          const retryPayload = buildProfileUpsertPayload(authUser.id, updatedMember);
+          const retryRes = await supabase
+            .from('ocgb_profiles')
+            .upsert(retryPayload, { onConflict: 'user_id' });
+          if (!retryRes.error) {
+            photoUrl = smallerUrl;
+            dbErr = null;
+          } else {
+            dbErrorMsg = retryRes.error.message;
+          }
+        } else {
+          dbErrorMsg = updRes.error?.message || dbErr.message;
+        }
+      }
+
+      if (dbErr && dbErrorMsg) {
+        throw new Error(`프로필 사진 저장 실패: ${dbErrorMsg}`);
+      }
+
+      // 3. Also sync compact/CDN URL in Supabase Auth user_metadata AFTER DB save succeeds
       await supabase.auth
         .updateUser({
           data: { profile_photo: uploadedToStorage ? photoUrl : fallbackCompact },
         })
         .catch(() => {});
-
-      // 3. Persist in shared `ocgb_profiles` table so all 48 members see full original resolution on every device
-      try {
-        await supabase
-          .from('ocgb_profiles')
-          .upsert(buildProfileUpsertPayload(authUser.id, updatedMember), {
-            onConflict: 'user_id',
-          });
-      } catch {
-        // Optional table not yet created
-      }
 
       // 4. Persist override locally for instant refresh
       saveLocalMemberOverride(updatedMember);
@@ -1922,9 +2009,13 @@ export const api = {
         console.warn('[OCGB Gallery Storage Error]', err);
       }
 
-      // 2. Fallback: save 100% original-resolution image directly in Supabase DB
+      // 2. Fallback: save 100% original-resolution image directly in Supabase DB when <= 1.8MB,
+      // or smoothly fit to Full HD JPEG so huge 10MB+ phone photos never fail with HTTP 413!
       if (!imageUrl) {
-        imageUrl = prepared.dataUrl;
+        imageUrl =
+          prepared.dataUrl.length <= 1_800_000
+            ? prepared.dataUrl
+            : await encodeBoundedHdJpeg(file, 1_800_000, 1920);
       }
 
       return await saveCloudGalleryPhotoRow(authUser.id, me, title, caption, album, imageUrl);

@@ -207,6 +207,7 @@ export const PhotoStudioModal: React.FC<PhotoStudioModalProps> = ({
 
   const handleFilePick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     setError('');
     setPickedFile(file);
@@ -220,6 +221,13 @@ export const PhotoStudioModal: React.FC<PhotoStudioModalProps> = ({
         setZoom(1.0);
         setOffsetX(0);
         setOffsetY(0);
+      };
+      img.onerror = () => {
+        setError(
+          lang === 'kr'
+            ? '이 이미지 형식은 브라우저에서 미리보기가 지원되지 않습니다. JPG 또는 PNG 사진을 선택해 주세요.'
+            : 'This image format could not be loaded. Please choose a JPG or PNG photo.',
+        );
       };
       img.src = dataUrl;
     };
@@ -724,11 +732,16 @@ export const PhotoStudioModal: React.FC<PhotoStudioModalProps> = ({
               </span>
               <input
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/*"
                 className="hidden"
                 onChange={handleFilePick}
               />
             </label>
+            {pickedFile && (
+              <p className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1.5 w-full max-w-[380px] truncate text-center">
+                ✓ {pickedFile.name} ({(pickedFile.size / (1024 * 1024)).toFixed(2)} MB)
+              </p>
+            )}
           </div>
 
           {/* Right: Themes + Auto-Enhance & Position Controls */}
@@ -886,6 +899,11 @@ export const PhotoStudioModal: React.FC<PhotoStudioModalProps> = ({
             )}
 
             {/* Save Button */}
+            {error && (
+              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-bold text-red-700">
+                {error}
+              </div>
+            )}
             <button
               type="button"
               disabled={saving || (theme === 'original' ? !pickedFile : !sourceImg)}
