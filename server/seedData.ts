@@ -187,18 +187,14 @@ interface OfficialRosterMember {
 }
 
 /**
- * Official OCGB (Oc Golfbang) 4-Team Roster — 48 Active Members
- * 4 Official Captain Nominees have teamId: null until the live 4-Captain Draw assigns them.
+ * Official OCGB (Oc Golfbang) 4-Team Roster — 48 Active Members (12 per team)
+ * 4 Official 2027 Captains: White Tigers (Jonathan Cho), Blue Dragons (Kiho Choi),
+ * Red Phoenix (Eric Lee), Black Tortoises (Ilam Park).
  * Handicap Indexes updated from latest USGA/SCGA GHIN club roster.
  */
 const OFFICIAL_48_ROSTER: OfficialRosterMember[] = [
-  // ============ 2027 OFFICIAL CAPTAIN POOL (4 Captains · Team TBD) ============
-  { name: 'Ilam Park', koreanName: '박일암', teamId: null, handicap: 8.1, isCaptain: true, isAdmin: true, rosterType: 'Counting' },
-  { name: 'Eric Lee', koreanName: '이에릭', teamId: null, handicap: 9.0, isCaptain: true, rosterType: 'Counting' },
-  { name: 'Jonathan Cho', koreanName: '조조나단', teamId: null, handicap: 10.5, isCaptain: true, rosterType: 'Counting' },
-  { name: 'Kiho Choi', koreanName: '최기호', teamId: null, handicap: 13.7, isCaptain: true, rosterType: 'Counting' },
-
-  // ============ TEAM A: WHITE TIGERS (백호) — 11 Members (+1 Captain TBD) ============
+  // ============ TEAM A: WHITE TIGERS (백호) — Captain Jonathan Cho + 11 Members ============
+  { name: 'Jonathan Cho', koreanName: '조조나단', teamId: 'white-tigers', handicap: 10.5, isCaptain: true, rosterType: 'Counting' },
   { name: 'Patrick Kim', koreanName: '김동환', teamId: 'white-tigers', handicap: 1.6, rosterType: 'Counting' },
   { name: 'Jong Choi', koreanName: '최종 (John Choi)', teamId: 'white-tigers', handicap: 4.9, rosterType: 'Non-counting' },
   { name: 'Jeeseong Chung', koreanName: '정지성', teamId: 'white-tigers', handicap: 6.0, rosterType: 'Counting' },
@@ -211,7 +207,8 @@ const OFFICIAL_48_ROSTER: OfficialRosterMember[] = [
   { name: 'Paul Ha', koreanName: '하폴', teamId: 'white-tigers', handicap: 12.4, rosterType: 'Non-counting' },
   { name: 'Michael Choi', koreanName: '최마이클', teamId: 'white-tigers', handicap: 16.5, rosterType: 'Counting' },
 
-  // ============ TEAM B: BLUE DRAGONS (청룡) — 11 Members (+1 Captain TBD) ============
+  // ============ TEAM B: BLUE DRAGONS (청룡) — Captain Kiho Choi + 11 Members ============
+  { name: 'Kiho Choi', koreanName: '최기호', teamId: 'blue-dragons', handicap: 13.7, isCaptain: true, rosterType: 'Counting' },
   { name: 'Steve Yang', koreanName: '양스티브', teamId: 'blue-dragons', handicap: 0.2, isAdmin: true, rosterType: 'Counting' },
   { name: 'Jehyung Kim', koreanName: '김제형', teamId: 'blue-dragons', handicap: 5.7, rosterType: 'Counting' },
   { name: 'Dylan Kwon', koreanName: '권딜런', teamId: 'blue-dragons', handicap: 6.3, rosterType: 'Non-counting' },
@@ -224,7 +221,8 @@ const OFFICIAL_48_ROSTER: OfficialRosterMember[] = [
   { name: 'DJ Deukjae Oh', koreanName: '오득재', teamId: 'blue-dragons', handicap: 12.9, rosterType: 'Non-counting' },
   { name: 'Steve Kang', koreanName: '강스티브', teamId: 'blue-dragons', handicap: 18.0, rosterType: 'Counting' },
 
-  // ============ TEAM C: RED PHOENIX (주작) — 11 Members (+1 Captain TBD) ============
+  // ============ TEAM C: RED PHOENIX (주작) — Captain Eric Lee + 11 Members ============
+  { name: 'Eric Lee', koreanName: '이에릭', teamId: 'red-phoenix', handicap: 9.0, isCaptain: true, rosterType: 'Counting' },
   { name: 'Sukjoo Hong', koreanName: '홍석주', teamId: 'red-phoenix', handicap: 2.0, isAdmin: true, rosterType: 'Counting' },
   { name: 'John Park', koreanName: '박존', teamId: 'red-phoenix', handicap: 2.6, rosterType: 'Counting' },
   { name: 'EJ Jeon', koreanName: '전응진', teamId: 'red-phoenix', handicap: 4.1, rosterType: 'Counting' },
@@ -237,7 +235,8 @@ const OFFICIAL_48_ROSTER: OfficialRosterMember[] = [
   { name: 'Dong Hoon Lee', koreanName: '이동훈', teamId: 'red-phoenix', handicap: 12.7, rosterType: 'Counting' },
   { name: 'Hyun Kyu Lim', koreanName: '임현규', teamId: 'red-phoenix', handicap: 13.6, rosterType: 'Counting' },
 
-  // ============ TEAM D: BLACK TORTOISES (현무) — 11 Members (+1 Captain TBD) ============
+  // ============ TEAM D: BLACK TORTOISES (현무) — Captain Ilam Park + 11 Members ============
+  { name: 'Ilam Park', koreanName: '박일암', teamId: 'black-tortoises', handicap: 8.1, isCaptain: true, isAdmin: true, rosterType: 'Counting' },
   { name: 'Paul Kim', koreanName: '김폴', teamId: 'black-tortoises', handicap: 2.8, isAdmin: true, rosterType: 'Counting' },
   { name: 'JJ Kang', koreanName: '강제이제이', teamId: 'black-tortoises', handicap: 3.1, rosterType: 'Counting' },
   { name: 'Sungjin Song', koreanName: '송성진', teamId: 'black-tortoises', handicap: 6.9, rosterType: 'Counting' },
@@ -272,37 +271,37 @@ export function seedDatabase() {
     [
       'white-tigers', 'White Tigers', '백호', '白虎',
       'Team A · Guardian of the West', 'A팀 · 서방의 수호신', 'Metal & Autumn Wind', '금(金) · 가을바람',
-      1, 0, 0, 0, 0, '(0 - 0)', null, 'TBD (Live Draw)', 'Talega Golf Club',
+      1, 0, 0, 0, 0, '(0 - 0)', null, 'Jonathan Cho', 'Talega Golf Club',
       'Precision under pressure, fearless from tee to green.', '압박 속에서도 흔들리지 않는 정교함, 티잉 그라운드부터 그린까지.',
-      'Team A — Channeling the fierce poise of Baekho, the White Tigers bring disciplined course management into the 2027 Season. Team Captain will be selected via the live 4-Captain Draw.',
-      'A팀(백호) — 정교한 코스 매니지먼트를 자랑하는 화이트 타이거즈가 2027 시즌에 출사표를 던집니다. 팀 캡틴은 공식 4인 캡틴 추첨 이벤트로 선정됩니다.',
+      'Team A — Led by Captain Jonathan Cho and channeling the fierce poise of Baekho, the White Tigers bring disciplined course management into the 2027 Season.',
+      'A팀(백호) — Jonathan Cho 캡틴을 필두로 정교한 코스 매니지먼트를 자랑하는 화이트 타이거즈가 2027 시즌에 출사표를 던집니다.',
       '/assets/emblem-white-tiger.png', '#0e2847', '#1d3c63', '#102847', '#eef3f9', '#c8d6e6',
     ],
     [
       'blue-dragons', 'Blue Dragons', '청룡', '靑龍',
       'Team B · Guardian of the East', 'B팀 · 동방의 수호신', 'Wood & Spring Rain', '목(木) · 봄비',
-      2, 0, 0, 0, 0, '(0 - 0)', null, 'TBD (Live Draw)', 'Coyote Hills Golf Course',
+      2, 0, 0, 0, 0, '(0 - 0)', null, 'Kiho Choi', 'Coyote Hills Golf Course',
       'Command the fairway, rise with every round.', '페어웨이를 지배하고 매 라운드 비상하라.',
-      'Team B — Inspired by Cheongnyong, the Blue Dragons bring scratch firepower led by Steve Yang (0.2) into the 2027 Season. Team Captain will be selected via the live 4-Captain Draw.',
-      'B팀(청룡) — Steve Yang(0.2)을 필두로 탄탄한 전력을 갖춘 블루 드래곤즈가 2027 시즌에 도전합니다. 팀 캡틴은 공식 4인 캡틴 추첨 이벤트로 선정됩니다.',
+      'Team B — Led by Captain Kiho Choi and featuring scratch firepower Steve Yang (0.2), the Blue Dragons bring balanced strength into the 2027 Season.',
+      'B팀(청룡) — Kiho Choi 캡틴과 스크래치 골퍼 Steve Yang(0.2)을 중심으로 탄탄한 전력을 갖춘 블루 드래곤즈가 2027 시즌에 도전합니다.',
       '/assets/emblem-blue-dragon.png', '#1b5a96', '#3a72a8', '#1b558c', '#edf5fc', '#bfd7ec',
     ],
     [
       'red-phoenix', 'Red Phoenix', '주작', '朱雀',
       'Team C · Guardian of the South', 'C팀 · 남방의 수호신', 'Fire & Summer Sun', '화(火) · 여름 태양',
-      3, 0, 0, 0, 0, '(0 - 0)', null, 'TBD (Live Draw)', 'Strawberry Farms Golf Club',
+      3, 0, 0, 0, 0, '(0 - 0)', null, 'Eric Lee', 'Strawberry Farms Golf Club',
       'Play bold, attack every pin, ignite the gallery.', '과감하게 핀을 공략하고 필드를 불태워라.',
-      'Team C — Embodying Jujak, the Red Phoenix bring a deep, aggressive roster featuring Sukjoo Hong, John Park, and EJ Jeon into the 2027 Season. Team Captain will be selected via the live 4-Captain Draw.',
-      'C팀(주작) — Sukjoo Hong, John Park, EJ Jeon 등 막강한 싱글 핸디캡 라인업을 갖춘 레드 피닉스가 2027 시즌에 나섭니다. 팀 캡틴은 공식 4인 캡틴 추첨 이벤트로 선정됩니다.',
+      'Team C — Led by Captain Eric Lee, the Red Phoenix bring a deep, aggressive roster featuring Sukjoo Hong, John Park, and EJ Jeon into the 2027 Season.',
+      'C팀(주작) — Eric Lee 캡틴의 리더십 아래 Sukjoo Hong, John Park, EJ Jeon 등 막강한 싱글 라인업을 갖춘 레드 피닉스가 2027 시즌에 나섭니다.',
       '/assets/emblem-red-phoenix.png', '#9b1c22', '#b5464c', '#991b22', '#fbf0f0', '#e7c5c7',
     ],
     [
       'black-tortoises', 'Black Tortoises', '현무', '玄武',
       'Team D · Guardian of the North', 'D팀 · 북방의 수호신', 'Water & Winter Stillness', '수(水) · 겨울의 고요',
-      4, 0, 0, 0, 0, '(0 - 0)', null, 'TBD (Live Draw)', 'Tijeras Creek Golf Club',
+      4, 0, 0, 0, 0, '(0 - 0)', null, 'Ilam Park', 'Tijeras Creek Golf Club',
       'Unshakable patience, ironclad short game.', '흔들리지 않는 인내, 철벽 같은 쇼트게임.',
-      'Team D — Rooted in Hyeonmu, the Black Tortoises boast balanced firepower with Paul Kim and JJ Kang anchoring the top. Team Captain will be selected via the live 4-Captain Draw.',
-      'D팀(현무) — Paul Kim, JJ Kang 등 균형 잡힌 전력을 자랑하는 블랙 토터스가 2027 시즌에 도전합니다. 팀 캡틴은 공식 4인 캡틴 추첨 이벤트로 선정됩니다.',
+      'Team D — Led by Captain Ilam Park, the Black Tortoises boast balanced firepower with Paul Kim and JJ Kang anchoring the top for the 2027 Season.',
+      'D팀(현무) — Ilam Park 캡틴과 Paul Kim, JJ Kang 등 균형 잡힌 전력을 자랑하는 블랙 토터스가 2027 시즌에 도전합니다.',
       '/assets/emblem-black-tortoise.png', '#1d2833', '#4c5763', '#1d2731', '#f0f2f4', '#cdd3d9',
     ],
   ];
@@ -389,16 +388,18 @@ export function seedDatabase() {
       'black-tortoises': 'Team D',
     };
 
-    const titleEn = m.isCaptain
-      ? 'Captain Candidate · Team TBD'
-      : m.rosterType === 'Non-counting' && m.teamId
-        ? `${teamLabelEn[m.teamId]} · Non-counting`
-        : '';
-    const titleKr = m.isCaptain
-      ? '2027 캡틴 후보 · 팀 미정'
-      : m.rosterType === 'Non-counting' && m.teamId
-        ? `${teamLabelKr[m.teamId]} · 예비(Non-counting)`
-        : '';
+    const titleEn =
+      m.isCaptain && m.teamId
+        ? `${teamLabelEn[m.teamId]} Captain`
+        : m.rosterType === 'Non-counting' && m.teamId
+          ? `${teamLabelEn[m.teamId]} · Non-counting`
+          : '';
+    const titleKr =
+      m.isCaptain && m.teamId
+        ? `${teamLabelKr[m.teamId]} 캡틴`
+        : m.rosterType === 'Non-counting' && m.teamId
+          ? `${teamLabelKr[m.teamId]} · 예비(Non-counting)`
+          : '';
 
     const joinedYear = rank <= 16 ? 2022 : rank <= 32 ? 2023 : rank <= 42 ? 2024 : 2025;
     const ghinNo = String(10482000 + 1001 + i);
@@ -772,8 +773,8 @@ export function seedDatabase() {
     // 3기 (2021~2022)
     [
       'ldr-3-1', 3, '3rd Executive Board', '제3기 운영진', '2021–2022', 1,
-      'President', '회장', 'Eric Lee', 'Eric Lee', null,
-      makeMemberPortrait('EL', '#9b7427', '#0e2847', '#f5ecd8', '#fbf7ec', '#ecc1a1', 1, false, true),
+      'President', '회장', 'Eric Lee', 'Eric Lee', 'red-phoenix',
+      makeMemberPortrait('EL', '#9b1c22', '#ffffff', '#f6dcdc', '#fcf0f0', '#ecc1a1', 1, false, true),
       'Kept OCGB thriving with passion, consistency, and unforgettable OC rounds.',
       '열정과 꾸준함으로 OCGB의 전성기를 열어갔습니다.',
       'Led the 3rd Executive Board across 2021–2022, expanding regular monthly tournaments.',
@@ -924,7 +925,7 @@ export function seedDatabase() {
       'post-notice-1', 'notice',
       '[공지] 2027 시즌 개막전 Talega Golf Club 안내 (1/16 토 오전 11:40)',
       '안녕하세요, OCGB(OC골프방) 2027 시즌 운영진입니다.\n\n드디어 2027 시즌 첫 대회가 2027년 1월 16일(토) 오전 11시 40분 Talega Golf Club (San Clemente)에서 열립니다.\n\n• 체크인 & 워밍업: 오전 11:00\n• 첫 티오프: 오전 11:40 정각\n• 드레스 코드: 각 팀 공식 로고 폴로셔츠 권장\n• 2027 시즌 후원해 주신 Jay Kim, Kiho Choi, Steve Yang, Heeyoung Na 회원님께 진심으로 감사드립니다!\n\nSchedule 탭에서 RSVP를 꼭 체크해 주시기 바랍니다!',
-      'ilam-park', 'Ilam Park', null, null, null, '/assets/pelican-hill-card.jpg', 1, 0, 84, '2027-01-05T15:00:00.000Z',
+      'ilam-park', 'Ilam Park', 'black-tortoises', null, null, '/assets/pelican-hill-card.jpg', 1, 0, 84, '2027-01-05T15:00:00.000Z',
     ],
   ];
 
