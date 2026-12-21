@@ -160,6 +160,13 @@ export const App: React.FC = () => {
     setSelectedMember(member);
   };
 
+  const handleOpenClubBoard = (postId?: string) => {
+    setBoardSection('club');
+    setBoardInitialPostId(postId ?? null);
+    setActiveTab('board');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleOpenNewsSection = (postId?: string) => {
     setBoardSection('news');
     setBoardInitialPostId(postId ?? null);
@@ -233,6 +240,7 @@ export const App: React.FC = () => {
   };
 
   const activeTournament = tournaments.find((t) => t.id === activeTournamentId) ?? null;
+  const clubPosts = posts.filter((p) => !p.isAutoNews);
   const latestNews = posts.filter((p) => p.category === 'golf_news');
   const tr = TRANSLATIONS[lang];
 
@@ -279,12 +287,14 @@ export const App: React.FC = () => {
               members={members}
               tournaments={tournaments}
               photos={photos}
+              clubPosts={clubPosts}
               latestNews={latestNews}
               proLeaderboards={proLeaderboards}
               onNavigate={handleNavigate}
               onSelectTeam={handleSelectTeam}
               onOpenTournament={(t) => setActiveTournamentId(t.id)}
               onSelectMember={handleSelectMember}
+              onOpenClubBoard={handleOpenClubBoard}
               onOpenNewsSection={handleOpenNewsSection}
               onOpenTourLeaderboard={handleOpenTourLeaderboard}
               onOpenGalleryPhoto={handleOpenGalleryPhoto}
