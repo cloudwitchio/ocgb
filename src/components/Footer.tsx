@@ -76,9 +76,27 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/50">
-          <p>&copy; 2027 OCGB Korean Golf League — Orange County, CA. All rights reserved.</p>
-          <p>White Tigers (백호) &bull; Blue Dragons (청룡) &bull; Red Phoenix (주작) &bull; Black Tortoises (현무)</p>
+        <div className="mt-4 flex flex-col lg:flex-row items-center justify-between gap-2.5 text-[11px] text-white/55">
+          <div className="flex flex-col sm:flex-row items-center gap-1.5 sm:gap-2.5 text-center sm:text-left">
+            <p>&copy; 2027 OCGB Korean Golf League — Orange County, CA. All rights reserved.</p>
+            <span className="hidden sm:inline text-white/25">|</span>
+            <p className="text-white/75 font-semibold">
+              {lang === 'kr' ? (
+                <>
+                  개발 및 운영 관리:{' '}
+                  <span className="text-[#e2c685] font-extrabold tracking-wide">Cloudwitch</span>
+                </>
+              ) : (
+                <>
+                  Developed &amp; Managed by{' '}
+                  <span className="text-[#e2c685] font-extrabold tracking-wide">Cloudwitch</span>
+                </>
+              )}
+            </p>
+          </div>
+          <p className="text-white/50 text-center lg:text-right">
+            White Tigers (백호) &bull; Blue Dragons (청룡) &bull; Red Phoenix (주작) &bull; Black Tortoises (현무)
+          </p>
         </div>
       </div>
     </footer>
