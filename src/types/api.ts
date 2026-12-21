@@ -151,12 +151,68 @@ export interface GalleryPhoto {
   album: string;
   eventDate: string;
   imageUrl: string;
+  images?: string[];
   photographer: string;
   uploaderId?: string | null;
   canDelete?: boolean;
   likesCount: number;
   likedByMe: boolean;
   comments: GalleryComment[];
+}
+
+export type PostContentBlock =
+  | { type: 'text'; text: string }
+  | { type: 'image'; url: string; caption?: string };
+
+export function serializeRichPostBlocks(blocks: PostContentBlock[]): string {
+  const cleaned = blocks.filter((b) =>
+    b.type === 'text' ? b.text.trim().length > 0 : Boolean(b.url),
+  );
+  const hasImages = cleaned.some((b) => b.type === 'image');
+  if (!hasImages) {
+    return cleaned
+      .map((b) => (b.type === 'text' ? b.text.trim() : ''))
+      .filter(Boolean)
+      .join('\n\n');
+  }
+  return JSON.stringify({ __ocgbBlocks: 1, blocks: cleaned });
+}
+
+export function parseRichPostBlocks(content: string): PostContentBlock[] {
+  const raw = (content ?? '').trim();
+  if (raw.startsWith('{"__ocgbBlocks":')) {
+    try {
+      const parsed = JSON.parse(raw) as { __ocgbBlocks?: number; blocks?: PostContentBlock[] };
+      if (Array.isArray(parsed.blocks) && parsed.blocks.length > 0) {
+        return parsed.blocks;
+      }
+    } catch {
+      // fall back to plain text paragraphs
+    }
+  }
+  return raw
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((text) => ({ type: 'text' as const, text }));
+}
+
+export function extractPlainTextFromContent(content: string): string {
+  return parseRichPostBlocks(content)
+    .map((b) => (b.type === 'text' ? b.text : b.caption || ''))
+    .filter(Boolean)
+    .join(' ');
+}
+
+export function extractFirstImageFromContent(content: string): string | null {
+  for (const b of parseRichPostBlocks(content)) {
+    if (b.type === 'image' && b.url) return b.url;
+  }
+  return null;
+}
+
+export function countImagesInContent(content: string): number {
+  return parseRichPostBlocks(content).filter((b) => b.type === 'image' && Boolean(b.url)).length;
 }
 
 export interface LeadershipMember {
@@ -231,6 +287,7 @@ export interface BoardPost {
   sourceName: string | null;
   sourceUrl: string | null;
   imageUrl: string | null;
+  canDelete?: boolean;
   isPinned: boolean;
   isAutoNews: boolean;
   views: number;
@@ -307,7 +364,12 @@ function normalizeTournament(t: Tournament): Tournament {
 }
 
 function normalizePhoto(p: GalleryPhoto): GalleryPhoto {
-  return { ...p, imageUrl: assetUrl(p.imageUrl) };
+  const main = assetUrl(p.imageUrl);
+  const imgs =
+    Array.isArray(p.images) && p.images.length > 0
+      ? p.images.map((u) => assetUrl(u))
+      : [main];
+  return { ...p, imageUrl: imgs[0] || main, images: imgs };
 }
 
 function normalizePost(p: BoardPost): BoardPost {
@@ -748,16 +810,17 @@ async function saveCloudGalleryPhotoRow(
   title: string,
   caption: string,
   album: string,
-  imageUrl: string,
+  images: string[],
 ): Promise<GalleryPhoto> {
   const id = `gal-u-${Date.now().toString(36)}`;
   const nowIso = new Date().toISOString();
   const eventDate = nowIso.slice(0, 10);
+  const imageUrl = images[0] || '';
   const { error } = await supabase.from('ocgb_board_posts').insert({
     id,
     category: GALLERY_POST_CATEGORY,
     title,
-    content: JSON.stringify({ caption, album, imageUrl, eventDate }),
+    content: JSON.stringify({ caption, album, imageUrl, images, eventDate }),
     author_id: authUserId,
     author_name: me.name,
     author_team_id: me.teamId,
@@ -775,6 +838,7 @@ async function saveCloudGalleryPhotoRow(
     album,
     eventDate,
     imageUrl,
+    images,
     photographer: me.name,
     uploaderId: authUserId,
     canDelete: true,
@@ -1879,14 +1943,25 @@ export const api = {
             published_at: string;
           }[]) {
             if (existingIds.has(row.id)) continue;
-            let meta: { caption?: string; album?: string; imageUrl?: string; eventDate?: string } =
-              {};
+            let meta: {
+              caption?: string;
+              album?: string;
+              imageUrl?: string;
+              images?: string[];
+              eventDate?: string;
+            } = {};
             try {
               meta = JSON.parse(row.content || '{}') as typeof meta;
             } catch {
               meta = { caption: row.content };
             }
-            if (!meta.imageUrl) continue;
+            const imgs =
+              Array.isArray(meta.images) && meta.images.length > 0
+                ? meta.images.filter(Boolean)
+                : meta.imageUrl
+                  ? [meta.imageUrl]
+                  : [];
+            if (imgs.length === 0) continue;
             const normAlbum = meta.album === 'tournament' ? 'tournament' : 'free';
             cloudPhotos.push(
               normalizePhoto({
@@ -1897,7 +1972,8 @@ export const api = {
                 captionKr: meta.caption ?? '',
                 album: normAlbum,
                 eventDate: meta.eventDate || (row.published_at || '').slice(0, 10),
-                imageUrl: meta.imageUrl,
+                imageUrl: imgs[0],
+                images: imgs,
                 photographer: row.author_name || 'OCGB Member',
                 uploaderId: row.author_id,
                 canDelete: Boolean(myUid && row.author_id && row.author_id === myUid),
@@ -1967,18 +2043,53 @@ export const api = {
     return photos;
   },
 
-  uploadGalleryPhoto: async (fd: FormData) => {
+  uploadInlineImage: async (file: File, maxDbBytes = 650_000): Promise<string> => {
+    const prepared = await prepareOriginalImage(file);
+    if (isSupabaseConfigured) {
+      const { data: sess } = await supabase.auth.getSession();
+      const authUser = sess.session?.user;
+      if (authUser) {
+        try {
+          const storagePath = `${authUser.id}/post-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${prepared.ext}`;
+          const { error: upErr } = await supabase.storage
+            .from('ocgb-avatars')
+            .upload(storagePath, prepared.blob, { upsert: false, contentType: prepared.mime });
+          if (!upErr) {
+            const { data: pub } = supabase.storage.from('ocgb-avatars').getPublicUrl(storagePath);
+            if (pub?.publicUrl) return pub.publicUrl;
+          }
+        } catch {
+          // Fallback to bounded HD JPEG below
+        }
+      }
+    }
+    return prepared.dataUrl.length <= maxDbBytes
+      ? prepared.dataUrl
+      : await encodeBoundedHdJpeg(file, maxDbBytes, 1400);
+  },
+
+  uploadGalleryPhoto: async (
+    fd: FormData,
+    onProgress?: (done: number, total: number) => void,
+  ) => {
     if ((await detectMode()) === 'backend') {
       const p = await request<GalleryPhoto>('/api/gallery', { method: 'POST', body: fd });
       return normalizePhoto(p);
     }
     const store = await loadStaticStore();
-    const file = fd.get('image') as File | null;
+    const rawMulti = fd.getAll('images').filter((v): v is File => v instanceof File && v.size > 0);
+    const singleFile = fd.get('image');
+    const files: File[] =
+      rawMulti.length > 0
+        ? rawMulti
+        : singleFile instanceof File && singleFile.size > 0
+          ? [singleFile]
+          : [];
     const title = String(fd.get('title') ?? '').trim();
     const caption = String(fd.get('caption') ?? '').trim();
     const rawAlbum = String(fd.get('album') ?? 'tournament');
     const album = rawAlbum === 'tournament' ? 'tournament' : 'free';
-    if (!file || !title) throw new Error('Title and image file are required.');
+    if (files.length === 0 || !title) throw new Error('Title and at least one image file are required.');
 
     if (isSupabaseConfigured) {
       const { data: sess } = await supabase.auth.getSession();
@@ -1990,40 +2101,50 @@ export const api = {
       const mergedMembers = await mergeCloudProfiles(store.members);
       const me = resolveSupabaseMember(authUser, { ...store, members: mergedMembers });
 
-      // 1. Preserve 100% original dimensions & resolution (PNG auto-converted to HD JPEG at original size)
-      const prepared = await prepareOriginalImage(file);
-      let imageUrl = '';
-      try {
-        const storagePath = `${authUser.id}/gallery-${Date.now()}.${prepared.ext}`;
-        const { error: upErr } = await supabase.storage
-          .from('ocgb-avatars')
-          .upload(storagePath, prepared.blob, { upsert: false, contentType: prepared.mime });
+      // Total DB fallback payload budget safely split across all selected photos so multi-photo uploads never hit HTTP 413
+      const perPhotoDbBudget = Math.max(
+        260_000,
+        Math.floor(2_100_000 / Math.max(1, files.length)),
+      );
+      const startDim = files.length === 1 ? 1920 : files.length <= 4 ? 1400 : 1200;
 
-        if (!upErr) {
-          const { data: pub } = supabase.storage.from('ocgb-avatars').getPublicUrl(storagePath);
-          if (pub?.publicUrl) imageUrl = pub.publicUrl;
-        } else {
-          console.warn('[OCGB Gallery Storage Upload]', upErr.message);
+      const urls: string[] = [];
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const prepared = await prepareOriginalImage(file);
+        let url = '';
+        try {
+          const storagePath = `${authUser.id}/gallery-${Date.now()}-${i}.${prepared.ext}`;
+          const { error: upErr } = await supabase.storage
+            .from('ocgb-avatars')
+            .upload(storagePath, prepared.blob, { upsert: false, contentType: prepared.mime });
+          if (!upErr) {
+            const { data: pub } = supabase.storage.from('ocgb-avatars').getPublicUrl(storagePath);
+            if (pub?.publicUrl) url = pub.publicUrl;
+          }
+        } catch {
+          // fallback below
         }
-      } catch (err) {
-        console.warn('[OCGB Gallery Storage Error]', err);
+        if (!url) {
+          url =
+            prepared.dataUrl.length <= perPhotoDbBudget
+              ? prepared.dataUrl
+              : await encodeBoundedHdJpeg(file, perPhotoDbBudget, startDim);
+        }
+        urls.push(url);
+        onProgress?.(i + 1, files.length);
       }
 
-      // 2. Fallback: save 100% original-resolution image directly in Supabase DB when <= 1.8MB,
-      // or smoothly fit to Full HD JPEG so huge 10MB+ phone photos never fail with HTTP 413!
-      if (!imageUrl) {
-        imageUrl =
-          prepared.dataUrl.length <= 1_800_000
-            ? prepared.dataUrl
-            : await encodeBoundedHdJpeg(file, 1_800_000, 1920);
-      }
-
-      return await saveCloudGalleryPhotoRow(authUser.id, me, title, caption, album, imageUrl);
+      return await saveCloudGalleryPhotoRow(authUser.id, me, title, caption, album, urls);
     }
 
     const uid = getStaticUserId();
     const me = store.members.find((m) => m.id === uid);
-    const dataUrl = await fileToDataUrl(file);
+    const urls: string[] = [];
+    for (let i = 0; i < files.length; i++) {
+      urls.push(await fileToDataUrl(files[i]));
+      onProgress?.(i + 1, files.length);
+    }
     const photo: GalleryPhoto = {
       id: `gal-u-${Date.now().toString(36)}`,
       titleEn: title,
@@ -2032,7 +2153,8 @@ export const api = {
       captionKr: caption,
       album,
       eventDate: new Date().toISOString().slice(0, 10),
-      imageUrl: dataUrl,
+      imageUrl: urls[0],
+      images: urls,
       photographer: me?.name ?? 'OCGB Member',
       likesCount: 0,
       likedByMe: false,
@@ -2230,8 +2352,9 @@ export const api = {
     let posts = store.board.posts.map(normalizePost);
     if (isSupabaseConfigured) {
       try {
-        const [{ data: cloudPosts, error: pErr }, { data: cloudComments, error: cErr }] =
+        const [{ data: sess }, { data: cloudPosts, error: pErr }, { data: cloudComments, error: cErr }] =
           await Promise.all([
+            supabase.auth.getSession(),
             supabase
               .from('ocgb_board_posts')
               .select('*')
@@ -2242,6 +2365,7 @@ export const api = {
               .select('*')
               .order('created_at', { ascending: true }),
           ]);
+        const myUid = sess.session?.user?.id ?? '';
         if (!pErr && Array.isArray(cloudPosts) && cloudPosts.length > 0) {
           const existingIds = new Set(posts.map((p) => p.id));
           const extraPosts: BoardPost[] = (
@@ -2268,7 +2392,8 @@ export const api = {
                 authorTeamId: cp.author_team_id,
                 sourceName: null,
                 sourceUrl: null,
-                imageUrl: null,
+                imageUrl: extractFirstImageFromContent(cp.content),
+                canDelete: Boolean(myUid && cp.author_id && cp.author_id === myUid),
                 isPinned: false,
                 isAutoNews: false,
                 views: 1,
@@ -2333,7 +2458,8 @@ export const api = {
       const { data } = await supabase.auth.getSession();
       if (data.session?.user) {
         authUserId = data.session.user.id;
-        me = resolveSupabaseMember(data.session.user, store);
+        const mergedMembers = await mergeCloudProfiles(store.members);
+        me = resolveSupabaseMember(data.session.user, { ...store, members: mergedMembers });
       }
     } else {
       const uid = getStaticUserId();
@@ -2344,12 +2470,13 @@ export const api = {
       category: payload.category,
       title: payload.title,
       content: payload.content,
-      authorId: me?.id ?? null,
+      authorId: authUserId ?? me?.id ?? null,
       authorName: me?.name ?? 'OCGB Member',
       authorTeamId: me?.teamId ?? null,
       sourceName: null,
       sourceUrl: null,
-      imageUrl: null,
+      imageUrl: extractFirstImageFromContent(payload.content),
+      canDelete: true,
       isPinned: false,
       isAutoNews: false,
       views: 1,
@@ -2359,24 +2486,48 @@ export const api = {
       comments: [],
     };
     if (isSupabaseConfigured && authUserId) {
-      try {
-        await supabase.from('ocgb_board_posts').insert({
-          id: post.id,
-          category: post.category,
-          title: post.title,
-          content: post.content,
-          author_id: authUserId,
-          author_name: post.authorName,
-          author_team_id: post.authorTeamId,
-          published_at: post.publishedAt,
-        });
-      } catch {
-        // Optional cloud table not created yet
+      const { error } = await supabase.from('ocgb_board_posts').insert({
+        id: post.id,
+        category: post.category,
+        title: post.title,
+        content: post.content,
+        author_id: authUserId,
+        author_name: post.authorName,
+        author_team_id: post.authorTeamId,
+        published_at: post.publishedAt,
+      });
+      if (error) {
+        throw new Error(`게시글 저장 실패: ${error.message}`);
       }
     }
     store.board.posts.unshift(post);
     saveStaticStore(store);
     return normalizePost(post);
+  },
+
+  deleteBoardPost: async (postId: string) => {
+    if ((await detectMode()) === 'backend') {
+      return request<{ ok: boolean }>(`/api/board/${postId}`, { method: 'DELETE' });
+    }
+    const store = await loadStaticStore();
+    if (isSupabaseConfigured) {
+      const { data: sess } = await supabase.auth.getSession();
+      const authUser = sess.session?.user;
+      if (!authUser) throw new Error('Please sign in first.');
+      const { data, error } = await supabase
+        .from('ocgb_board_posts')
+        .delete()
+        .eq('id', postId)
+        .eq('author_id', authUser.id)
+        .select('id');
+      if (error) throw new Error(`게시글 삭제 실패: ${error.message}`);
+      if (!data || data.length === 0) {
+        throw new Error('본인이 작성한 게시글만 삭제할 수 있습니다.');
+      }
+    }
+    store.board.posts = store.board.posts.filter((p) => p.id !== postId);
+    saveStaticStore(store);
+    return { ok: true };
   },
 
   incrementPostView: async (postId: string) => {

@@ -17,7 +17,6 @@ const FOOTER_TABS: NavTab[] = [
   'leaderboard',
   'schedule',
   'results',
-  'gallery',
   'board',
 ];
 

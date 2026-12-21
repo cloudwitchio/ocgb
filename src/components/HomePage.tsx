@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Flag,
   Heart,
+  Images,
   MapPin,
   MessageCircle,
   Newspaper,
@@ -733,6 +734,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                       <span className="absolute top-2 left-2 px-2 py-0.5 rounded bg-[#0e2847]/85 text-white text-[10px] font-extrabold uppercase tracking-wider">
                         {albumLabel}
                       </span>
+                      {(photo.images?.length ?? 1) > 1 && (
+                        <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-extrabold">
+                          <Images className="w-3 h-3 text-[#f5dda4]" />
+                          <span>{photo.images?.length}</span>
+                        </span>
+                      )}
                     </div>
                     <div className="p-3 flex-1 flex flex-col justify-between">
                       <h4 className="text-[13.5px] font-extrabold text-[#0e2847] group-hover:text-[#9b1c22] transition-colors line-clamp-1">

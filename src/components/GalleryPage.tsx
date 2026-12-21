@@ -5,7 +5,9 @@ import {
   ChevronRight,
   ExternalLink,
   Heart,
+  Images,
   MessageCircle,
+  Plus,
   Send,
   Trash2,
   Upload,
@@ -18,6 +20,7 @@ interface GalleryPageProps {
   lang: Lang;
   photos: GalleryPhoto[];
   currentUser: Member | null;
+  embedded?: boolean;
   initialPhotoId?: string | null;
   onClearInitialPhoto?: () => void;
   onRefresh: () => Promise<void>;
@@ -26,11 +29,13 @@ interface GalleryPageProps {
 }
 
 const ALBUMS = ['all', 'tournament', 'free'] as const;
+const MAX_UPLOAD_FILES = 10;
 
 export const GalleryPage: React.FC<GalleryPageProps> = ({
   lang,
   photos,
   currentUser,
+  embedded = false,
   initialPhotoId,
   onClearInitialPhoto,
   onRefresh,
@@ -40,18 +45,20 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
   const tr = TRANSLATIONS[lang];
   const [album, setAlbum] = useState<(typeof ALBUMS)[number]>('all');
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [commentText, setCommentText] = useState('');
   const [submittingComment, setSubmittingComment] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // Upload form
+  // Multi-photo upload form
   const [title, setTitle] = useState('');
   const [caption, setCaption] = useState('');
   const [uploadAlbum, setUploadAlbum] = useState<'tournament' | 'free'>('tournament');
-  const [file, setFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
   const [uploadErr, setUploadErr] = useState('');
 
   const visiblePhotos = useMemo(() => {
@@ -65,21 +72,53 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
     const idx = photos.findIndex((p) => p.id === initialPhotoId);
     if (idx !== -1) {
       setActiveIndex(idx);
+      setActiveSlideIndex(0);
     }
     onClearInitialPhoto?.();
   }, [initialPhotoId, photos, onClearInitialPhoto]);
 
   useEffect(() => {
-    if (!file) {
-      setPreviewUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    const urls = selectedFiles.map((f) => URL.createObjectURL(f));
+    setPreviewUrls(urls);
+    return () => {
+      urls.forEach((u) => URL.revokeObjectURL(u));
+    };
+  }, [selectedFiles]);
 
   const activePhoto = activeIndex !== null ? visiblePhotos[activeIndex] ?? null : null;
+  const activeImages = useMemo(() => {
+    if (!activePhoto) return [];
+    if (Array.isArray(activePhoto.images) && activePhoto.images.length > 0) {
+      return activePhoto.images;
+    }
+    return [activePhoto.imageUrl];
+  }, [activePhoto]);
+
+  const safeSlideIndex = Math.min(activeSlideIndex, Math.max(0, activeImages.length - 1));
+  const currentSlideUrl = activeImages[safeSlideIndex] ?? activePhoto?.imageUrl ?? '';
+
+  const openPhoto = (idx: number) => {
+    setActiveIndex(idx);
+    setActiveSlideIndex(0);
+  };
+
+  const handleStepLightbox = (dir: -1 | 1) => {
+    if (!activePhoto || activeIndex === null) return;
+    const nextSlide = safeSlideIndex + dir;
+    if (nextSlide >= 0 && nextSlide < activeImages.length) {
+      setActiveSlideIndex(nextSlide);
+      return;
+    }
+    if (visiblePhotos.length > 1) {
+      const nextPhotoIdx = (activeIndex + dir + visiblePhotos.length) % visiblePhotos.length;
+      const nextPhoto = visiblePhotos[nextPhotoIdx];
+      const nextImgs = nextPhoto?.images?.length ? nextPhoto.images : [nextPhoto.imageUrl];
+      setActiveIndex(nextPhotoIdx);
+      setActiveSlideIndex(dir === -1 ? nextImgs.length - 1 : 0);
+    } else if (activeImages.length > 1) {
+      setActiveSlideIndex((nextSlide + activeImages.length) % activeImages.length);
+    }
+  };
 
   const openOriginalInNewTab = (src: string) => {
     if (!src) return;
@@ -99,6 +138,28 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
       }
     }
     window.open(src, '_blank', 'noopener,noreferrer');
+  };
+
+  const handleAddFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const incoming = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    if (incoming.length === 0) return;
+    setUploadErr('');
+    setSelectedFiles((prev) => {
+      const merged = [...prev, ...incoming].slice(0, MAX_UPLOAD_FILES);
+      if (prev.length + incoming.length > MAX_UPLOAD_FILES) {
+        setUploadErr(
+          lang === 'kr'
+            ? `한 번에 최대 ${MAX_UPLOAD_FILES}장까지 업로드할 수 있습니다.`
+            : `Up to ${MAX_UPLOAD_FILES} photos per upload.`,
+        );
+      }
+      return merged;
+    });
+  };
+
+  const handleRemoveFile = (removeIdx: number) => {
+    setSelectedFiles((prev) => prev.filter((_, idx) => idx !== removeIdx));
   };
 
   const handleLike = async (photo: GalleryPhoto) => {
@@ -157,71 +218,99 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file || !title.trim()) {
-      setUploadErr(lang === 'kr' ? '제목과 사진 파일을 선택해 주세요.' : 'Please add a title and photo.');
+    if (selectedFiles.length === 0 || !title.trim()) {
+      setUploadErr(
+        lang === 'kr'
+          ? '제목과 사진 파일(1장 이상)을 선택해 주세요.'
+          : 'Please add a title and at least one photo.',
+      );
       return;
     }
     setUploading(true);
+    setUploadProgress({ done: 0, total: selectedFiles.length });
     setUploadErr('');
     try {
       const fd = new FormData();
       fd.append('title', title.trim());
       fd.append('caption', caption.trim());
       fd.append('album', uploadAlbum);
-      fd.append('image', file);
-      await api.uploadGalleryPhoto(fd);
+      for (const f of selectedFiles) {
+        fd.append('images', f);
+      }
+      await api.uploadGalleryPhoto(fd, (done, total) => setUploadProgress({ done, total }));
+      const uploadedCount = selectedFiles.length;
       setTitle('');
       setCaption('');
-      setFile(null);
+      setSelectedFiles([]);
       setUploadOpen(false);
       await onRefresh();
-      onNotify(lang === 'kr' ? '갤러리에 사진이 등록되었습니다!' : 'Photo uploaded to gallery!');
+      onNotify(
+        lang === 'kr'
+          ? `갤러리에 사진 ${uploadedCount}장이 등록되었습니다!`
+          : `${uploadedCount} photo${uploadedCount > 1 ? 's' : ''} uploaded to gallery!`,
+      );
     } catch (err) {
       setUploadErr(err instanceof Error ? err.message : 'Upload failed');
     } finally {
       setUploading(false);
+      setUploadProgress(null);
     }
   };
 
   return (
-    <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28">
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-        <div>
-          <span className="block w-9 h-[3px] bg-[#9b1c22] rounded-full mb-2" />
-          <h1 className="font-editorial italic font-extrabold text-3xl sm:text-4xl text-[#0e2847]">
-            {tr.gallery.title}
-          </h1>
-          <p className="text-sm text-[#39506a] mt-1 font-medium max-w-2xl">
-            {tr.gallery.subtitle}
-          </p>
+    <div className={embedded ? '' : 'max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28'}>
+      {!embedded && (
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <span className="block w-9 h-[3px] bg-[#9b1c22] rounded-full mb-2" />
+            <h1 className="font-editorial italic font-extrabold text-3xl sm:text-4xl text-[#0e2847]">
+              {tr.gallery.title}
+            </h1>
+            <p className="text-sm text-[#39506a] mt-1 font-medium max-w-2xl">
+              {tr.gallery.subtitle}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => (currentUser ? setUploadOpen(true) : onRequireLogin())}
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#9b1c22] hover:bg-[#82151a] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
+          >
+            <Upload className="w-4 h-4" />
+            <span>{tr.gallery.uploadBtn}</span>
+          </button>
+        </div>
+      )}
+
+      {/* Album Filter Tabs + Embedded Upload Button */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div className="flex flex-wrap gap-2">
+          {ALBUMS.map((alb) => (
+            <button
+              key={alb}
+              type="button"
+              onClick={() => setAlbum(alb)}
+              className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-extrabold transition-colors cursor-pointer ${
+                album === alb
+                  ? 'bg-[#0e2847] text-white'
+                  : 'bg-white border border-[#d6ccb9] text-[#28405c] hover:border-[#0e2847]'
+              }`}
+            >
+              {tr.gallery.albums[alb]}
+            </button>
+          ))}
         </div>
 
-        <button
-          type="button"
-          onClick={() => (currentUser ? setUploadOpen(true) : onRequireLogin())}
-          className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#9b1c22] hover:bg-[#82151a] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
-        >
-          <Upload className="w-4 h-4" />
-          <span>{tr.gallery.uploadBtn}</span>
-        </button>
-      </div>
-
-      {/* Album Filter Tabs */}
-      <div className="flex flex-wrap gap-2 mb-6">
-        {ALBUMS.map((alb) => (
+        {embedded && (
           <button
-            key={alb}
             type="button"
-            onClick={() => setAlbum(alb)}
-            className={`min-h-[40px] px-4 py-1.5 rounded-full text-xs font-extrabold transition-colors cursor-pointer ${
-              album === alb
-                ? 'bg-[#0e2847] text-white'
-                : 'bg-white border border-[#d6ccb9] text-[#28405c] hover:border-[#0e2847]'
-            }`}
+            onClick={() => (currentUser ? setUploadOpen(true) : onRequireLogin())}
+            className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#9b1c22] hover:bg-[#82151a] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer"
           >
-            {tr.gallery.albums[alb]}
+            <Upload className="w-4 h-4" />
+            <span>{lang === 'kr' ? '사진 여러 장 올리기' : 'Upload Photos'}</span>
           </button>
-        ))}
+        )}
       </div>
 
       {/* Photo Grid */}
@@ -235,81 +324,90 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
           </p>
         </div>
       ) : (
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {visiblePhotos.map((photo, idx) => (
-          <div
-            key={photo.id}
-            className="ocgb-card rounded-[11px] overflow-hidden flex flex-col group"
-          >
-            <button
-              type="button"
-              onClick={() => setActiveIndex(idx)}
-              className="relative aspect-[4/3] overflow-hidden bg-[#0d1929] cursor-pointer flex items-center justify-center w-full"
-            >
-              <img
-                src={photo.imageUrl}
-                alt={lang === 'kr' ? photo.titleKr : photo.titleEn}
-                className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
-              />
-              <span className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#0e2847]/85 text-white text-[10px] font-extrabold uppercase tracking-wider">
-                {tr.gallery.albums[photo.album as keyof typeof tr.gallery.albums] ?? photo.album}
-              </span>
-            </button>
-
-            <div className="p-4 flex-1 flex flex-col justify-between">
-              <div>
-                <h3 className="font-bold text-base text-[#0e2847] leading-snug">
-                  {lang === 'kr' ? photo.titleKr : photo.titleEn}
-                </h3>
-                <p className="mt-1 text-xs text-[#4b6078] line-clamp-2 leading-relaxed">
-                  {lang === 'kr' ? photo.captionKr : photo.captionEn}
-                </p>
-              </div>
-
-              <div className="mt-4 pt-3 border-t border-[#eae2d3] flex items-center justify-between text-xs">
-                <span className="text-[#5e7186] font-semibold">
-                  {photo.eventDate} &middot; {photo.photographer}
-                </span>
-
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => handleLike(photo)}
-                    className={`inline-flex items-center gap-1 font-bold cursor-pointer ${
-                      photo.likedByMe ? 'text-[#9b1c22]' : 'text-[#485f78] hover:text-[#9b1c22]'
-                    }`}
-                  >
-                    <Heart className={`w-4 h-4 ${photo.likedByMe ? 'fill-current' : ''}`} />
-                    <span>{photo.likesCount}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveIndex(idx)}
-                    className="inline-flex items-center gap-1 font-bold text-[#485f78] hover:text-[#0e2847] cursor-pointer"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>{photo.comments.length}</span>
-                  </button>
-                  {photo.canDelete && (
-                    <button
-                      type="button"
-                      disabled={deletingId === photo.id}
-                      onClick={() => handleDelete(photo)}
-                      title={lang === 'kr' ? '내 사진 삭제' : 'Delete my photo'}
-                      className="inline-flex items-center gap-1 font-bold text-[#9b1c22]/80 hover:text-[#9b1c22] disabled:opacity-40 cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {visiblePhotos.map((photo, idx) => {
+            const count = photo.images?.length ?? 1;
+            return (
+              <div
+                key={photo.id}
+                className="ocgb-card rounded-[11px] overflow-hidden flex flex-col group"
+              >
+                <button
+                  type="button"
+                  onClick={() => openPhoto(idx)}
+                  className="relative aspect-[4/3] overflow-hidden bg-[#0d1929] cursor-pointer flex items-center justify-center w-full"
+                >
+                  <img
+                    src={photo.imageUrl}
+                    alt={lang === 'kr' ? photo.titleKr : photo.titleEn}
+                    className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded bg-[#0e2847]/85 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                    {tr.gallery.albums[photo.album as keyof typeof tr.gallery.albums] ?? photo.album}
+                  </span>
+                  {count > 1 && (
+                    <span className="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/70 text-white text-[11px] font-extrabold backdrop-blur-xs">
+                      <Images className="w-3.5 h-3.5 text-[#f5dda4]" />
+                      <span>{count}</span>
+                    </span>
                   )}
+                </button>
+
+                <div className="p-4 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="font-bold text-base text-[#0e2847] leading-snug">
+                      {lang === 'kr' ? photo.titleKr : photo.titleEn}
+                    </h3>
+                    <p className="mt-1 text-xs text-[#4b6078] line-clamp-2 leading-relaxed">
+                      {lang === 'kr' ? photo.captionKr : photo.captionEn}
+                    </p>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-[#eae2d3] flex items-center justify-between text-xs">
+                    <span className="text-[#5e7186] font-semibold">
+                      {photo.eventDate} &middot; {photo.photographer}
+                    </span>
+
+                    <div className="flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleLike(photo)}
+                        className={`inline-flex items-center gap-1 font-bold cursor-pointer ${
+                          photo.likedByMe ? 'text-[#9b1c22]' : 'text-[#485f78] hover:text-[#9b1c22]'
+                        }`}
+                      >
+                        <Heart className={`w-4 h-4 ${photo.likedByMe ? 'fill-current' : ''}`} />
+                        <span>{photo.likesCount}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openPhoto(idx)}
+                        className="inline-flex items-center gap-1 font-bold text-[#485f78] hover:text-[#0e2847] cursor-pointer"
+                      >
+                        <MessageCircle className="w-4 h-4" />
+                        <span>{photo.comments.length}</span>
+                      </button>
+                      {photo.canDelete && (
+                        <button
+                          type="button"
+                          disabled={deletingId === photo.id}
+                          onClick={() => handleDelete(photo)}
+                          title={lang === 'kr' ? '내 사진 삭제' : 'Delete my photo'}
+                          className="inline-flex items-center gap-1 font-bold text-[#9b1c22]/80 hover:text-[#9b1c22] disabled:opacity-40 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        ))}
-      </div>
+            );
+          })}
+        </div>
       )}
 
-      {/* Lightbox Modal */}
+      {/* Multi-Photo Lightbox Modal */}
       {activePhoto && activeIndex !== null && (
         <div
           className="fixed inset-0 z-50 bg-[#050e1a]/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
@@ -319,52 +417,80 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
             className="w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#fbf8f1] border border-[#d6ccb9] shadow-2xl grid grid-cols-1 lg:grid-cols-12"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Image Stage */}
-            <div className="lg:col-span-7 relative bg-[#081526] flex items-center justify-center min-h-[300px]">
-              <img
-                src={activePhoto.imageUrl}
-                alt={activePhoto.titleEn}
-                className="w-full h-full max-h-[80vh] object-contain"
-              />
-              <button
-                type="button"
-                onClick={() => openOriginalInNewTab(activePhoto.imageUrl)}
-                className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 hover:bg-black/85 text-white text-[11px] font-bold backdrop-blur-xs transition-colors cursor-pointer"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                <span>{lang === 'kr' ? '원본 크게 보기' : 'View Original'}</span>
-              </button>
-              {visiblePhotos.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setActiveIndex((activeIndex - 1 + visiblePhotos.length) % visiblePhotos.length)
-                    }
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center cursor-pointer"
-                    aria-label="Previous photo"
-                  >
-                    <ChevronLeft className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveIndex((activeIndex + 1) % visiblePhotos.length)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center cursor-pointer"
-                    aria-label="Next photo"
-                  >
-                    <ChevronRight className="w-5 h-5" />
-                  </button>
-                </>
+            {/* Image Stage + Thumbnail Strip */}
+            <div className="lg:col-span-7 bg-[#081526] flex flex-col justify-between min-h-[320px]">
+              <div className="relative flex-1 flex items-center justify-center min-h-[300px]">
+                <img
+                  src={currentSlideUrl}
+                  alt={activePhoto.titleEn}
+                  className="w-full h-full max-h-[72vh] object-contain"
+                />
+
+                {activeImages.length > 1 && (
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/65 text-white text-xs font-extrabold backdrop-blur-xs">
+                    {safeSlideIndex + 1} / {activeImages.length}
+                  </span>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => openOriginalInNewTab(currentSlideUrl)}
+                  className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/65 hover:bg-black/85 text-white text-[11px] font-bold backdrop-blur-xs transition-colors cursor-pointer"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>{lang === 'kr' ? '원본 크게 보기' : 'View Original'}</span>
+                </button>
+
+                {(visiblePhotos.length > 1 || activeImages.length > 1) && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleStepLightbox(-1)}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center cursor-pointer"
+                      aria-label="Previous photo"
+                    >
+                      <ChevronLeft className="w-5 h-5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleStepLightbox(1)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-black/75 text-white flex items-center justify-center cursor-pointer"
+                      aria-label="Next photo"
+                    >
+                      <ChevronRight className="w-5 h-5" />
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {activeImages.length > 1 && (
+                <div className="px-3 py-2.5 bg-[#050d18] border-t border-white/10 flex items-center gap-2 overflow-x-auto">
+                  {activeImages.map((imgUrl, sIdx) => (
+                    <button
+                      key={sIdx}
+                      type="button"
+                      onClick={() => setActiveSlideIndex(sIdx)}
+                      className={`w-14 h-14 rounded-md overflow-hidden border-2 shrink-0 bg-[#0d1929] cursor-pointer transition-all ${
+                        sIdx === safeSlideIndex
+                          ? 'border-[#e6c98a] opacity-100 scale-105'
+                          : 'border-transparent opacity-60 hover:opacity-90'
+                      }`}
+                    >
+                      <img src={imgUrl} alt="" className="w-full h-full object-cover" />
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
 
             {/* Sidebar Details & Comments */}
-            <div className="lg:col-span-5 p-5 flex flex-col justify-between max-h-[75vh]">
+            <div className="lg:col-span-5 p-5 flex flex-col justify-between max-h-[82vh]">
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wider text-[#9b1c22]">
-                      {activePhoto.eventDate} &bull; {tr.gallery.photographer} {activePhoto.photographer}
+                      {activePhoto.eventDate} &bull; {tr.gallery.photographer}{' '}
+                      {activePhoto.photographer}
                     </p>
                     <h3 className="font-editorial italic font-bold text-2xl text-[#0e2847] mt-1">
                       {lang === 'kr' ? activePhoto.titleKr : activePhoto.titleEn}
@@ -429,7 +555,10 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
               </div>
 
               {/* Add Comment */}
-              <form onSubmit={handleComment} className="mt-4 pt-3 border-t border-[#e4dccb] flex gap-2">
+              <form
+                onSubmit={handleComment}
+                className="mt-4 pt-3 border-t border-[#e4dccb] flex gap-2"
+              >
                 <input
                   type="text"
                   value={commentText}
@@ -451,21 +580,23 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
         </div>
       )}
 
-      {/* Upload Photo Modal */}
+      {/* Multi-Photo Upload Modal */}
       {uploadOpen && (
         <div
           className="fixed inset-0 z-50 bg-[#081629]/75 backdrop-blur-xs flex items-center justify-center p-4"
           onClick={() => setUploadOpen(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-[#fbf8f1] border border-[#d6ccb9] shadow-2xl overflow-hidden"
+            className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#fbf8f1] border border-[#d6ccb9] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="bg-[#0e2847] text-white px-6 py-4 flex items-center justify-between">
+            <div className="sticky top-0 z-10 bg-[#0e2847] text-white px-6 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Camera className="w-5 h-5 text-[#e6c98a]" />
+                <Images className="w-5 h-5 text-[#e6c98a]" />
                 <h3 className="font-condensed font-bold text-lg tracking-wider uppercase">
-                  {tr.gallery.uploadModalTitle}
+                  {lang === 'kr'
+                    ? '갤러리에 사진 올리기 (여러 장 선택 가능)'
+                    : 'Upload Photos to OCGB Gallery'}
                 </h3>
               </div>
               <button
@@ -492,6 +623,9 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
+                  placeholder={
+                    lang === 'kr' ? '예: 1월 Talega 개막전 라운드 사진' : 'e.g. Jan Talega Opener Photos'
+                  }
                   className="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847]"
                 />
               </div>
@@ -520,33 +654,76 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold uppercase text-[#334b66] mb-1">
-                  {tr.gallery.chooseFile}
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-bold uppercase text-[#334b66]">
+                    {lang === 'kr'
+                      ? `사진 선택 (최대 ${MAX_UPLOAD_FILES}장 · 여러 장 동시 선택 가능)`
+                      : `Choose Photos (Up to ${MAX_UPLOAD_FILES} photos at once)`}
+                  </label>
+                  <span className="text-xs font-extrabold text-[#9b1c22]">
+                    {selectedFiles.length} / {MAX_UPLOAD_FILES}
+                  </span>
+                </div>
+
+                <label className="w-full min-h-[46px] rounded-xl border-2 border-dashed border-[#0e2847]/35 bg-white hover:border-[#9b1c22] hover:bg-[#fffaf5] text-[#0e2847] text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-colors px-4 py-2.5">
+                  <Plus className="w-4 h-4 text-[#9b1c22]" />
+                  <span>
+                    {selectedFiles.length === 0
+                      ? lang === 'kr'
+                        ? '사진 파일 선택하기 (여러 장 선택 가능)'
+                        : 'Select Photos (Multiple Allowed)'
+                      : lang === 'kr'
+                        ? '사진 더 추가하기'
+                        : 'Add More Photos'}
+                  </span>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    onChange={handleAddFiles}
+                    className="hidden"
+                  />
                 </label>
-                <input
-                  type="file"
-                  required
-                  accept="image/*"
-                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                  className="w-full text-sm text-[#0e2847] file:mr-3 file:py-2 file:px-4 file:rounded-md file:border-0 file:bg-[#0e2847] file:text-white file:text-xs file:font-bold hover:file:bg-[#193a63] cursor-pointer"
-                />
-                {previewUrl && (
-                  <div className="mt-2.5 rounded-lg overflow-hidden border border-[#d6ccb9] bg-[#0e2847]/5 max-h-48 flex items-center justify-center">
-                    <img
-                      src={previewUrl}
-                      alt="Preview"
-                      className="max-h-48 w-full object-contain"
-                    />
+
+                {previewUrls.length > 0 && (
+                  <div className="mt-3 grid grid-cols-3 sm:grid-cols-4 gap-2">
+                    {previewUrls.map((url, idx) => (
+                      <div
+                        key={url}
+                        className="relative aspect-square rounded-lg overflow-hidden border border-[#d6ccb9] bg-[#0d1929]"
+                      >
+                        <img src={url} alt="" className="w-full h-full object-contain" />
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveFile(idx)}
+                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 hover:bg-[#9b1c22] text-white flex items-center justify-center cursor-pointer"
+                          aria-label="Remove photo"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                        <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/65 text-white text-[9px] font-bold">
+                          {idx + 1}
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
 
               <button
                 type="submit"
-                disabled={uploading}
-                className="w-full min-h-[46px] rounded-lg bg-[#9b1c22] hover:bg-[#82151a] text-white text-sm font-bold cursor-pointer"
+                disabled={uploading || selectedFiles.length === 0}
+                className="w-full min-h-[46px] rounded-lg bg-[#9b1c22] hover:bg-[#82151a] disabled:opacity-50 text-white text-sm font-bold cursor-pointer"
               >
-                {uploading ? '...' : tr.gallery.submitUpload}
+                {uploading
+                  ? uploadProgress
+                    ? lang === 'kr'
+                      ? `사진 업로드 중... (${uploadProgress.done}/${uploadProgress.total})`
+                      : `Uploading photos... (${uploadProgress.done}/${uploadProgress.total})`
+                    : '...'
+                  : lang === 'kr'
+                    ? `갤러리 등록 (${selectedFiles.length}장)`
+                    : `Upload to Gallery (${selectedFiles.length})`}
               </button>
             </form>
           </div>

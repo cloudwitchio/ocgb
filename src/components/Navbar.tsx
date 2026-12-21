@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import {
-  Camera,
   Globe,
   Home,
   LogOut,
   Menu,
-  Newspaper,
+  MessageSquare,
+  Shield,
   Trophy,
   User,
   Users,
@@ -37,7 +37,6 @@ const ALL_TABS: NavTab[] = [
   'leaderboard',
   'schedule',
   'results',
-  'gallery',
   'board',
 ];
 
@@ -267,8 +266,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             { id: 'home' as NavTab, icon: Home, label: t.mobileNav.home },
             { id: 'leaderboard' as NavTab, icon: Trophy, label: t.mobileNav.leaderboard },
             { id: 'players' as NavTab, icon: Users, label: t.mobileNav.players },
-            { id: 'gallery' as NavTab, icon: Camera, label: t.mobileNav.gallery },
-            { id: 'board' as NavTab, icon: Newspaper, label: t.mobileNav.board },
+            { id: 'teams' as NavTab, icon: Shield, label: lang === 'kr' ? '4개 팀' : 'Teams' },
+            { id: 'board' as NavTab, icon: MessageSquare, label: t.mobileNav.board },
           ].map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;

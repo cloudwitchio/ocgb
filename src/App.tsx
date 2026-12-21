@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { BoardPage } from './components/BoardPage';
+import { BoardPage, type BoardHubSection } from './components/BoardPage';
 import { DonationMarquee } from './components/DonationMarquee';
 import { Footer } from './components/Footer';
-import { GalleryPage } from './components/GalleryPage';
 import { HistoryPage } from './components/HistoryPage';
 import { HomePage } from './components/HomePage';
 import { LeaderboardPage } from './components/LeaderboardPage';
@@ -43,7 +42,7 @@ export const App: React.FC = () => {
   );
 
   const [activeTab, setActiveTab] = useState<NavTab>('home');
-  const [boardSection, setBoardSection] = useState<'news' | 'leaderboard'>('news');
+  const [boardSection, setBoardSection] = useState<BoardHubSection>('club');
   const [boardTourKey, setBoardTourKey] = useState<string>('pga');
   const [boardInitialPostId, setBoardInitialPostId] = useState<string | null>(null);
   const [galleryInitialPhotoId, setGalleryInitialPhotoId] = useState<string | null>(null);
@@ -176,9 +175,22 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleNavigate = (tab: NavTab) => {
+    if (tab === 'gallery') {
+      setBoardSection('gallery');
+      setActiveTab('board');
+      return;
+    }
+    if (tab === 'board') {
+      setBoardSection('club');
+    }
+    setActiveTab(tab);
+  };
+
   const handleOpenGalleryPhoto = (photoId?: string) => {
     setGalleryInitialPhotoId(photoId ?? null);
-    setActiveTab('gallery');
+    setBoardSection('gallery');
+    setActiveTab('board');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -236,7 +248,7 @@ export const App: React.FC = () => {
 
       <Navbar
         activeTab={activeTab}
-        onNavigate={setActiveTab}
+        onNavigate={handleNavigate}
         onOpenLogin={() => setLoginOpen(true)}
         currentUser={currentUser}
         onLogout={handleLogout}
@@ -269,7 +281,7 @@ export const App: React.FC = () => {
               photos={photos}
               latestNews={latestNews}
               proLeaderboards={proLeaderboards}
-              onNavigate={setActiveTab}
+              onNavigate={handleNavigate}
               onSelectTeam={handleSelectTeam}
               onOpenTournament={(t) => setActiveTournamentId(t.id)}
               onSelectMember={handleSelectMember}
@@ -320,18 +332,6 @@ export const App: React.FC = () => {
           {activeTab === 'results' && (
             <ResultsPage lang={lang} teams={teams} tournaments={tournaments} />
           )}
-          {activeTab === 'gallery' && (
-            <GalleryPage
-              lang={lang}
-              photos={photos}
-              currentUser={currentUser}
-              initialPhotoId={galleryInitialPhotoId}
-              onClearInitialPhoto={() => setGalleryInitialPhotoId(null)}
-              onRefresh={refreshGallery}
-              onRequireLogin={() => setLoginOpen(true)}
-              onNotify={notify}
-            />
-          )}
           {activeTab === 'history' && (
             <HistoryPage
               lang={lang}
@@ -346,14 +346,18 @@ export const App: React.FC = () => {
             <BoardPage
               lang={lang}
               posts={posts}
+              photos={photos}
               proLeaderboards={proLeaderboards}
               lastNewsSync={lastNewsSync}
               currentUser={currentUser}
               initialSection={boardSection}
               initialTourKey={boardTourKey}
               initialPostId={boardInitialPostId}
+              initialPhotoId={galleryInitialPhotoId}
               onClearInitialPost={() => setBoardInitialPostId(null)}
+              onClearInitialPhoto={() => setGalleryInitialPhotoId(null)}
               onRefresh={refreshBoard}
+              onRefreshGallery={refreshGallery}
               onRequireLogin={() => setLoginOpen(true)}
               onNotify={notify}
             />
@@ -361,7 +365,7 @@ export const App: React.FC = () => {
         </main>
       )}
 
-      <Footer lang={lang} onNavigate={setActiveTab} />
+      <Footer lang={lang} onNavigate={handleNavigate} />
 
       <TournamentModal
         lang={lang}

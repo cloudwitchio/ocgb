@@ -12,14 +12,14 @@ export const TRANSLATIONS = {
       results: 'Results',
       gallery: 'Gallery',
       history: 'History',
-      board: 'News & Tour Leaderboard',
+      board: 'Board',
     },
     mobileNav: {
       home: 'Home',
       leaderboard: 'Rank',
       players: 'Members',
       gallery: 'Gallery',
-      board: 'News',
+      board: 'Board',
       more: 'Menu',
     },
     controls: {
@@ -179,14 +179,14 @@ export const TRANSLATIONS = {
       results: '경기결과',
       gallery: '갤러리',
       history: '연혁·운영진',
-      board: '뉴스·투어 리더보드',
+      board: '게시판',
     },
     mobileNav: {
       home: '홈',
       leaderboard: '순위',
       players: '회원',
       gallery: '갤러리',
-      board: '뉴스·투어',
+      board: '게시판',
       more: '전체메뉴',
     },
     controls: {
