@@ -80,6 +80,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   const tr = TRANSLATIONS[lang];
   const [homeNewsLang, setHomeNewsLang] = useState<'all' | 'kr' | 'en'>('all');
   const [homeTourKey, setHomeTourKey] = useState<string>('pga');
+  const [homeStandingMode, setHomeStandingMode] = useState<'gross' | 'net'>('gross');
 
   const homeNewsRows = useMemo(() => {
     const filtered =
@@ -107,7 +108,22 @@ export const HomePage: React.FC<HomePageProps> = ({
     }
   };
   const teamMap = new Map(teams.map((t) => [t.id, t]));
-  const topFivePlayers = members.slice(0, 5);
+  const topFivePlayers = useMemo(() => {
+    const sorted = [...members].sort((a, b) => {
+      if ((a.rounds > 0) !== (b.rounds > 0)) return a.rounds > 0 ? -1 : 1;
+      if (a.rounds > 0 && b.rounds > 0) {
+        if (homeStandingMode === 'net') {
+          const aNet = a.toPar - a.handicap * a.rounds;
+          const bNet = b.toPar - b.handicap * b.rounds;
+          if (aNet !== bNet) return aNet - bNet;
+        } else if (a.toPar !== b.toPar) {
+          return a.toPar - b.toPar;
+        }
+      }
+      return a.handicap - b.handicap || a.name.localeCompare(b.name);
+    });
+    return sorted.slice(0, 5);
+  }, [members, homeStandingMode]);
   const upcomingTournament =
     tournaments.find((t) => t.status === 'upcoming') ?? tournaments[0];
   const completed2027 = tournaments
@@ -297,7 +313,7 @@ export const HomePage: React.FC<HomePageProps> = ({
             </div>
           </div>
 
-          {/* CARD 2: INDIVIDUAL STANDINGS */}
+          {/* CARD 2: INDIVIDUAL STANDINGS (GROSS / NET) */}
           <div className="ocgb-card rounded-[7px] overflow-hidden flex flex-col">
             <div className="h-[44px] bg-gradient-to-r from-[#0c2340] to-[#133259] text-white px-3 sm:px-4 flex items-center justify-between gap-2">
               <button
@@ -311,9 +327,30 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </h3>
                 <ArrowRight className="w-3.5 h-3.5 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
               </button>
-              <span className="text-[8.5px] sm:text-[9px] font-semibold tracking-[0.06em] text-white/75 uppercase whitespace-nowrap shrink-0">
-                {tr.overview.strokePlay}
-              </span>
+              <div className="inline-flex items-center rounded bg-white/10 p-0.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setHomeStandingMode('gross')}
+                  className={`px-2 py-0.5 rounded-[3px] text-[10px] font-extrabold uppercase tracking-wider transition-colors cursor-pointer ${
+                    homeStandingMode === 'gross'
+                      ? 'bg-[#9b1c22] text-white shadow-xs'
+                      : 'text-white/75 hover:text-white'
+                  }`}
+                >
+                  Gross
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setHomeStandingMode('net')}
+                  className={`px-2 py-0.5 rounded-[3px] text-[10px] font-extrabold uppercase tracking-wider transition-colors cursor-pointer ${
+                    homeStandingMode === 'net'
+                      ? 'bg-[#1b6b4a] text-white shadow-xs'
+                      : 'text-white/75 hover:text-white'
+                  }`}
+                >
+                  Net
+                </button>
+              </div>
             </div>
 
             <div className="flex-1 px-3 py-2 overflow-x-auto">
@@ -323,14 +360,36 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <th className="py-2 pl-1 w-7">#</th>
                     <th className="py-2">{tr.overview.colPlayer}</th>
                     <th className="py-2">{tr.overview.colTeam}</th>
-                    <th className="py-2 text-center">{tr.overview.colRounds}</th>
-                    <th className="py-2 text-center">{tr.overview.colTotal}</th>
+                    <th className="py-2 text-center">
+                      {homeStandingMode === 'net' ? 'HCP' : tr.overview.colRounds}
+                    </th>
+                    <th className="py-2 text-center">
+                      {homeStandingMode === 'net'
+                        ? lang === 'kr'
+                          ? '넷 합계'
+                          : 'NET'
+                        : lang === 'kr'
+                          ? '그로스'
+                          : 'GROSS'}
+                    </th>
                     <th className="py-2 pr-1 text-right">{tr.overview.colToPar}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#ede6d7]">
-                  {topFivePlayers.map((player) => {
+                  {topFivePlayers.map((player, idx) => {
                     const team = player.teamId ? teamMap.get(player.teamId) : undefined;
+                    const displayRank = idx + 1;
+                    const netTotal =
+                      player.rounds > 0
+                        ? Number((player.total - player.handicap * player.rounds).toFixed(1))
+                        : 0;
+                    const netToPar =
+                      player.rounds > 0
+                        ? Number((player.toPar - player.handicap * player.rounds).toFixed(1))
+                        : 0;
+                    const activeToPar = homeStandingMode === 'net' ? netToPar : player.toPar;
+                    const formattedNetToPar =
+                      netToPar === 0 ? 'E' : netToPar > 0 ? `+${netToPar}` : `${netToPar}`;
                     return (
                       <tr
                         key={player.id}
@@ -338,13 +397,17 @@ export const HomePage: React.FC<HomePageProps> = ({
                         className="group hover:bg-[#f4eee0]/80 transition-colors cursor-pointer"
                       >
                         <td className="py-2 pl-1">
-                          {player.rank === 1 && player.rounds > 0 ? (
-                            <span className="inline-flex items-center justify-center w-5 h-5 rounded-[3px] bg-[#9b1c22] text-white text-[11.5px] font-extrabold">
-                              {player.rank}
+                          {displayRank === 1 && player.rounds > 0 ? (
+                            <span
+                              className={`inline-flex items-center justify-center w-5 h-5 rounded-[3px] text-white text-[11.5px] font-extrabold ${
+                                homeStandingMode === 'net' ? 'bg-[#1b6b4a]' : 'bg-[#9b1c22]'
+                              }`}
+                            >
+                              {displayRank}
                             </span>
                           ) : (
                             <span className="inline-flex items-center justify-center w-5 text-[12.5px] font-bold text-[#19304d]">
-                              {player.rank}
+                              {displayRank}
                             </span>
                           )}
                         </td>
@@ -369,18 +432,26 @@ export const HomePage: React.FC<HomePageProps> = ({
                             </span>
                           )}
                         </td>
-                        <td className="py-2 text-center text-[12.5px] font-semibold text-[#233b57]">
-                          {player.rounds}
+                        <td className="py-2 text-center text-[12.5px] font-semibold text-[#233b57] tabular-nums">
+                          {homeStandingMode === 'net' ? player.handicap.toFixed(1) : player.rounds}
                         </td>
-                        <td className="py-2 text-center text-[12.5px] font-bold text-[#0e2847]">
-                          {player.total}
+                        <td className="py-2 text-center text-[12.5px] font-bold text-[#0e2847] tabular-nums">
+                          {homeStandingMode === 'net' ? netTotal : player.total}
                         </td>
                         <td
-                          className={`py-2 pr-1 text-right text-[13.5px] font-extrabold whitespace-nowrap ${
-                            player.rounds > 0 && player.toPar < 0 ? 'text-[#9b1c22]' : 'text-[#0e2847]'
+                          className={`py-2 pr-1 text-right text-[13.5px] font-extrabold whitespace-nowrap tabular-nums ${
+                            player.rounds > 0 && activeToPar < 0
+                              ? homeStandingMode === 'net'
+                                ? 'text-[#1b6b4a]'
+                                : 'text-[#9b1c22]'
+                              : 'text-[#0e2847]'
                           }`}
                         >
-                          {player.rounds > 0 ? formatToPar(player.toPar) : '0'}
+                          {player.rounds > 0
+                            ? homeStandingMode === 'net'
+                              ? formattedNetToPar
+                              : formatToPar(player.toPar)
+                            : '0'}
                         </td>
                       </tr>
                     );

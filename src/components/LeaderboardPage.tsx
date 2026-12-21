@@ -19,6 +19,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
   onSelectMember,
 }) => {
   const [selectedTeam, setSelectedTeam] = useState<TeamId | 'all'>('all');
+  const [divisionView, setDivisionView] = useState<'both' | 'gross' | 'net'>('both');
   const [query, setQuery] = useState('');
   const teamMap = useMemo(() => new Map(teams.map((t) => [t.id, t])), [teams]);
 
@@ -34,6 +35,32 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
     });
   }, [members, selectedTeam, query]);
 
+  const grossStandings = useMemo(() => {
+    return [...filteredPlayers].sort((a, b) => {
+      if ((a.rounds > 0) !== (b.rounds > 0)) return a.rounds > 0 ? -1 : 1;
+      if (a.rounds > 0 && b.rounds > 0 && a.toPar !== b.toPar) return a.toPar - b.toPar;
+      return a.handicap - b.handicap || a.name.localeCompare(b.name);
+    });
+  }, [filteredPlayers]);
+
+  const netStandings = useMemo(() => {
+    return [...filteredPlayers].sort((a, b) => {
+      if ((a.rounds > 0) !== (b.rounds > 0)) return a.rounds > 0 ? -1 : 1;
+      if (a.rounds > 0 && b.rounds > 0) {
+        const aNet = a.toPar - a.handicap * a.rounds;
+        const bNet = b.toPar - b.handicap * b.rounds;
+        if (aNet !== bNet) return aNet - bNet;
+      }
+      return a.handicap - b.handicap || a.name.localeCompare(b.name);
+    });
+  }, [filteredPlayers]);
+
+  const formatSignedDecimal = (v: number) => {
+    const rounded = Number(v.toFixed(1));
+    if (rounded === 0) return 'E';
+    return rounded > 0 ? `+${rounded}` : `${rounded}`;
+  };
+
   return (
     <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
@@ -44,8 +71,8 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
           </h1>
           <p className="text-sm text-[#39506a] mt-1 font-medium">
             {lang === 'kr'
-              ? '정규 시즌 팀 승점 및 전체 50명 회원 누적 스트로크 순위입니다. 선수를 클릭하면 WITB 장비를 볼 수 있습니다.'
-              : 'Official regular season team points & 50-member cumulative stroke play standings. Click any golfer to inspect their WITB.'}
+              ? `정규 시즌 팀 승점 및 전체 ${members.length}명 회원 Gross · Net 개인 순위입니다. 선수를 클릭하면 WITB 장비를 볼 수 있습니다.`
+              : `Official regular season team points & ${members.length}-member Gross & Net individual standings. Click any golfer to inspect their WITB.`}
           </p>
         </div>
 
@@ -139,32 +166,59 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
         </div>
       </div>
 
-      {/* Individual Standings Full Card */}
-      <div className="ocgb-card rounded-[8px] overflow-hidden">
+      {/* Individual Standings Controls (Division Filter + Team Filter + Search) */}
+      <div className="ocgb-card rounded-[8px] overflow-hidden mb-6">
         <div className="bg-gradient-to-r from-[#0c2340] to-[#133259] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Flag className="w-4 h-4 text-[#e2c685]" />
             <h2 className="font-condensed font-bold text-lg tracking-[0.07em] uppercase">
               {lang === 'kr'
-                ? `개인 순위 — 전체 ${members.length}명`
-                : `INDIVIDUAL STANDINGS — ALL ${members.length} GOLFERS`}
+                ? `개인 순위 — GROSS & NET (전체 ${members.length}명)`
+                : `INDIVIDUAL STANDINGS — GROSS & NET (${members.length} GOLFERS)`}
             </h2>
           </div>
 
-          <div className="relative">
-            <Search className="w-4 h-4 text-white/60 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={lang === 'kr' ? '선수 이름 검색...' : 'Search golfer...'}
-              className="pl-9 pr-3 py-1.5 rounded bg-white/10 border border-white/20 text-sm text-white placeholder:text-white/60 focus:outline-none focus:bg-white/15"
-            />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center rounded-md bg-white/10 p-0.5">
+              {(
+                [
+                  { id: 'both', label: lang === 'kr' ? '전체 (Gross+Net)' : 'Both' },
+                  { id: 'gross', label: 'Gross' },
+                  { id: 'net', label: 'Net' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setDivisionView(opt.id)}
+                  className={`px-3 py-1 rounded text-xs font-extrabold transition-colors cursor-pointer ${
+                    divisionView === opt.id
+                      ? opt.id === 'net'
+                        ? 'bg-[#1b6b4a] text-white'
+                        : 'bg-[#9b1c22] text-white'
+                      : 'text-white/75 hover:text-white'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative">
+              <Search className="w-4 h-4 text-white/60 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={lang === 'kr' ? '선수 이름 검색...' : 'Search golfer...'}
+                className="pl-9 pr-3 py-1.5 rounded bg-white/10 border border-white/20 text-sm text-white placeholder:text-white/60 focus:outline-none focus:bg-white/15"
+              />
+            </div>
           </div>
         </div>
 
         {/* Team Filter Pills */}
-        <div className="px-4 py-3 bg-[#fbf8f0] border-b border-[#e5decb] flex flex-wrap items-center gap-2">
+        <div className="px-4 py-3 bg-[#fbf8f0] flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setSelectedTeam('all')}
@@ -193,102 +247,243 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
             </button>
           ))}
         </div>
+      </div>
 
-        <div className="overflow-x-auto px-4 py-2">
-          <table className="w-full text-left border-collapse min-w-[780px]">
-            <thead>
-              <tr className="border-b border-[#e5decb] text-[11px] font-bold tracking-[0.07em] text-[#55677d] uppercase">
-                <th className="py-2.5 pl-2 w-12">{lang === 'kr' ? '순위' : 'POS'}</th>
-                <th className="py-2.5">{lang === 'kr' ? '선수' : 'PLAYER'}</th>
-                <th className="py-2.5">{lang === 'kr' ? '팀' : 'TEAM'}</th>
-                <th className="py-2.5 text-center">R1</th>
-                <th className="py-2.5 text-center">R2</th>
-                <th className="py-2.5 text-center">R3</th>
-                <th className="py-2.5 text-center">R4</th>
-                <th className="py-2.5 text-center">HCP</th>
-                <th className="py-2.5 text-center">{lang === 'kr' ? '합계' : 'TOTAL'}</th>
-                <th className="py-2.5 pr-2 text-right">{lang === 'kr' ? '파 대비' : 'TO PAR'}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#ede6d7]">
-              {filteredPlayers.map((player) => {
-                const team = player.teamId ? teamMap.get(player.teamId) : undefined;
-                return (
-                  <tr
-                    key={player.id}
-                    onClick={() => onSelectMember(player)}
-                    className="hover:bg-[#f4eee0]/80 transition-colors cursor-pointer"
-                  >
-                    <td className="py-2.5 pl-2">
-                      {player.rank === 1 && player.rounds > 0 ? (
-                        <span className="inline-flex items-center justify-center w-6 h-6 rounded-[4px] bg-[#9b1c22] text-white text-xs font-extrabold">
-                          {player.rank}
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center justify-center w-6 text-sm font-bold text-[#0e2847]">
-                          {player.rank}
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-2.5">
-                      <div className="flex items-center gap-2.5">
-                        <img
-                          src={player.profilePhoto}
-                          alt={player.name}
-                          className="w-8 h-8 rounded-full object-cover border border-[#d6ccb9] shrink-0"
-                        />
-                        <div>
+      {/* SECTION 1: GROSS INDIVIDUAL STANDINGS */}
+      {(divisionView === 'both' || divisionView === 'gross') && (
+        <div className="ocgb-card rounded-[8px] overflow-hidden mb-7">
+          <div className="bg-gradient-to-r from-[#7a161b] to-[#9b1c22] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Trophy className="w-4 h-4 text-[#f5dda4]" />
+              <h3 className="font-condensed font-bold text-lg tracking-[0.07em] uppercase">
+                {lang === 'kr'
+                  ? `GROSS 개인 순위 (${grossStandings.length}명)`
+                  : `GROSS INDIVIDUAL STANDINGS (${grossStandings.length})`}
+              </h3>
+            </div>
+            <span className="text-[11px] font-bold tracking-wider text-white/85 uppercase">
+              {lang === 'kr' ? '핸디캡 미적용 · 실제 타수 기준' : 'SCRATCH • ACTUAL GROSS SCORE'}
+            </span>
+          </div>
+
+          <div className="overflow-x-auto px-4 py-2">
+            <table className="w-full text-left border-collapse min-w-[780px]">
+              <thead>
+                <tr className="border-b border-[#e5decb] text-[11px] font-bold tracking-[0.07em] text-[#55677d] uppercase">
+                  <th className="py-2.5 pl-2 w-12">{lang === 'kr' ? '순위' : 'POS'}</th>
+                  <th className="py-2.5">{lang === 'kr' ? '선수' : 'PLAYER'}</th>
+                  <th className="py-2.5">{lang === 'kr' ? '팀' : 'TEAM'}</th>
+                  <th className="py-2.5 text-center">R1</th>
+                  <th className="py-2.5 text-center">R2</th>
+                  <th className="py-2.5 text-center">R3</th>
+                  <th className="py-2.5 text-center">R4</th>
+                  <th className="py-2.5 text-center">HCP</th>
+                  <th className="py-2.5 text-center">{lang === 'kr' ? '그로스 합계' : 'GROSS'}</th>
+                  <th className="py-2.5 pr-2 text-right">{lang === 'kr' ? '파 대비' : 'TO PAR'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#ede6d7]">
+                {grossStandings.map((player, index) => {
+                  const team = player.teamId ? teamMap.get(player.teamId) : undefined;
+                  const pos = index + 1;
+                  return (
+                    <tr
+                      key={`gross-${player.id}`}
+                      onClick={() => onSelectMember(player)}
+                      className="hover:bg-[#f4eee0]/80 transition-colors cursor-pointer"
+                    >
+                      <td className="py-2.5 pl-2">
+                        {pos === 1 && player.rounds > 0 ? (
+                          <span className="inline-flex items-center justify-center w-6 h-6 rounded-[4px] bg-[#9b1c22] text-white text-xs font-extrabold">
+                            {pos}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center justify-center w-6 text-sm font-bold text-[#0e2847]">
+                            {pos}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <img
+                            src={player.profilePhoto}
+                            alt={player.name}
+                            className="w-8 h-8 rounded-full object-cover border border-[#d6ccb9] shrink-0"
+                          />
                           <div className="font-bold text-sm text-[#0e2847]">{player.name}</div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="py-2.5">
-                      {team ? (
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#233b56]">
-                          <img src={team.emblem} alt="" className="w-5 h-5 object-contain" />
-                          <span>{lang === 'kr' ? team.koreanName : team.name}</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#f5efe2] text-[#7a5b20] text-[11px] font-bold">
-                          {lang === 'kr' ? '팀 미정' : 'Team TBD'}
-                        </span>
-                      )}
-                    </td>
-                    {[0, 1, 2, 3].map((idx) => {
-                      const s = player.roundScores[idx];
-                      return (
-                        <td
-                          key={idx}
-                          className={`py-2.5 text-center text-xs font-semibold ${
-                            s && s <= 68 ? 'text-[#9b1c22] font-bold' : 'text-[#394f68]'
-                          }`}
-                        >
-                          {s ?? '—'}
-                        </td>
-                      );
-                    })}
-                    <td className="py-2.5 text-center text-xs font-semibold text-[#475e78]">
-                      {player.handicap.toFixed(1)}
-                    </td>
-                    <td className="py-2.5 text-center text-sm font-extrabold text-[#0e2847]">
-                      {player.total}
-                    </td>
-                    <td
-                      className={`py-2.5 pr-2 text-right text-sm font-extrabold ${
-                        player.rounds > 0 && player.toPar < 0
-                          ? 'text-[#9b1c22]'
-                          : 'text-[#0e2847]'
-                      }`}
-                    >
-                      {player.rounds > 0 ? formatToPar(player.toPar) : '0'}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      </td>
+                      <td className="py-2.5">
+                        {team ? (
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#233b56]">
+                            <img src={team.emblem} alt="" className="w-5 h-5 object-contain" />
+                            <span>{lang === 'kr' ? team.koreanName : team.name}</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#f5efe2] text-[#7a5b20] text-[11px] font-bold">
+                            {lang === 'kr' ? '팀 미정' : 'Team TBD'}
+                          </span>
+                        )}
+                      </td>
+                      {[0, 1, 2, 3].map((idx) => {
+                        const s = player.roundScores[idx];
+                        return (
+                          <td
+                            key={idx}
+                            className={`py-2.5 text-center text-xs font-semibold tabular-nums ${
+                              s && s <= 68 ? 'text-[#9b1c22] font-bold' : 'text-[#394f68]'
+                            }`}
+                          >
+                            {s ?? '—'}
+                          </td>
+                        );
+                      })}
+                      <td className="py-2.5 text-center text-xs font-semibold text-[#475e78] tabular-nums">
+                        {player.handicap.toFixed(1)}
+                      </td>
+                      <td className="py-2.5 text-center text-sm font-extrabold text-[#0e2847] tabular-nums">
+                        {player.total}
+                      </td>
+                      <td
+                        className={`py-2.5 pr-2 text-right text-sm font-extrabold tabular-nums ${
+                          player.rounds > 0 && player.toPar < 0
+                            ? 'text-[#9b1c22]'
+                            : 'text-[#0e2847]'
+                        }`}
+                      >
+                        {player.rounds > 0 ? formatToPar(player.toPar) : '0'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* SECTION 2: NET INDIVIDUAL STANDINGS */}
+      {(divisionView === 'both' || divisionView === 'net') && (
+        <div className="ocgb-card rounded-[8px] overflow-hidden">
+          <div className="bg-gradient-to-r from-[#124d36] to-[#1b6b4a] text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Flag className="w-4 h-4 text-[#f5dda4]" />
+              <h3 className="font-condensed font-bold text-lg tracking-[0.07em] uppercase">
+                {lang === 'kr'
+                  ? `NET 개인 순위 (${netStandings.length}명)`
+                  : `NET INDIVIDUAL STANDINGS (${netStandings.length})`}
+              </h3>
+            </div>
+            <span className="text-[11px] font-bold tracking-wider text-white/85 uppercase">
+              {lang === 'kr' ? 'GHIN 핸디캡 적용 · 넷 스코어 기준' : 'HANDICAP ADJUSTED • NET SCORE'}
+            </span>
+          </div>
+
+          <div className="overflow-x-auto px-4 py-2">
+            <table className="w-full text-left border-collapse min-w-[780px]">
+              <thead>
+                <tr className="border-b border-[#e5decb] text-[11px] font-bold tracking-[0.07em] text-[#55677d] uppercase">
+                  <th className="py-2.5 pl-2 w-12">{lang === 'kr' ? '순위' : 'POS'}</th>
+                  <th className="py-2.5">{lang === 'kr' ? '선수' : 'PLAYER'}</th>
+                  <th className="py-2.5">{lang === 'kr' ? '팀' : 'TEAM'}</th>
+                  <th className="py-2.5 text-center">R1</th>
+                  <th className="py-2.5 text-center">R2</th>
+                  <th className="py-2.5 text-center">R3</th>
+                  <th className="py-2.5 text-center">R4</th>
+                  <th className="py-2.5 text-center">HCP</th>
+                  <th className="py-2.5 text-center">{lang === 'kr' ? '넷 합계' : 'NET'}</th>
+                  <th className="py-2.5 pr-2 text-right">{lang === 'kr' ? '넷 파 대비' : 'NET TO PAR'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#ede6d7]">
+                {netStandings.map((player, index) => {
+                  const team = player.teamId ? teamMap.get(player.teamId) : undefined;
+                  const pos = index + 1;
+                  const netTotal =
+                    player.rounds > 0
+                      ? Number((player.total - player.handicap * player.rounds).toFixed(1))
+                      : 0;
+                  const netToPar =
+                    player.rounds > 0
+                      ? Number((player.toPar - player.handicap * player.rounds).toFixed(1))
+                      : 0;
+                  return (
+                    <tr
+                      key={`net-${player.id}`}
+                      onClick={() => onSelectMember(player)}
+                      className="hover:bg-[#f4eee0]/80 transition-colors cursor-pointer"
+                    >
+                      <td className="py-2.5 pl-2">
+                        {pos === 1 && player.rounds > 0 ? (
+                          <span className="inline-flex items-center justify-center w-6 h-6 rounded-[4px] bg-[#1b6b4a] text-white text-xs font-extrabold">
+                            {pos}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center justify-center w-6 text-sm font-bold text-[#0e2847]">
+                            {pos}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <img
+                            src={player.profilePhoto}
+                            alt={player.name}
+                            className="w-8 h-8 rounded-full object-cover border border-[#d6ccb9] shrink-0"
+                          />
+                          <div className="font-bold text-sm text-[#0e2847]">{player.name}</div>
+                        </div>
+                      </td>
+                      <td className="py-2.5">
+                        {team ? (
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#233b56]">
+                            <img src={team.emblem} alt="" className="w-5 h-5 object-contain" />
+                            <span>{lang === 'kr' ? team.koreanName : team.name}</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded bg-[#f5efe2] text-[#7a5b20] text-[11px] font-bold">
+                            {lang === 'kr' ? '팀 미정' : 'Team TBD'}
+                          </span>
+                        )}
+                      </td>
+                      {[0, 1, 2, 3].map((idx) => {
+                        const s = player.roundScores[idx];
+                        const netRound =
+                          s !== undefined ? Number((s - player.handicap).toFixed(1)) : undefined;
+                        return (
+                          <td
+                            key={idx}
+                            className={`py-2.5 text-center text-xs font-semibold tabular-nums ${
+                              netRound !== undefined && netRound <= 70
+                                ? 'text-[#1b6b4a] font-bold'
+                                : 'text-[#394f68]'
+                            }`}
+                          >
+                            {netRound ?? '—'}
+                          </td>
+                        );
+                      })}
+                      <td className="py-2.5 text-center text-xs font-semibold text-[#475e78] tabular-nums">
+                        {player.handicap.toFixed(1)}
+                      </td>
+                      <td className="py-2.5 text-center text-sm font-extrabold text-[#0e2847] tabular-nums">
+                        {netTotal}
+                      </td>
+                      <td
+                        className={`py-2.5 pr-2 text-right text-sm font-extrabold tabular-nums ${
+                          player.rounds > 0 && netToPar < 0 ? 'text-[#1b6b4a]' : 'text-[#0e2847]'
+                        }`}
+                      >
+                        {player.rounds > 0 ? formatSignedDecimal(netToPar) : '0'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
