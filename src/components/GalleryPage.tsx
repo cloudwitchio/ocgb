@@ -7,6 +7,7 @@ import {
   Heart,
   Images,
   MessageCircle,
+  Pencil,
   Plus,
   Send,
   Trash2,
@@ -51,7 +52,9 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
   const [submittingComment, setSubmittingComment] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  // Multi-photo upload form
+  // Multi-photo upload / edit form
+  const [editingPhoto, setEditingPhoto] = useState<GalleryPhoto | null>(null);
+  const [keptImages, setKeptImages] = useState<string[]>([]);
   const [title, setTitle] = useState('');
   const [caption, setCaption] = useState('');
   const [uploadAlbum, setUploadAlbum] = useState<'tournament' | 'free'>('tournament');
@@ -60,6 +63,31 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<{ done: number; total: number } | null>(null);
   const [uploadErr, setUploadErr] = useState('');
+
+  const openNewUploadModal = () => {
+    setEditingPhoto(null);
+    setKeptImages([]);
+    setTitle('');
+    setCaption('');
+    setUploadAlbum('tournament');
+    setSelectedFiles([]);
+    setUploadErr('');
+    setUploadOpen(true);
+  };
+
+  const openEditPhotoModal = (photo: GalleryPhoto) => {
+    setEditingPhoto(photo);
+    const existingImgs =
+      Array.isArray(photo.images) && photo.images.length > 0 ? photo.images : [photo.imageUrl];
+    setKeptImages(existingImgs);
+    setTitle(lang === 'kr' ? photo.titleKr : photo.titleEn);
+    setCaption(lang === 'kr' ? photo.captionKr : photo.captionEn);
+    setUploadAlbum(photo.album === 'tournament' ? 'tournament' : 'free');
+    setSelectedFiles([]);
+    setUploadErr('');
+    setActiveIndex(null);
+    setUploadOpen(true);
+  };
 
   const visiblePhotos = useMemo(() => {
     if (album === 'all') return photos;
@@ -145,13 +173,14 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
     e.target.value = '';
     if (incoming.length === 0) return;
     setUploadErr('');
+    const maxNew = Math.max(0, MAX_UPLOAD_FILES - keptImages.length);
     setSelectedFiles((prev) => {
-      const merged = [...prev, ...incoming].slice(0, MAX_UPLOAD_FILES);
-      if (prev.length + incoming.length > MAX_UPLOAD_FILES) {
+      const merged = [...prev, ...incoming].slice(0, maxNew);
+      if (prev.length + incoming.length > maxNew) {
         setUploadErr(
           lang === 'kr'
-            ? `한 번에 최대 ${MAX_UPLOAD_FILES}장까지 업로드할 수 있습니다.`
-            : `Up to ${MAX_UPLOAD_FILES} photos per upload.`,
+            ? `한 게시물당 최대 ${MAX_UPLOAD_FILES}장까지 등록할 수 있습니다.`
+            : `Up to ${MAX_UPLOAD_FILES} photos per gallery post.`,
         );
       }
       return merged;
@@ -218,7 +247,8 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (selectedFiles.length === 0 || !title.trim()) {
+    const totalCount = keptImages.length + selectedFiles.length;
+    if (totalCount === 0 || !title.trim()) {
       setUploadErr(
         lang === 'kr'
           ? '제목과 사진 파일(1장 이상)을 선택해 주세요.'
@@ -227,9 +257,35 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
       return;
     }
     setUploading(true);
-    setUploadProgress({ done: 0, total: selectedFiles.length });
+    setUploadProgress(
+      selectedFiles.length > 0 ? { done: 0, total: selectedFiles.length } : null,
+    );
     setUploadErr('');
     try {
+      if (editingPhoto) {
+        await api.updateGalleryPhoto(
+          editingPhoto.id,
+          {
+            title: title.trim(),
+            caption: caption.trim(),
+            album: uploadAlbum,
+            eventDate: editingPhoto.eventDate,
+            keptImages,
+            newFiles: selectedFiles,
+          },
+          (done, total) => setUploadProgress({ done, total }),
+        );
+        setEditingPhoto(null);
+        setKeptImages([]);
+        setTitle('');
+        setCaption('');
+        setSelectedFiles([]);
+        setUploadOpen(false);
+        await onRefresh();
+        onNotify(lang === 'kr' ? '갤러리 게시물이 수정되었습니다!' : 'Gallery post updated!');
+        return;
+      }
+
       const fd = new FormData();
       fd.append('title', title.trim());
       fd.append('caption', caption.trim());
@@ -273,7 +329,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
 
           <button
             type="button"
-            onClick={() => (currentUser ? setUploadOpen(true) : onRequireLogin())}
+            onClick={() => (currentUser ? openNewUploadModal() : onRequireLogin())}
             className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#9b1c22] hover:bg-[#82151a] text-white text-sm font-bold shadow-sm transition-colors cursor-pointer"
           >
             <Upload className="w-4 h-4" />
@@ -304,7 +360,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
         {embedded && (
           <button
             type="button"
-            onClick={() => (currentUser ? setUploadOpen(true) : onRequireLogin())}
+            onClick={() => (currentUser ? openNewUploadModal() : onRequireLogin())}
             className="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#9b1c22] hover:bg-[#82151a] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer"
           >
             <Upload className="w-4 h-4" />
@@ -388,15 +444,25 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                         <span>{photo.comments.length}</span>
                       </button>
                       {photo.canDelete && (
-                        <button
-                          type="button"
-                          disabled={deletingId === photo.id}
-                          onClick={() => handleDelete(photo)}
-                          title={lang === 'kr' ? '내 사진 삭제' : 'Delete my photo'}
-                          className="inline-flex items-center gap-1 font-bold text-[#9b1c22]/80 hover:text-[#9b1c22] disabled:opacity-40 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => openEditPhotoModal(photo)}
+                            title={lang === 'kr' ? '내 사진 수정' : 'Edit my photo'}
+                            className="inline-flex items-center gap-1 font-bold text-[#0e2847]/75 hover:text-[#0e2847] cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={deletingId === photo.id}
+                            onClick={() => handleDelete(photo)}
+                            title={lang === 'kr' ? '내 사진 삭제' : 'Delete my photo'}
+                            className="inline-flex items-center gap-1 font-bold text-[#9b1c22]/80 hover:text-[#9b1c22] disabled:opacity-40 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
@@ -528,15 +594,25 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                     {tr.gallery.comments} ({activePhoto.comments.length})
                   </span>
                   {activePhoto.canDelete && (
-                    <button
-                      type="button"
-                      disabled={deletingId === activePhoto.id}
-                      onClick={() => handleDelete(activePhoto)}
-                      className="ml-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-[#9b1c22]/40 bg-red-50 text-[#9b1c22] hover:bg-[#9b1c22] hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>{lang === 'kr' ? '삭제' : 'Delete'}</span>
-                    </button>
+                    <div className="ml-auto flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEditPhotoModal(activePhoto)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-[#0e2847]/30 bg-white text-[#0e2847] hover:bg-[#0e2847] hover:text-white transition-colors cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        <span>{lang === 'kr' ? '수정' : 'Edit'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={deletingId === activePhoto.id}
+                        onClick={() => handleDelete(activePhoto)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-[#9b1c22]/40 bg-red-50 text-[#9b1c22] hover:bg-[#9b1c22] hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>{lang === 'kr' ? '삭제' : 'Delete'}</span>
+                      </button>
+                    </div>
                   )}
                 </div>
 
@@ -594,9 +670,13 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
               <div className="flex items-center gap-2">
                 <Images className="w-5 h-5 text-[#e6c98a]" />
                 <h3 className="font-condensed font-bold text-lg tracking-wider uppercase">
-                  {lang === 'kr'
-                    ? '갤러리에 사진 올리기 (여러 장 선택 가능)'
-                    : 'Upload Photos to OCGB Gallery'}
+                  {editingPhoto
+                    ? lang === 'kr'
+                      ? '갤러리 게시물 수정'
+                      : 'Edit Gallery Post'
+                    : lang === 'kr'
+                      ? '갤러리에 사진 올리기 (여러 장 선택 가능)'
+                      : 'Upload Photos to OCGB Gallery'}
                 </h3>
               </div>
               <button
@@ -661,14 +741,14 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                       : `Choose Photos (Up to ${MAX_UPLOAD_FILES} photos at once)`}
                   </label>
                   <span className="text-xs font-extrabold text-[#9b1c22]">
-                    {selectedFiles.length} / {MAX_UPLOAD_FILES}
+                    {keptImages.length + selectedFiles.length} / {MAX_UPLOAD_FILES}
                   </span>
                 </div>
 
                 <label className="w-full min-h-[46px] rounded-xl border-2 border-dashed border-[#0e2847]/35 bg-white hover:border-[#9b1c22] hover:bg-[#fffaf5] text-[#0e2847] text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 cursor-pointer transition-colors px-4 py-2.5">
                   <Plus className="w-4 h-4 text-[#9b1c22]" />
                   <span>
-                    {selectedFiles.length === 0
+                    {keptImages.length + selectedFiles.length === 0
                       ? lang === 'kr'
                         ? '사진 파일 선택하기 (여러 장 선택 가능)'
                         : 'Select Photos (Multiple Allowed)'
@@ -685,12 +765,33 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                   />
                 </label>
 
-                {previewUrls.length > 0 && (
+                {(keptImages.length > 0 || previewUrls.length > 0) && (
                   <div className="mt-3 grid grid-cols-3 sm:grid-cols-4 gap-2">
+                    {keptImages.map((url, idx) => (
+                      <div
+                        key={`kept-${idx}`}
+                        className="relative aspect-square rounded-lg overflow-hidden border border-[#d6ccb9] bg-[#0d1929]"
+                      >
+                        <img src={url} alt="" className="w-full h-full object-contain" />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setKeptImages((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 hover:bg-[#9b1c22] text-white flex items-center justify-center cursor-pointer"
+                          aria-label="Remove existing photo"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                        <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/65 text-white text-[9px] font-bold">
+                          {idx + 1}
+                        </span>
+                      </div>
+                    ))}
                     {previewUrls.map((url, idx) => (
                       <div
                         key={url}
-                        className="relative aspect-square rounded-lg overflow-hidden border border-[#d6ccb9] bg-[#0d1929]"
+                        className="relative aspect-square rounded-lg overflow-hidden border-2 border-emerald-500/70 bg-[#0d1929]"
                       >
                         <img src={url} alt="" className="w-full h-full object-contain" />
                         <button
@@ -701,8 +802,8 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                         >
                           <X className="w-3 h-3" />
                         </button>
-                        <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/65 text-white text-[9px] font-bold">
-                          {idx + 1}
+                        <span className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold">
+                          NEW
                         </span>
                       </div>
                     ))}
@@ -712,7 +813,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
 
               <button
                 type="submit"
-                disabled={uploading || selectedFiles.length === 0}
+                disabled={uploading || keptImages.length + selectedFiles.length === 0}
                 className="w-full min-h-[46px] rounded-lg bg-[#9b1c22] hover:bg-[#82151a] disabled:opacity-50 text-white text-sm font-bold cursor-pointer"
               >
                 {uploading
@@ -720,10 +821,16 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                     ? lang === 'kr'
                       ? `사진 업로드 중... (${uploadProgress.done}/${uploadProgress.total})`
                       : `Uploading photos... (${uploadProgress.done}/${uploadProgress.total})`
-                    : '...'
-                  : lang === 'kr'
-                    ? `갤러리 등록 (${selectedFiles.length}장)`
-                    : `Upload to Gallery (${selectedFiles.length})`}
+                    : lang === 'kr'
+                      ? '저장 중...'
+                      : 'Saving...'
+                  : editingPhoto
+                    ? lang === 'kr'
+                      ? `수정 내용 저장 (${keptImages.length + selectedFiles.length}장)`
+                      : `Save Changes (${keptImages.length + selectedFiles.length})`
+                    : lang === 'kr'
+                      ? `갤러리 등록 (${selectedFiles.length}장)`
+                      : `Upload to Gallery (${selectedFiles.length})`}
               </button>
             </form>
           </div>

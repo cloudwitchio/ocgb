@@ -16,6 +16,7 @@ import {
   MessageSquare,
   Newspaper,
   PenSquare,
+  Pencil,
   Pin,
   Plus,
   RefreshCw,
@@ -68,7 +69,7 @@ type ClubFilterKey = 'all' | 'club_news' | 'reviews_tips' | 'free';
 
 type EditorBlock =
   | { id: string; type: 'text'; text: string }
-  | { id: string; type: 'image'; file: File; previewUrl: string; caption: string };
+  | { id: string; type: 'image'; file?: File; existingUrl?: string; previewUrl: string; caption: string };
 
 const makeBlockId = () => `blk-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
@@ -139,6 +140,7 @@ export const BoardPage: React.FC<BoardPageProps> = ({
   const [deletingPostId, setDeletingPostId] = useState<string | null>(null);
 
   // Rich Block Post Editor state (text + inline photos anywhere between paragraphs!)
+  const [editingPostId, setEditingPostId] = useState<string | null>(null);
   const [newCat, setNewCat] = useState('round_review');
   const [newTitle, setNewTitle] = useState('');
   const [editorBlocks, setEditorBlocks] = useState<EditorBlock[]>([
@@ -346,11 +348,43 @@ export const BoardPage: React.FC<BoardPageProps> = ({
 
   const resetEditor = () => {
     editorBlocks.forEach((b) => {
-      if (b.type === 'image') URL.revokeObjectURL(b.previewUrl);
+      if (b.type === 'image' && b.file) URL.revokeObjectURL(b.previewUrl);
     });
+    setEditingPostId(null);
     setNewTitle('');
     setPublishErr('');
     setEditorBlocks([{ id: makeBlockId(), type: 'text', text: '' }]);
+  };
+
+  const openNewPostModal = () => {
+    resetEditor();
+    setNewCat('round_review');
+    setWriteOpen(true);
+  };
+
+  const openEditPostModal = (post: BoardPost) => {
+    resetEditor();
+    setEditingPostId(post.id);
+    setNewCat(post.category === 'notice' ? 'club_news' : post.category || 'free');
+    setNewTitle(post.title);
+    const parsed = parseRichPostBlocks(post.content);
+    const mapped: EditorBlock[] =
+      parsed.length > 0
+        ? parsed.map((b) =>
+            b.type === 'text'
+              ? { id: makeBlockId(), type: 'text', text: b.text }
+              : {
+                  id: makeBlockId(),
+                  type: 'image',
+                  existingUrl: b.url,
+                  previewUrl: b.url,
+                  caption: b.caption ?? '',
+                },
+          )
+        : [{ id: makeBlockId(), type: 'text', text: '' }];
+    setEditorBlocks(mapped);
+    setActivePostId(null);
+    setWriteOpen(true);
   };
 
   const handleInsertPhotosAfter = (
@@ -401,7 +435,7 @@ export const BoardPage: React.FC<BoardPageProps> = ({
   const handleRemoveBlock = (idx: number) => {
     setEditorBlocks((prev) => {
       const removed = prev[idx];
-      if (removed?.type === 'image') URL.revokeObjectURL(removed.previewUrl);
+      if (removed?.type === 'image' && removed.file) URL.revokeObjectURL(removed.previewUrl);
       const next = prev.filter((_, i) => i !== idx);
       return next.length > 0 ? next : [{ id: makeBlockId(), type: 'text', text: '' }];
     });
@@ -473,26 +507,44 @@ export const BoardPage: React.FC<BoardPageProps> = ({
       for (const blk of editorBlocks) {
         if (blk.type === 'text') {
           if (blk.text.trim()) finalBlocks.push({ type: 'text', text: blk.text.trim() });
-        } else {
+        } else if (blk.file) {
           const url = await api.uploadInlineImage(blk.file, perImageDbBudget);
           finalBlocks.push({
             type: 'image',
             url,
             caption: blk.caption.trim() || undefined,
           });
+        } else if (blk.existingUrl) {
+          finalBlocks.push({
+            type: 'image',
+            url: blk.existingUrl,
+            caption: blk.caption.trim() || undefined,
+          });
         }
       }
       const serialized = serializeRichPostBlocks(finalBlocks);
-      await api.createBoardPost({
-        category: newCat,
-        title: newTitle.trim(),
-        content: serialized,
-      });
-      resetEditor();
-      setWriteOpen(false);
-      setHubTab('club');
-      await onRefresh();
-      onNotify(lang === 'kr' ? '게시글이 등록되었습니다!' : 'Post published!');
+      if (editingPostId) {
+        await api.updateBoardPost(editingPostId, {
+          category: newCat,
+          title: newTitle.trim(),
+          content: serialized,
+        });
+        resetEditor();
+        setWriteOpen(false);
+        await onRefresh();
+        onNotify(lang === 'kr' ? '게시글이 수정되었습니다!' : 'Post updated!');
+      } else {
+        await api.createBoardPost({
+          category: newCat,
+          title: newTitle.trim(),
+          content: serialized,
+        });
+        resetEditor();
+        setWriteOpen(false);
+        setHubTab('club');
+        await onRefresh();
+        onNotify(lang === 'kr' ? '게시글이 등록되었습니다!' : 'Post published!');
+      }
     } catch (err) {
       setPublishErr(err instanceof Error ? err.message : 'Failed to publish post.');
     } finally {
@@ -579,7 +631,7 @@ export const BoardPage: React.FC<BoardPageProps> = ({
           {hubTab === 'club' && (
             <button
               type="button"
-              onClick={() => (currentUser ? setWriteOpen(true) : onRequireLogin())}
+              onClick={() => (currentUser ? openNewPostModal() : onRequireLogin())}
               className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#9b1c22] hover:bg-[#82151a] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer"
             >
               <PenSquare className="w-4 h-4" />
@@ -736,7 +788,7 @@ export const BoardPage: React.FC<BoardPageProps> = ({
               </p>
               <button
                 type="button"
-                onClick={() => (currentUser ? setWriteOpen(true) : onRequireLogin())}
+                onClick={() => (currentUser ? openNewPostModal() : onRequireLogin())}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#9b1c22] hover:bg-[#82151a] text-white text-xs font-extrabold cursor-pointer"
               >
                 <PenSquare className="w-4 h-4" />
@@ -1688,15 +1740,25 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                     {tr.gallery.comments} ({activePost.comments.length})
                   </span>
                   {activePost.canDelete && (
-                    <button
-                      type="button"
-                      disabled={deletingPostId === activePost.id}
-                      onClick={() => handleDeletePost(activePost)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-[#9b1c22]/40 bg-red-50 text-[#9b1c22] hover:bg-[#9b1c22] hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>{lang === 'kr' ? '삭제' : 'Delete'}</span>
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => openEditPostModal(activePost)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-[#0e2847]/30 bg-white text-[#0e2847] hover:bg-[#0e2847] hover:text-white transition-colors cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        <span>{lang === 'kr' ? '수정' : 'Edit'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={deletingPostId === activePost.id}
+                        onClick={() => handleDeletePost(activePost)}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-[#9b1c22]/40 bg-red-50 text-[#9b1c22] hover:bg-[#9b1c22] hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>{lang === 'kr' ? '삭제' : 'Delete'}</span>
+                      </button>
+                    </>
                   )}
                 </div>
 
@@ -1763,9 +1825,13 @@ export const BoardPage: React.FC<BoardPageProps> = ({
               <div className="flex items-center gap-2">
                 <PenSquare className="w-5 h-5 text-[#e6c98a]" />
                 <h3 className="font-condensed font-bold text-lg tracking-wider uppercase">
-                  {lang === 'kr'
-                    ? '동호회 게시판 글쓰기 (글 중간 사진 자유 삽입)'
-                    : 'Write Club Post (Insert Photos Anywhere)'}
+                  {editingPostId
+                    ? lang === 'kr'
+                      ? '게시글 수정 (글 · 사진 편집)'
+                      : 'Edit Club Post'
+                    : lang === 'kr'
+                      ? '동호회 게시판 글쓰기 (글 중간 사진 자유 삽입)'
+                      : 'Write Club Post (Insert Photos Anywhere)'}
                 </h3>
               </div>
               <button
@@ -1981,9 +2047,13 @@ export const BoardPage: React.FC<BoardPageProps> = ({
               >
                 {publishing
                   ? lang === 'kr'
-                    ? '사진 처리 및 등록 중...'
-                    : 'Uploading & Publishing...'
-                  : tr.board.publishPost}
+                    ? '사진 처리 및 저장 중...'
+                    : 'Uploading & Saving...'
+                  : editingPostId
+                    ? lang === 'kr'
+                      ? '수정 내용 저장'
+                      : 'Save Changes'
+                    : tr.board.publishPost}
               </button>
             </form>
           </div>

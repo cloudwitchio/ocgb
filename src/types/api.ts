@@ -2265,6 +2265,88 @@ export const api = {
     return c;
   },
 
+  updateGalleryPhoto: async (
+    photoId: string,
+    payload: {
+      title: string;
+      caption: string;
+      album: 'tournament' | 'free';
+      eventDate: string;
+      keptImages: string[];
+      newFiles?: File[];
+    },
+    onProgress?: (done: number, total: number) => void,
+  ) => {
+    const newFiles = payload.newFiles ?? [];
+    const totalCount = payload.keptImages.length + newFiles.length;
+    if (!payload.title.trim() || totalCount === 0) {
+      throw new Error('제목과 최소 1장 이상의 사진이 필요합니다.');
+    }
+
+    const uploadedNew: string[] = [];
+    if (newFiles.length > 0) {
+      const perPhotoDbBudget = Math.max(
+        260_000,
+        Math.floor(2_100_000 / Math.max(1, totalCount)),
+      );
+      for (let i = 0; i < newFiles.length; i++) {
+        const url = await api.uploadInlineImage(newFiles[i], perPhotoDbBudget);
+        uploadedNew.push(url);
+        onProgress?.(i + 1, newFiles.length);
+      }
+    }
+
+    const finalImages = [...payload.keptImages, ...uploadedNew];
+    const imageUrl = finalImages[0] || '';
+
+    if (isSupabaseConfigured) {
+      const { data: sess } = await supabase.auth.getSession();
+      const authUser = sess.session?.user;
+      if (!authUser) throw new Error('Please sign in first.');
+
+      const { data, error } = await supabase
+        .from('ocgb_board_posts')
+        .update({
+          title: payload.title.trim(),
+          content: JSON.stringify({
+            caption: payload.caption.trim(),
+            album: payload.album,
+            imageUrl,
+            images: finalImages,
+            eventDate: payload.eventDate,
+          }),
+        })
+        .eq('id', photoId)
+        .eq('author_id', authUser.id)
+        .select('id');
+
+      if (error) throw new Error(`갤러리 수정 실패: ${error.message}`);
+      if (!data || data.length === 0) {
+        throw new Error(
+          '본인이 올린 사진만 수정할 수 있으며, Supabase UPDATE 권한이 필요합니다.',
+        );
+      }
+      return { ok: true, images: finalImages };
+    }
+
+    const store = await loadStaticStore();
+    const idx = store.gallery.findIndex((x) => x.id === photoId);
+    if (idx !== -1) {
+      store.gallery[idx] = normalizePhoto({
+        ...store.gallery[idx],
+        titleEn: payload.title.trim(),
+        titleKr: payload.title.trim(),
+        captionEn: payload.caption.trim(),
+        captionKr: payload.caption.trim(),
+        album: payload.album,
+        imageUrl,
+        images: finalImages,
+      });
+      saveStaticStore(store);
+    }
+    return { ok: true, images: finalImages };
+  },
+
   deleteGalleryPhoto: async (photoId: string, imageUrl?: string) => {
     if ((await detectMode()) === 'backend') {
       return request<{ ok: boolean }>(`/api/gallery/${photoId}`, { method: 'DELETE' });
@@ -2503,6 +2585,52 @@ export const api = {
     store.board.posts.unshift(post);
     saveStaticStore(store);
     return normalizePost(post);
+  },
+
+  updateBoardPost: async (
+    postId: string,
+    payload: { category: string; title: string; content: string },
+  ) => {
+    if ((await detectMode()) === 'backend') {
+      return request<BoardPost>(`/api/board/${postId}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      });
+    }
+    const store = await loadStaticStore();
+    if (isSupabaseConfigured) {
+      const { data: sess } = await supabase.auth.getSession();
+      const authUser = sess.session?.user;
+      if (!authUser) throw new Error('Please sign in first.');
+      const { data, error } = await supabase
+        .from('ocgb_board_posts')
+        .update({
+          category: payload.category,
+          title: payload.title.trim(),
+          content: payload.content,
+        })
+        .eq('id', postId)
+        .eq('author_id', authUser.id)
+        .select('id');
+      if (error) throw new Error(`게시글 수정 실패: ${error.message}`);
+      if (!data || data.length === 0) {
+        throw new Error(
+          '본인이 작성한 게시글만 수정할 수 있으며, Supabase UPDATE 권한이 필요합니다.',
+        );
+      }
+    }
+    const idx = store.board.posts.findIndex((p) => p.id === postId);
+    if (idx !== -1) {
+      store.board.posts[idx] = normalizePost({
+        ...store.board.posts[idx],
+        category: payload.category,
+        title: payload.title.trim(),
+        content: payload.content,
+        imageUrl: extractFirstImageFromContent(payload.content),
+      });
+      saveStaticStore(store);
+    }
+    return { ok: true };
   },
 
   deleteBoardPost: async (postId: string) => {

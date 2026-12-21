@@ -155,6 +155,13 @@ create policy "Authenticated users delete own board posts"
   to authenticated
   using (auth.uid() = author_id);
 
+drop policy if exists "Authenticated users update own board posts" on public.ocgb_board_posts;
+create policy "Authenticated users update own board posts"
+  on public.ocgb_board_posts for update
+  to authenticated
+  using (auth.uid() = author_id)
+  with check (auth.uid() = author_id);
+
 -- 5. Shared Comments (Club Board & Golf News)
 create table if not exists public.ocgb_board_comments (
   id text primary key,
@@ -267,7 +274,7 @@ grant insert, delete on public.ocgb_rsvps to authenticated;
 grant usage, select on sequence public.ocgb_rsvps_id_seq to authenticated;
 
 grant select on public.ocgb_board_posts to anon, authenticated;
-grant insert, delete on public.ocgb_board_posts to authenticated;
+grant insert, update, delete on public.ocgb_board_posts to authenticated;
 
 grant select on public.ocgb_board_comments to anon, authenticated;
 grant insert, delete on public.ocgb_board_comments to authenticated;
