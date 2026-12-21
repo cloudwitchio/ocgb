@@ -859,6 +859,72 @@ export const RESULTS_2026: MonthlyResult2026[] = [
       ],
     },
   },
+
+  // =========================================================================
+  // 12월 — Tijeras Creek Golf Club (2026 클럽챔피언십 & 12월 정기전)
+  // =========================================================================
+  {
+    month: 12,
+    monthLabelEn: 'DEC',
+    monthLabelKr: '12월',
+    courseEn: 'Tijeras Creek Golf Club',
+    courseKr: '티에라스 크릭 골프클럽 (Tijeras Creek)',
+    location: 'Rancho Santa Margarita, CA',
+    par: 72,
+    dateLabelEn: 'December 2026 · Club Championship',
+    dateLabelKr: '2026년 12월 정기전 · 클럽챔피언십',
+    formatEn: 'Individual Stroke Play (Gross & Net)',
+    formatKr: '개인 스트로크 플레이 (그로스 & 네트)',
+    awards: {
+      slot1TitleEn: 'DECEMBER CHAMPION · NET 1ST',
+      slot1TitleKr: '12월 챔피언 · NET 1위',
+      slot1Player: 'Wongu Kim',
+      slot1Score: 'Net -4.9 (Gross +4)',
+      slot2TitleEn: 'NET 2ND · RUNNER-UP',
+      slot2TitleKr: 'NET 2등 · 네트 준우승',
+      slot2Player: 'John Park',
+      slot2Score: 'Net +2.5 (Gross +5)',
+      slot3TitleEn: '2026 CLUB CHAMPION · GROSS 1ST',
+      slot3TitleKr: '2026 클럽챔피언 · GROSS 1위',
+      slot3Player: 'Paul Kim',
+      slot3Score: 'Gross +4 (Net +1.3)',
+    },
+    scores: [
+      { teeTime: '10:00', player: 'Wongu Kim', grossScore: 4, hcpIndex: 8.1, courseHcp: 8.9, netScore: -4.9, award: 'net1', specialAward: '12월 챔피언' },
+      { teeTime: '10:00', player: 'Eric Lee', grossScore: 20, hcpIndex: 9.0, courseHcp: 9.9, netScore: 10.1 },
+      { teeTime: '10:00', player: 'John Kim', grossScore: 14, hcpIndex: 7.3, courseHcp: 8.0, netScore: 6.0 },
+      { teeTime: '10:00', player: 'Jeongeun Seo', grossScore: 24, hcpIndex: 11.0, courseHcp: 12.3, netScore: 11.7 },
+
+      { teeTime: '10:10', player: 'Sungjin Lee', grossScore: 16, hcpIndex: 8.6, courseHcp: 9.5, netScore: 6.5 },
+      { teeTime: '10:10', player: 'Chongho Choi', grossScore: 17, hcpIndex: 10.3, courseHcp: 11.4, netScore: 5.6 },
+      { teeTime: '10:10', player: 'Richard Kuk', grossScore: 13, hcpIndex: 8.4, courseHcp: 9.2, netScore: 3.8 },
+      { teeTime: '10:10', player: 'Chae Yun', grossScore: 16, hcpIndex: 10.0, courseHcp: 11.1, netScore: 4.9 },
+
+      { teeTime: '10:20', player: 'Jay Kim', grossScore: 30, hcpIndex: 13.1, courseHcp: 14.7, netScore: 15.3 },
+      { teeTime: '10:20', player: 'Ray Sung', grossScore: 22, hcpIndex: 12.4, courseHcp: 13.9, netScore: 8.1 },
+      { teeTime: '10:20', player: 'Kiho Choi', grossScore: 19, hcpIndex: 13.7, courseHcp: 15.4, netScore: 3.6 },
+      { teeTime: '10:20', player: 'Michael Tae', grossScore: 18, hcpIndex: 11.6, courseHcp: 12.9, netScore: 5.1 },
+
+      { teeTime: '10:30', player: 'Ilam Park', grossScore: 12, hcpIndex: 8.1, courseHcp: 8.9, netScore: 3.1 },
+      { teeTime: '10:30', player: 'Steve Kang', grossScore: 25, hcpIndex: 17.6, courseHcp: 19.9, netScore: 5.1 },
+      { teeTime: '10:30', player: 'Jimmy Choi', grossScore: 15, hcpIndex: 8.3, courseHcp: 9.1, netScore: 5.9 },
+      { teeTime: '10:30', player: 'John Hong', grossScore: 18, hcpIndex: 9.6, courseHcp: 10.6, netScore: 7.4 },
+
+      { teeTime: '10:40', player: 'Albert Kim', grossScore: 14, hcpIndex: 6.1, courseHcp: 6.6, netScore: 7.4 },
+      { teeTime: '10:40', player: 'Jonathan Cho', grossScore: 21, hcpIndex: 10.5, courseHcp: 11.7, netScore: 9.3 },
+      { teeTime: '10:40', player: 'Sungjin Song', grossScore: 11, hcpIndex: 6.9, courseHcp: 7.5, netScore: 3.5 },
+      { teeTime: '10:40', player: 'Dong Hoon Lee', grossScore: 22, hcpIndex: 12.7, courseHcp: 14.2, netScore: 7.8 },
+
+      { teeTime: '10:50', player: 'Hyun Kyu Lim', grossScore: 23, hcpIndex: 13.6, courseHcp: 15.3, netScore: 7.7 },
+      { teeTime: '10:50', player: 'John Park', grossScore: 5, hcpIndex: 2.6, courseHcp: 2.5, netScore: 2.5, award: 'net2', specialAward: 'Net 2등' },
+      { teeTime: '10:50', player: 'Guest (Hyun Kyu Lim)', grossScore: 19, hcpIndex: null, courseHcp: null, netScore: 19.0 },
+
+      { teeTime: '11:00', player: 'Paul Kim', grossScore: 4, hcpIndex: 2.8, courseHcp: 2.7, netScore: 1.3, award: 'gross1', specialAward: '2026 클럽챔피언' },
+      { teeTime: '11:00', player: 'EJ Jeon', grossScore: 12, hcpIndex: 3.8, courseHcp: 3.9, netScore: 8.1 },
+      { teeTime: '11:00', player: 'Jehyung Kim', grossScore: 8, hcpIndex: 6.0, courseHcp: 6.5, netScore: 1.5 },
+      { teeTime: '11:00', player: 'Kunhee Han', grossScore: 8, hcpIndex: 5.2, courseHcp: 5.5, netScore: 2.5 },
+    ],
+  },
 ];
 
 export const MONTHS_LIST = [
