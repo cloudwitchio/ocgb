@@ -2434,36 +2434,42 @@ export const api = {
     let posts = store.board.posts.map(normalizePost);
     if (isSupabaseConfigured) {
       try {
-        const [{ data: sess }, { data: cloudPosts, error: pErr }, { data: cloudComments, error: cErr }] =
-          await Promise.all([
-            supabase.auth.getSession(),
-            supabase
-              .from('ocgb_board_posts')
-              .select('*')
-              .neq('category', GALLERY_POST_CATEGORY)
-              .order('published_at', { ascending: false }),
-            supabase
-              .from('ocgb_board_comments')
-              .select('*')
-              .order('created_at', { ascending: true }),
-          ]);
+        const [
+          { data: sess },
+          { data: cloudPosts, error: pErr },
+          { data: cloudComments, error: cErr },
+          { data: cloudLikes, error: lErr },
+        ] = await Promise.all([
+          supabase.auth.getSession(),
+          supabase
+            .from('ocgb_board_posts')
+            .select('*')
+            .neq('category', GALLERY_POST_CATEGORY)
+            .order('published_at', { ascending: false }),
+          supabase
+            .from('ocgb_board_comments')
+            .select('*')
+            .order('created_at', { ascending: true }),
+          supabase
+            .from('ocgb_rsvps')
+            .select('tournament_id, user_id')
+            .like('tournament_id', 'board-like:%'),
+        ]);
         const myUid = sess.session?.user?.id ?? '';
-        if (!pErr && Array.isArray(cloudPosts) && cloudPosts.length > 0) {
-          const existingIds = new Set(posts.map((p) => p.id));
-          const extraPosts: BoardPost[] = (
-            cloudPosts as {
-              id: string;
-              category: string;
-              title: string;
-              content: string;
-              author_id: string | null;
-              author_name: string;
-              author_team_id: TeamId | null;
-              published_at: string;
-            }[]
-          )
-            .filter((cp) => !existingIds.has(cp.id))
-            .map((cp) =>
+        if (!pErr && Array.isArray(cloudPosts)) {
+          const cloudMap = new Map<string, BoardPost>();
+          for (const cp of cloudPosts as {
+            id: string;
+            category: string;
+            title: string;
+            content: string;
+            author_id: string | null;
+            author_name: string;
+            author_team_id: TeamId | null;
+            published_at: string;
+          }[]) {
+            cloudMap.set(
+              cp.id,
               normalizePost({
                 id: cp.id,
                 category: cp.category,
@@ -2485,7 +2491,14 @@ export const api = {
                 comments: [],
               }),
             );
-          posts = [...extraPosts, ...posts];
+          }
+          // Let Supabase rows override matching local entries and drop stale local 'post-' rows deleted in cloud
+          const remainingLocal = posts.filter((p) => {
+            if (cloudMap.has(p.id)) return false;
+            if (!p.isAutoNews && p.id.startsWith('post-')) return false;
+            return true;
+          });
+          posts = [...Array.from(cloudMap.values()), ...remainingLocal];
         }
         if (!cErr && Array.isArray(cloudComments) && cloudComments.length > 0) {
           const byPost = new Map<string, GalleryComment[]>();
@@ -2511,6 +2524,23 @@ export const api = {
             return {
               ...p,
               comments: [...p.comments, ...extra.filter((c) => !seen.has(c.id))],
+            };
+          });
+        }
+        if (!lErr && Array.isArray(cloudLikes)) {
+          const likeCounts = new Map<string, number>();
+          const likedSet = new Set<string>();
+          for (const row of cloudLikes as { tournament_id: string; user_id: string }[]) {
+            const pid = row.tournament_id.slice('board-like:'.length);
+            likeCounts.set(pid, (likeCounts.get(pid) ?? 0) + 1);
+            if (myUid && row.user_id === myUid) likedSet.add(pid);
+          }
+          posts = posts.map((p) => {
+            if (!likeCounts.has(p.id) && !likedSet.has(p.id)) return p;
+            return {
+              ...p,
+              likesCount: likeCounts.get(p.id) ?? 0,
+              likedByMe: likedSet.has(p.id),
             };
           });
         }
@@ -2673,6 +2703,46 @@ export const api = {
       );
     }
     const store = await loadStaticStore();
+    if (isSupabaseConfigured) {
+      const { data: sess } = await supabase.auth.getSession();
+      const authUser = sess.session?.user;
+      if (authUser) {
+        const key = `board-like:${postId}`;
+        const { data: existing, error: selErr } = await supabase
+          .from('ocgb_rsvps')
+          .select('id')
+          .eq('tournament_id', key)
+          .eq('user_id', authUser.id)
+          .maybeSingle();
+        if (!selErr) {
+          let likedByMe = false;
+          if (existing) {
+            const { error: delErr } = await supabase
+              .from('ocgb_rsvps')
+              .delete()
+              .eq('tournament_id', key)
+              .eq('user_id', authUser.id);
+            if (delErr) throw new Error(delErr.message);
+            likedByMe = false;
+          } else {
+            const mergedMembers = await mergeCloudProfiles(store.members);
+            const me = resolveSupabaseMember(authUser, { ...store, members: mergedMembers });
+            const { error: insErr } = await supabase.from('ocgb_rsvps').insert({
+              tournament_id: key,
+              user_id: authUser.id,
+              member_name: me.name,
+            });
+            if (insErr) throw new Error(insErr.message);
+            likedByMe = true;
+          }
+          const { count } = await supabase
+            .from('ocgb_rsvps')
+            .select('*', { count: 'exact', head: true })
+            .eq('tournament_id', key);
+          return { postId, likedByMe, likesCount: count ?? 0 };
+        }
+      }
+    }
     const p = store.board.posts.find((x) => x.id === postId);
     if (!p) throw new Error('Post not found.');
     p.likedByMe = !p.likedByMe;
@@ -2695,14 +2765,13 @@ export const api = {
       const { data } = await supabase.auth.getSession();
       if (data.session?.user) {
         authUserId = data.session.user.id;
-        me = resolveSupabaseMember(data.session.user, store);
+        const mergedMembers = await mergeCloudProfiles(store.members);
+        me = resolveSupabaseMember(data.session.user, { ...store, members: mergedMembers });
       }
     } else {
       const uid = getStaticUserId();
       me = store.members.find((m) => m.id === uid);
     }
-    const p = store.board.posts.find((x) => x.id === postId);
-    if (!p) throw new Error('Post not found.');
     const c: GalleryComment = {
       id: `bc-${Date.now().toString(36)}`,
       authorName: me?.name ?? 'OCGB Member',
@@ -2710,21 +2779,23 @@ export const api = {
       createdAt: new Date().toISOString(),
     };
     if (isSupabaseConfigured && authUserId) {
-      try {
-        await supabase.from('ocgb_board_comments').insert({
-          id: c.id,
-          post_id: postId,
-          author_id: authUserId,
-          author_name: c.authorName,
-          content: c.content,
-          created_at: c.createdAt,
-        });
-      } catch {
-        // Optional cloud table not created yet
-      }
+      const { error } = await supabase.from('ocgb_board_comments').insert({
+        id: c.id,
+        post_id: postId,
+        author_id: authUserId,
+        author_name: c.authorName,
+        content: c.content,
+        created_at: c.createdAt,
+      });
+      if (error) throw new Error(`댓글 등록 실패: ${error.message}`);
     }
-    p.comments.push(c);
-    saveStaticStore(store);
+    const p = store.board.posts.find((x) => x.id === postId);
+    if (p) {
+      p.comments.push(c);
+      saveStaticStore(store);
+    } else if (!isSupabaseConfigured) {
+      throw new Error('Post not found.');
+    }
     return c;
   },
 

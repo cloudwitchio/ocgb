@@ -1,7 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
   Calendar,
   Camera,
   ChevronLeft,
@@ -12,13 +10,14 @@ import {
   Heart,
   ImagePlus,
   Images,
+  LayoutGrid,
+  List,
   MessageCircle,
   MessageSquare,
   Newspaper,
   PenSquare,
   Pencil,
   Pin,
-  Plus,
   RefreshCw,
   Search,
   Send,
@@ -34,15 +33,15 @@ import {
   countImagesInContent,
   extractPlainTextFromContent,
   parseRichPostBlocks,
-  serializeRichPostBlocks,
   type BoardPost,
   type GalleryPhoto,
   type Member,
   type NewsSyncLog,
-  type PostContentBlock,
   type ProLeaderboard,
 } from '../types/api';
+import { ClubPostComposer, type ClubPostCategoryKey } from './ClubPostComposer';
 import { GalleryPage } from './GalleryPage';
+import { RichPostContent } from './RichPostContent';
 
 export type BoardHubSection = 'club' | 'gallery' | 'news' | 'leaderboard';
 
@@ -67,11 +66,24 @@ interface BoardPageProps {
 
 type ClubFilterKey = 'all' | 'club_news' | 'reviews_tips' | 'free';
 
-type EditorBlock =
-  | { id: string; type: 'text'; text: string }
-  | { id: string; type: 'image'; file?: File; existingUrl?: string; previewUrl: string; caption: string };
+const extractCoverImageFromPost = (post: BoardPost): string | null => {
+  const blocks = parseRichPostBlocks(post.content);
+  const firstImg = blocks.find((b) => b.type === 'image');
+  if (firstImg && firstImg.type === 'image') return firstImg.url;
+  return post.imageUrl || null;
+};
 
-const makeBlockId = () => `blk-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+const estimateReadMinutes = (content: string): number => {
+  const plain = extractPlainTextFromContent(content);
+  const chars = plain.length;
+  return Math.max(1, Math.round(chars / 450));
+};
+
+const getAuthorInitials = (name: string): string => {
+  const parts = (name || 'M').trim().split(/\s+/);
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  return (parts[0] || 'M').slice(0, 2).toUpperCase();
+};
 
 type NewsFilterKey =
   | 'all'
@@ -127,6 +139,8 @@ export const BoardPage: React.FC<BoardPageProps> = ({
   );
   const [clubFilter, setClubFilter] = useState<ClubFilterKey>('all');
   const [clubQuery, setClubQuery] = useState('');
+  const [clubViewMode, setClubViewMode] = useState<'cards' | 'list'>('cards');
+  const [clubVisibleCount, setClubVisibleCount] = useState(12);
   const [filter, setFilter] = useState<NewsFilterKey>('all');
   const [regionFilter, setRegionFilter] = useState<'all' | 'kr' | 'en'>('all');
   const [query, setQuery] = useState('');
@@ -135,19 +149,13 @@ export const BoardPage: React.FC<BoardPageProps> = ({
   const [scheduleFilter, setScheduleFilter] = useState<'upcoming' | 'majors' | 'all'>('all');
   const [activePostId, setActivePostId] = useState<string | null>(initialPostId);
   const [writeOpen, setWriteOpen] = useState(false);
+  const [composerCategory, setComposerCategory] = useState<ClubPostCategoryKey>('round_review');
+  const [editingPost, setEditingPost] = useState<BoardPost | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [commentText, setCommentText] = useState('');
+  const [submittingComment, setSubmittingComment] = useState(false);
+  const [likingPostId, setLikingPostId] = useState<string | null>(null);
   const [deletingPostId, setDeletingPostId] = useState<string | null>(null);
-
-  // Rich Block Post Editor state (text + inline photos anywhere between paragraphs!)
-  const [editingPostId, setEditingPostId] = useState<string | null>(null);
-  const [newCat, setNewCat] = useState('round_review');
-  const [newTitle, setNewTitle] = useState('');
-  const [editorBlocks, setEditorBlocks] = useState<EditorBlock[]>([
-    { id: makeBlockId(), type: 'text', text: '' },
-  ]);
-  const [publishing, setPublishing] = useState(false);
-  const [publishErr, setPublishErr] = useState('');
 
   useEffect(() => {
     if (initialSection === 'gallery') {
@@ -330,116 +338,87 @@ export const BoardPage: React.FC<BoardPageProps> = ({
       onRequireLogin();
       return;
     }
-    await api.toggleBoardLike(postId);
-    await onRefresh();
+    if (likingPostId === postId) return;
+    setLikingPostId(postId);
+    try {
+      await api.toggleBoardLike(postId);
+      await onRefresh();
+    } catch (err) {
+      onNotify(
+        err instanceof Error
+          ? err.message
+          : lang === 'kr'
+            ? '좋아요 처리 중 오류가 발생했습니다.'
+            : 'Failed to update like.',
+      );
+    } finally {
+      setLikingPostId(null);
+    }
   };
 
   const handleComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activePost || !commentText.trim()) return;
+    if (!activePost || !commentText.trim() || submittingComment) return;
     if (!currentUser) {
       onRequireLogin();
       return;
     }
-    await api.addBoardComment(activePost.id, commentText.trim());
+    setSubmittingComment(true);
+    try {
+      await api.addBoardComment(activePost.id, commentText.trim());
+      setCommentText('');
+      await onRefresh();
+    } catch (err) {
+      onNotify(
+        err instanceof Error
+          ? err.message
+          : lang === 'kr'
+            ? '댓글 등록 중 오류가 발생했습니다.'
+            : 'Failed to post comment.',
+      );
+    } finally {
+      setSubmittingComment(false);
+    }
+  };
+
+  useEffect(() => {
     setCommentText('');
-    await onRefresh();
-  };
+  }, [activePostId]);
 
-  const resetEditor = () => {
-    editorBlocks.forEach((b) => {
-      if (b.type === 'image' && b.file) URL.revokeObjectURL(b.previewUrl);
-    });
-    setEditingPostId(null);
-    setNewTitle('');
-    setPublishErr('');
-    setEditorBlocks([{ id: makeBlockId(), type: 'text', text: '' }]);
-  };
+  useEffect(() => {
+    setClubVisibleCount(12);
+  }, [clubFilter, clubQuery]);
 
-  const openNewPostModal = () => {
-    resetEditor();
-    setNewCat('round_review');
+  const openNewPostModal = (cat: ClubPostCategoryKey = 'round_review') => {
+    if (!currentUser) {
+      onRequireLogin();
+      return;
+    }
+    setEditingPost(null);
+    setComposerCategory(cat);
     setWriteOpen(true);
   };
 
   const openEditPostModal = (post: BoardPost) => {
-    resetEditor();
-    setEditingPostId(post.id);
-    setNewCat(post.category === 'notice' ? 'club_news' : post.category || 'free');
-    setNewTitle(post.title);
-    const parsed = parseRichPostBlocks(post.content);
-    const mapped: EditorBlock[] =
-      parsed.length > 0
-        ? parsed.map((b) =>
-            b.type === 'text'
-              ? { id: makeBlockId(), type: 'text', text: b.text }
-              : {
-                  id: makeBlockId(),
-                  type: 'image',
-                  existingUrl: b.url,
-                  previewUrl: b.url,
-                  caption: b.caption ?? '',
-                },
-          )
-        : [{ id: makeBlockId(), type: 'text', text: '' }];
-    setEditorBlocks(mapped);
+    setEditingPost(post);
     setActivePostId(null);
     setWriteOpen(true);
   };
 
-  const handleInsertPhotosAfter = (
-    afterIndex: number,
-    e: React.ChangeEvent<HTMLInputElement>,
-  ) => {
-    const files = Array.from(e.target.files ?? []);
-    e.target.value = '';
-    if (files.length === 0) return;
-    setPublishErr('');
-    const newImgBlocks: EditorBlock[] = files.map((file) => ({
-      id: makeBlockId(),
-      type: 'image',
-      file,
-      previewUrl: URL.createObjectURL(file),
-      caption: '',
-    }));
-    setEditorBlocks((prev) => {
-      const next = [...prev];
-      const trailingNeedsText =
-        afterIndex >= prev.length - 1 || prev[afterIndex + 1]?.type !== 'text';
-      const toInsert: EditorBlock[] = trailingNeedsText
-        ? [...newImgBlocks, { id: makeBlockId(), type: 'text', text: '' }]
-        : newImgBlocks;
-      next.splice(afterIndex + 1, 0, ...toInsert);
-      return next;
-    });
-  };
-
-  const handleAddTextBlockAfter = (afterIndex: number) => {
-    setEditorBlocks((prev) => {
-      const next = [...prev];
-      next.splice(afterIndex + 1, 0, { id: makeBlockId(), type: 'text', text: '' });
-      return next;
-    });
-  };
-
-  const handleMoveBlock = (idx: number, dir: -1 | 1) => {
-    setEditorBlocks((prev) => {
-      const target = idx + dir;
-      if (target < 0 || target >= prev.length) return prev;
-      const next = [...prev];
-      [next[idx], next[target]] = [next[target], next[idx]];
-      return next;
-    });
-  };
-
-  const handleRemoveBlock = (idx: number) => {
-    setEditorBlocks((prev) => {
-      const removed = prev[idx];
-      if (removed?.type === 'image' && removed.file) URL.revokeObjectURL(removed.previewUrl);
-      const next = prev.filter((_, i) => i !== idx);
-      return next.length > 0 ? next : [{ id: makeBlockId(), type: 'text', text: '' }];
-    });
-  };
+  useEffect(() => {
+    if (!activePostId || writeOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Escape') setActivePostId(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [activePostId, writeOpen]);
 
   const handleDeletePost = async (post: BoardPost) => {
     if (!currentUser || !post.canDelete) return;
@@ -474,82 +453,13 @@ export const BoardPage: React.FC<BoardPageProps> = ({
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         const blobUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
         window.open(blobUrl, '_blank', 'noopener,noreferrer');
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
         return;
       } catch {
         // fallback below
       }
     }
     window.open(src, '_blank', 'noopener,noreferrer');
-  };
-
-  const handlePublish = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const hasContent = editorBlocks.some((b) =>
-      b.type === 'text' ? b.text.trim().length > 0 : true,
-    );
-    if (!newTitle.trim() || !hasContent) {
-      setPublishErr(
-        lang === 'kr'
-          ? '제목과 본문(또는 사진)을 입력해 주세요.'
-          : 'Please add a title and text or photos.',
-      );
-      return;
-    }
-    setPublishing(true);
-    setPublishErr('');
-    try {
-      const imageBlockCount = editorBlocks.filter((b) => b.type === 'image').length;
-      const perImageDbBudget = Math.max(
-        260_000,
-        Math.floor(2_000_000 / Math.max(1, imageBlockCount)),
-      );
-      const finalBlocks: PostContentBlock[] = [];
-      for (const blk of editorBlocks) {
-        if (blk.type === 'text') {
-          if (blk.text.trim()) finalBlocks.push({ type: 'text', text: blk.text.trim() });
-        } else if (blk.file) {
-          const url = await api.uploadInlineImage(blk.file, perImageDbBudget);
-          finalBlocks.push({
-            type: 'image',
-            url,
-            caption: blk.caption.trim() || undefined,
-          });
-        } else if (blk.existingUrl) {
-          finalBlocks.push({
-            type: 'image',
-            url: blk.existingUrl,
-            caption: blk.caption.trim() || undefined,
-          });
-        }
-      }
-      const serialized = serializeRichPostBlocks(finalBlocks);
-      if (editingPostId) {
-        await api.updateBoardPost(editingPostId, {
-          category: newCat,
-          title: newTitle.trim(),
-          content: serialized,
-        });
-        resetEditor();
-        setWriteOpen(false);
-        await onRefresh();
-        onNotify(lang === 'kr' ? '게시글이 수정되었습니다!' : 'Post updated!');
-      } else {
-        await api.createBoardPost({
-          category: newCat,
-          title: newTitle.trim(),
-          content: serialized,
-        });
-        resetEditor();
-        setWriteOpen(false);
-        setHubTab('club');
-        await onRefresh();
-        onNotify(lang === 'kr' ? '게시글이 등록되었습니다!' : 'Post published!');
-      }
-    } catch (err) {
-      setPublishErr(err instanceof Error ? err.message : 'Failed to publish post.');
-    } finally {
-      setPublishing(false);
-    }
   };
 
   const formatDate = (iso: string) => {
@@ -605,11 +515,14 @@ export const BoardPage: React.FC<BoardPageProps> = ({
         cls: 'bg-[#7a4b1d] text-white',
       };
     }
-    const catLabel =
-      tr.board.categories[post.category as keyof typeof tr.board.categories] ??
-      (lang === 'kr' ? '자유' : 'Free');
-    return { label: catLabel, cls: 'bg-[#0e2847]/12 text-[#0e2847]' };
+    return {
+      label: lang === 'kr' ? '자유 수다' : 'Free Talk',
+      cls: 'bg-[#0e2847]/12 text-[#0e2847]',
+    };
   };
+
+  const pagedClubPosts = visibleClubPosts.slice(0, clubVisibleCount);
+  const remainingClubCount = Math.max(0, visibleClubPosts.length - pagedClubPosts.length);
 
   return (
     <div className="max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28">
@@ -617,7 +530,11 @@ export const BoardPage: React.FC<BoardPageProps> = ({
       <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
         <div>
           <span className="block w-9 h-[3px] bg-[#9b1c22] rounded-full mb-2" />
-          <h1 className="font-editorial italic font-extrabold text-3xl sm:text-4xl text-[#0e2847]">
+          <h1
+            className={`${
+              lang === 'en' ? 'font-editorial italic' : 'font-kr'
+            } font-extrabold text-3xl sm:text-4xl text-[#0e2847]`}
+          >
             {lang === 'kr' ? 'OCGB 게시판 · 커뮤니티' : 'OCGB Community Board'}
           </h1>
           <p className="text-sm text-[#39506a] mt-1 font-medium max-w-2xl">
@@ -628,16 +545,6 @@ export const BoardPage: React.FC<BoardPageProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          {hubTab === 'club' && (
-            <button
-              type="button"
-              onClick={() => (currentUser ? openNewPostModal() : onRequireLogin())}
-              className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#9b1c22] hover:bg-[#82151a] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors cursor-pointer"
-            >
-              <PenSquare className="w-4 h-4" />
-              <span>{lang === 'kr' ? '글쓰기 (사진 첨부)' : 'Write Post (with Photos)'}</span>
-            </button>
-          )}
           {hubTab === 'golf_news' && (
             <button
               type="button"
@@ -734,31 +641,97 @@ export const BoardPage: React.FC<BoardPageProps> = ({
       </div>
 
       {/* =====================================================================
-          HUB TAB 1: OCGB 동호회 게시판 (동호회 뉴스 · 후기/팁 · 자유)
+          HUB TAB 1: OCGB 동호회 게시판 (모던 매거진 커뮤니티 피드)
          ===================================================================== */}
       {hubTab === 'club' && (
         <div className="space-y-5">
-          {/* Category Filter + Search Bar */}
-          <div className="ocgb-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex flex-wrap gap-2">
+          {/* Quick-Write Studio Prompt Bar (Modern Community Composer Entry) */}
+          <div className="rounded-2xl bg-white border border-[#e3dac7] shadow-[0_4px_20px_rgba(14,40,71,0.05)] p-4 sm:p-5">
+            <div className="flex items-center gap-3.5">
+              {currentUser?.profilePhoto ? (
+                <img
+                  src={currentUser.profilePhoto}
+                  alt={currentUser.name}
+                  className="w-11 h-11 rounded-full object-cover border border-[#e3dac7] shrink-0"
+                />
+              ) : (
+                <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#0e2847] to-[#1d4473] text-[#e6c98a] font-extrabold text-sm flex items-center justify-center shrink-0 shadow-2xs">
+                  {getAuthorInitials(currentUser?.name ?? 'OC')}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => openNewPostModal('round_review')}
+                className="flex-1 min-h-[46px] text-left px-4 py-2.5 rounded-full bg-[#f7f3ea] hover:bg-[#f0e9da] border border-[#e6dfd1] text-sm text-[#5c7086] hover:text-[#0e2847] font-medium transition-colors cursor-pointer"
+              >
+                {currentUser
+                  ? lang === 'kr'
+                    ? `${currentUser.name}님, 오늘의 라운드 후기나 골프 팁을 나눠보세요...`
+                    : `Share a round review, golf tip, or club news, ${currentUser.name}...`
+                  : lang === 'kr'
+                    ? '로그인하고 라운드 후기, 골프 팁, 동호회 소식을 작성해 보세요...'
+                    : 'Sign in to share round reviews, golf tips, and club news...'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openNewPostModal('round_review')}
+                className="hidden sm:inline-flex min-h-[44px] items-center gap-2 px-5 py-2 rounded-full bg-[#9b1c22] hover:bg-[#82151a] text-white text-xs sm:text-sm font-extrabold shadow-xs transition-colors cursor-pointer shrink-0"
+              >
+                <PenSquare className="w-4 h-4" />
+                <span>{lang === 'kr' ? '새 글 쓰기' : 'New Post'}</span>
+              </button>
+            </div>
+
+            <div className="mt-3.5 pt-3 border-t border-[#f1eadc] flex items-center gap-2 overflow-x-auto pb-0.5">
+              {(
+                [
+                  { id: 'round_review', emoji: '⛳', kr: '라운드 후기', en: 'Round Review' },
+                  { id: 'tip', emoji: '💡', kr: '골프 팁 공유', en: 'Golf Tip' },
+                  { id: 'club_news', emoji: '📢', kr: '동호회 뉴스', en: 'Club News' },
+                  { id: 'gear_witb', emoji: '🏌️', kr: '장비 · WITB', en: 'Gear & WITB' },
+                  { id: 'free', emoji: '💬', kr: '자유 수다', en: 'Free Talk' },
+                ] as const
+              ).map((chip) => (
+                <button
+                  key={chip.id}
+                  type="button"
+                  onClick={() => openNewPostModal(chip.id)}
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#faf7f1] hover:bg-[#0e2847] hover:text-white border border-[#e6dfd1] text-xs font-bold text-[#354c66] transition-colors cursor-pointer"
+                >
+                  <span>{chip.emoji}</span>
+                  <span>{lang === 'kr' ? chip.kr : chip.en}</span>
+                </button>
+              ))}
+              <span className="ml-auto hidden lg:inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#7b8b9c] shrink-0">
+                <ImagePlus className="w-3.5 h-3.5 text-[#9b1c22]" />
+                <span>{lang === 'kr' ? '사진 중간 삽입 · 실시간 미리보기 지원' : 'Inline photos & live preview'}</span>
+              </span>
+            </div>
+          </div>
+
+          {/* Filter Pills + Search + View Switcher (Cards vs Compact List) */}
+          <div className="rounded-2xl bg-white/90 border border-[#e3dac7] p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
               {(
                 [
                   { id: 'all', kr: '전체', en: 'All' },
                   { id: 'club_news', kr: '동호회 뉴스 · 공지', en: 'Club News' },
-                  { id: 'reviews_tips', kr: '후기 · 골프 팁', en: 'Reviews & Tips' },
-                  { id: 'free', kr: '자유', en: 'Free' },
+                  { id: 'reviews_tips', kr: '후기 · 팁 · 장비', en: 'Reviews, Tips & Gear' },
+                  { id: 'free', kr: '자유 수다', en: 'Free Talk' },
                 ] as const
               ).map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setClubFilter(tab.id)}
-                  className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition-colors ${
+                  className={`min-h-[38px] px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer transition-all ${
                     clubFilter === tab.id
                       ? tab.id === 'club_news'
-                        ? 'bg-[#9b1c22] text-white'
-                        : 'bg-[#0e2847] text-white'
-                      : 'bg-white border border-[#d6ccb9] text-[#28405c] hover:border-[#0e2847]'
+                        ? 'bg-[#9b1c22] text-white shadow-xs'
+                        : 'bg-[#0e2847] text-white shadow-xs'
+                      : 'bg-[#faf7f1] border border-[#e2d9c6] text-[#354c66] hover:border-[#0e2847] hover:text-[#0e2847]'
                   }`}
                 >
                   {lang === 'kr' ? tab.kr : tab.en}
@@ -766,38 +739,288 @@ export const BoardPage: React.FC<BoardPageProps> = ({
               ))}
             </div>
 
-            <div className="relative sm:w-64">
-              <Search className="w-4 h-4 text-[#5a6d82] absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={clubQuery}
-                onChange={(e) => setClubQuery(e.target.value)}
-                placeholder={lang === 'kr' ? '제목, 내용, 작성자 검색...' : 'Search club posts...'}
-                className="w-full min-h-[40px] pl-9 pr-3 py-1.5 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847] focus:outline-none focus:border-[#0e2847]"
-              />
+            <div className="flex items-center gap-2.5">
+              <div className="relative flex-1 sm:w-64">
+                <Search className="w-4 h-4 text-[#6b7d91] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={clubQuery}
+                  onChange={(e) => setClubQuery(e.target.value)}
+                  placeholder={lang === 'kr' ? '제목, 내용, 작성자 검색...' : 'Search club posts...'}
+                  className="w-full min-h-[40px] pl-10 pr-3.5 py-1.5 rounded-full bg-[#faf7f1] border border-[#e2d9c6] text-sm text-[#0e2847] placeholder:text-[#8d9cad] focus:bg-white focus:outline-none focus:border-[#0e2847] transition-colors"
+                />
+              </div>
+
+              {/* Cards vs List Switcher */}
+              <div className="inline-flex items-center bg-[#f3ede0] p-1 rounded-xl border border-[#e3dac7] shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setClubViewMode('cards')}
+                  className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+                    clubViewMode === 'cards'
+                      ? 'bg-white text-[#0e2847] shadow-2xs'
+                      : 'text-[#687b90] hover:text-[#0e2847]'
+                  }`}
+                  title={lang === 'kr' ? '매거진 카드형 보기' : 'Editorial Card View'}
+                  aria-label="Editorial card view"
+                >
+                  <LayoutGrid className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setClubViewMode('list')}
+                  className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+                    clubViewMode === 'list'
+                      ? 'bg-white text-[#0e2847] shadow-2xs'
+                      : 'text-[#687b90] hover:text-[#0e2847]'
+                  }`}
+                  title={lang === 'kr' ? '간편 목록형 보기' : 'Compact List View'}
+                  aria-label="Compact list view"
+                >
+                  <List className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
 
           {visibleClubPosts.length === 0 ? (
-            <div className="ocgb-card rounded-[11px] py-16 px-6 text-center space-y-3">
-              <MessageSquare className="w-10 h-10 text-[#9aa8b8] mx-auto" />
-              <p className="text-sm font-bold text-[#0e2847]">
-                {lang === 'kr'
-                  ? '아직 등록된 게시글이 없습니다. 첫 번째 동호회 뉴스·후기·팁을 작성해 보세요!'
-                  : 'No club posts yet. Be the first to share club news, round reviews, or golf tips!'}
-              </p>
+            <div className="rounded-3xl bg-white border border-[#e3dac7] py-16 px-6 text-center space-y-4">
+              <div className="w-14 h-14 rounded-2xl bg-[#f5efe2] text-[#9b1c22] flex items-center justify-center mx-auto">
+                <MessageSquare className="w-7 h-7" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-base font-extrabold text-[#0e2847]">
+                  {clubQuery.trim()
+                    ? lang === 'kr'
+                      ? '검색 결과가 없습니다'
+                      : 'No matching posts found'
+                    : lang === 'kr'
+                      ? '아직 등록된 게시글이 없습니다'
+                      : 'No club posts yet'}
+                </p>
+                <p className="text-xs sm:text-sm text-[#687b90] font-medium">
+                  {lang === 'kr'
+                    ? '첫 번째 동호회 뉴스, 라운드 후기, 골프 팁을 사진과 함께 공유해 보세요!'
+                    : 'Be the first to share club news, round reviews, or golf tips with photos!'}
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => (currentUser ? openNewPostModal() : onRequireLogin())}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#9b1c22] hover:bg-[#82151a] text-white text-xs font-extrabold cursor-pointer"
+                onClick={() => openNewPostModal('round_review')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#9b1c22] hover:bg-[#82151a] text-white text-xs sm:text-sm font-extrabold shadow-xs cursor-pointer"
               >
                 <PenSquare className="w-4 h-4" />
                 <span>{lang === 'kr' ? '첫 글 작성하기' : 'Write First Post'}</span>
               </button>
             </div>
+          ) : clubViewMode === 'cards' ? (
+            /* MODERN EDITORIAL CARD FEED */
+            <div className="space-y-3.5">
+              {pagedClubPosts.map((post) => {
+                const badge = getTagBadge(post);
+                const photoCount = countImagesInContent(post.content) || (post.imageUrl ? 1 : 0);
+                const coverUrl = extractCoverImageFromPost(post);
+                const excerpt = extractPlainTextFromContent(post.content)
+                  .replace(/^##\s+/gm, '')
+                  .replace(/^>\s+/gm, '')
+                  .replace(/^---$/gm, '')
+                  .trim();
+                const readMin = estimateReadMinutes(post.content);
+
+                return (
+                  <article
+                    key={post.id}
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleOpenPost(post)}
+                    onKeyDown={(e) => {
+                      if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                        e.preventDefault();
+                        void handleOpenPost(post);
+                      }
+                    }}
+                    className={`group rounded-2xl bg-white border transition-all duration-200 cursor-pointer hover:shadow-[0_10px_30px_rgba(14,40,71,0.09)] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-[#0e2847] ${
+                      post.isPinned
+                        ? 'border-[#d9b882] bg-gradient-to-r from-[#fffdf8] to-[#fbf6eb]'
+                        : 'border-[#e5decb] hover:border-[#cbbd9f]'
+                    }`}
+                  >
+                    <div className="p-4 sm:p-6 flex flex-col sm:flex-row items-stretch gap-4 sm:gap-6">
+                      {/* Left Content Column */}
+                      <div className="flex-1 min-w-0 flex flex-col justify-between">
+                        <div>
+                          {/* Top Meta Strip: Category + Pinned + Author + Date */}
+                          <div className="flex items-center flex-wrap gap-2 mb-2.5">
+                            {post.isPinned && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#b48a3e] text-white text-[10.5px] font-extrabold">
+                                <Pin className="w-3 h-3" />
+                                {lang === 'kr' ? '고정' : 'PIN'}
+                              </span>
+                            )}
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${badge.cls}`}
+                            >
+                              {badge.label}
+                            </span>
+                            <span className="text-xs font-bold text-[#354c66] inline-flex items-center gap-1.5">
+                              <span className="w-5 h-5 rounded-full bg-[#0e2847]/10 text-[#0e2847] text-[10px] font-extrabold inline-flex items-center justify-center">
+                                {getAuthorInitials(post.authorName)}
+                              </span>
+                              <span>{post.authorName}</span>
+                            </span>
+                            <span className="text-[#c5baa5]">&middot;</span>
+                            <span className="text-xs font-medium text-[#75879b] tabular-nums">
+                              {formatDate(post.publishedAt)}
+                            </span>
+                            <span className="hidden sm:inline text-[#c5baa5]">&middot;</span>
+                            <span className="hidden sm:inline text-[11px] font-medium text-[#8a9aad]">
+                              {lang === 'kr' ? `약 ${readMin}분 읽기` : `${readMin} min read`}
+                            </span>
+                          </div>
+
+                          {/* Title + Excerpt (paired with compact right thumbnail on mobile) */}
+                          <div className="flex items-start gap-3">
+                            <div className="flex-1 min-w-0">
+                              <h3 className="text-[17px] sm:text-[20px] font-extrabold text-[#0e2847] group-hover:text-[#9b1c22] leading-snug tracking-tight transition-colors line-clamp-2">
+                                {post.title}
+                              </h3>
+
+                              {excerpt && (
+                                <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-[#4e637a] leading-relaxed line-clamp-2">
+                                  {excerpt}
+                                </p>
+                              )}
+                            </div>
+
+                            {coverUrl && (
+                              <div className="relative sm:hidden w-20 h-20 shrink-0 rounded-xl overflow-hidden bg-[#f4efe4] border border-[#e5decb]">
+                                <img
+                                  src={coverUrl}
+                                  alt={post.title}
+                                  loading="lazy"
+                                  onError={(e) => {
+                                    e.currentTarget.parentElement!.style.display = 'none';
+                                  }}
+                                  className="w-full h-full object-cover"
+                                />
+                                {photoCount > 1 && (
+                                  <span className="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-black/70 text-white text-[9.5px] font-extrabold">
+                                    +{photoCount - 1}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Bottom Engagement & Author Actions Bar */}
+                        <div className="mt-4 pt-3 border-t border-[#f2ecdf] flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 sm:gap-3 text-xs font-bold text-[#5a6d82]">
+                            <button
+                              type="button"
+                              disabled={likingPostId === post.id}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                void handleLike(post.id);
+                              }}
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border transition-colors cursor-pointer disabled:opacity-50 ${
+                                post.likedByMe
+                                  ? 'bg-[#9b1c22]/10 border-[#9b1c22]/30 text-[#9b1c22]'
+                                  : 'bg-[#faf7f1] border-[#eae2d2] text-[#4d6278] hover:border-[#9b1c22] hover:text-[#9b1c22]'
+                              }`}
+                            >
+                              <Heart
+                                className={`w-3.5 h-3.5 ${post.likedByMe ? 'fill-[#9b1c22]' : ''}`}
+                              />
+                              <span className="tabular-nums">{post.likesCount}</span>
+                            </button>
+
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#faf7f1] border border-[#eae2d2] text-[#4d6278]">
+                              <MessageCircle className="w-3.5 h-3.5" />
+                              <span className="tabular-nums">{post.comments.length}</span>
+                            </span>
+
+                            {photoCount > 0 && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#0e2847]/8 text-[#0e2847] text-[11px] font-extrabold">
+                                <Images className="w-3.5 h-3.5 text-[#9b1c22]" />
+                                <span>{photoCount}</span>
+                              </span>
+                            )}
+                          </div>
+
+                          {post.canDelete && (
+                            <div
+                              className="flex items-center gap-1.5"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => openEditPostModal(post)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold text-[#354c66] hover:bg-[#0e2847] hover:text-white border border-[#e3dac7] transition-colors cursor-pointer"
+                                title={lang === 'kr' ? '수정' : 'Edit'}
+                              >
+                                <Pencil className="w-3 h-3" />
+                                <span className="hidden sm:inline">{lang === 'kr' ? '수정' : 'Edit'}</span>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={deletingPostId === post.id}
+                                onClick={() => void handleDeletePost(post)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold text-[#9b1c22] hover:bg-[#9b1c22] hover:text-white border border-[#9b1c22]/25 transition-colors cursor-pointer disabled:opacity-40"
+                                title={lang === 'kr' ? '삭제' : 'Delete'}
+                              >
+                                <Trash2 className="w-3 h-3" />
+                                <span className="hidden sm:inline">{lang === 'kr' ? '삭제' : 'Delete'}</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Desktop Right Cover Photo Thumbnail */}
+                      {coverUrl && (
+                        <div className="hidden sm:block relative sm:w-48 lg:w-52 shrink-0 rounded-xl overflow-hidden bg-[#f4efe4] border border-[#e5decb] aspect-[4/3] self-center">
+                          <img
+                            src={coverUrl}
+                            alt={post.title}
+                            loading="lazy"
+                            onError={(e) => {
+                              e.currentTarget.parentElement!.style.display = 'none';
+                            }}
+                            className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
+                          {photoCount > 1 && (
+                            <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/70 text-white text-[10.5px] font-extrabold backdrop-blur-xs">
+                              <Images className="w-3 h-3" />
+                              <span>+{photoCount - 1}</span>
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+
+              {remainingClubCount > 0 && (
+                <div className="pt-2 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setClubVisibleCount((c) => c + 12)}
+                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-white hover:bg-[#0e2847] hover:text-white border border-[#d9ceb9] text-[#0e2847] text-xs sm:text-sm font-extrabold shadow-2xs transition-colors cursor-pointer"
+                  >
+                    <span>
+                      {lang === 'kr'
+                        ? `게시글 더 보기 (${remainingClubCount}개 남음)`
+                        : `Load More Posts (${remainingClubCount} more)`}
+                    </span>
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
-            <div className="ocgb-card rounded-[11px] overflow-hidden">
-              {/* Desktop Header */}
+            /* COMPACT MODERN LIST VIEW */
+            <div className="rounded-2xl bg-white border border-[#e3dac7] overflow-hidden shadow-xs">
               <div className="hidden md:grid md:grid-cols-[56px_124px_1fr_140px_90px_90px] items-center bg-[#0c2340] text-white/90 text-[11px] font-extrabold tracking-wider uppercase px-4 py-3">
                 <span className="text-center">{lang === 'kr' ? '번호' : 'NO'}</span>
                 <span className="text-center">{lang === 'kr' ? '분류' : 'CATEGORY'}</span>
@@ -807,18 +1030,26 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                 <span className="text-right pr-1">{lang === 'kr' ? '반응' : 'STATS'}</span>
               </div>
 
-              <div className="divide-y divide-[#ebe4d5]">
-                {visibleClubPosts.map((post, idx) => {
+              <div className="divide-y divide-[#efe8d8]">
+                {pagedClubPosts.map((post, idx) => {
                   const badge = getTagBadge(post);
-                  const photoCount = countImagesInContent(post.content);
+                  const photoCount = countImagesInContent(post.content) || (post.imageUrl ? 1 : 0);
+                  const coverUrl = extractCoverImageFromPost(post);
                   const rowNo = visibleClubPosts.length - idx;
                   return (
                     <div
                       key={post.id}
+                      role="button"
+                      tabIndex={0}
                       onClick={() => handleOpenPost(post)}
-                      className="group hover:bg-[#f5efe2]/85 transition-colors cursor-pointer"
+                      onKeyDown={(e) => {
+                        if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                          e.preventDefault();
+                          void handleOpenPost(post);
+                        }
+                      }}
+                      className="group hover:bg-[#faf6ec] focus-visible:bg-[#faf6ec] focus-visible:outline-none transition-colors cursor-pointer"
                     >
-                      {/* Desktop Row */}
                       <div className="hidden md:grid md:grid-cols-[56px_124px_1fr_140px_90px_90px] items-center px-4 py-3.5 text-sm">
                         <span className="text-center text-xs font-bold text-[#687b90] tabular-nums">
                           {post.isPinned ? (
@@ -829,17 +1060,28 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                         </span>
                         <div className="flex justify-center">
                           <span
-                            className={`px-2.5 py-0.5 rounded text-[10.5px] font-extrabold ${badge.cls}`}
+                            className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold ${badge.cls}`}
                           >
                             {badge.label}
                           </span>
                         </div>
-                        <div className="pl-2 pr-3 flex items-center gap-2 min-w-0">
+                        <div className="pl-2 pr-3 flex items-center gap-2.5 min-w-0">
+                          {coverUrl && (
+                            <img
+                              src={coverUrl}
+                              alt=""
+                              loading="lazy"
+                              onError={(e) => {
+                                e.currentTarget.style.display = 'none';
+                              }}
+                              className="w-9 h-7 rounded-md object-cover border border-[#e3dac7] shrink-0"
+                            />
+                          )}
                           <span className="font-bold text-[#0e2847] group-hover:text-[#9b1c22] truncate">
                             {post.title}
                           </span>
                           {photoCount > 0 && (
-                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#0e2847]/10 text-[#0e2847] text-[10px] font-extrabold shrink-0">
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#0e2847]/10 text-[#0e2847] text-[10px] font-extrabold shrink-0">
                               <Images className="w-3 h-3 text-[#9b1c22]" />
                               <span>{photoCount}</span>
                             </span>
@@ -872,17 +1114,16 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                         </div>
                       </div>
 
-                      {/* Mobile Card Row */}
                       <div className="md:hidden px-4 py-3.5 space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5">
                             <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-extrabold ${badge.cls}`}
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badge.cls}`}
                             >
                               {badge.label}
                             </span>
                             {photoCount > 0 && (
-                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#0e2847]/10 text-[#0e2847] text-[10px] font-extrabold">
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#0e2847]/10 text-[#0e2847] text-[10px] font-extrabold">
                                 <Images className="w-3 h-3 text-[#9b1c22]" />
                                 <span>{photoCount}</span>
                               </span>
@@ -911,6 +1152,22 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                   );
                 })}
               </div>
+
+              {remainingClubCount > 0 && (
+                <div className="p-4 bg-[#faf7f1] border-t border-[#efe8d8] text-center">
+                  <button
+                    type="button"
+                    onClick={() => setClubVisibleCount((c) => c + 12)}
+                    className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white hover:bg-[#0e2847] hover:text-white border border-[#d9ceb9] text-[#0e2847] text-xs font-extrabold transition-colors cursor-pointer"
+                  >
+                    <span>
+                      {lang === 'kr'
+                        ? `게시글 더 보기 (${remainingClubCount}개 남음)`
+                        : `Load More Posts (${remainingClubCount} more)`}
+                    </span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -1646,120 +1903,88 @@ export const BoardPage: React.FC<BoardPageProps> = ({
       {/* IN-SITE FULL EDITORIAL ARTICLE READER MODAL */}
       {activePost && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={activePost.title}
           className="fixed inset-0 z-50 bg-[#081629]/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-5"
           onClick={() => setActivePostId(null)}
         >
           <div
-            className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#fbf8f1] border border-[#d6ccb9] shadow-2xl"
+            className="w-full max-w-4xl max-h-[94vh] overflow-y-auto rounded-3xl bg-white border border-[#e3dac7] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Reader Sticky Top Bar */}
-            <div className="sticky top-0 z-10 bg-[#0c2340] text-white px-5 py-3.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 flex-wrap text-xs font-bold">
-                <span className="px-2.5 py-0.5 rounded bg-[#9b1c22] text-white uppercase">
+            {/* Reader Sticky Minimal Top Bar */}
+            <div className="sticky top-0 z-10 bg-white/95 backdrop-blur-md border-b border-[#ece4d3] px-5 sm:px-8 py-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 flex-wrap text-xs font-bold min-w-0">
+                <span className={`px-3 py-1 rounded-full text-[11px] font-extrabold ${getTagBadge(activePost).cls}`}>
                   {getTagBadge(activePost).label}
                 </span>
-                <span className="text-[#e6c98a]">{activePost.sourceName || activePost.authorName}</span>
-                <span className="text-white/50">&bull;</span>
-                <span className="text-white/80">{formatDate(activePost.publishedAt)}</span>
+                <span className="text-[#5a6d82] truncate">
+                  {activePost.sourceName || activePost.authorName}
+                </span>
+                <span className="text-[#cfc5b2]">&middot;</span>
+                <span className="text-[#788a9d]">{formatDate(activePost.publishedAt)}</span>
               </div>
-              <button
-                type="button"
-                onClick={() => setActivePostId(null)}
-                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer shrink-0"
-                aria-label="Close article reader"
-              >
-                <X className="w-5 h-5 text-white" />
-              </button>
+
+              <div className="flex items-center gap-2 shrink-0">
+                {activePost.canDelete && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => openEditPostModal(activePost)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-[#d6ccb9] bg-[#faf7f1] text-[#0e2847] hover:bg-[#0e2847] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">{lang === 'kr' ? '수정' : 'Edit'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={deletingPostId === activePost.id}
+                      onClick={() => handleDeletePost(activePost)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border border-[#9b1c22]/30 bg-red-50 text-[#9b1c22] hover:bg-[#9b1c22] hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">{lang === 'kr' ? '삭제' : 'Delete'}</span>
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setActivePostId(null)}
+                  className="w-9 h-9 rounded-full bg-[#f4efe3] hover:bg-[#e7decb] flex items-center justify-center cursor-pointer transition-colors"
+                  aria-label="Close article reader"
+                >
+                  <X className="w-5 h-5 text-[#0e2847]" />
+                </button>
+              </div>
             </div>
 
-            <div className="p-5 sm:p-8">
-              <h2 className="font-editorial italic font-extrabold text-2xl sm:text-3xl text-[#0e2847] leading-snug">
+            <div className="px-6 sm:px-12 py-7 sm:py-10">
+              {/* Editorial Article Header */}
+              <h2
+                className={`${
+                  lang === 'en' ? 'font-editorial italic' : 'font-kr'
+                } font-extrabold text-2xl sm:text-4xl text-[#0e2847] leading-snug tracking-tight`}
+              >
                 {activePost.title}
               </h2>
 
-              {activePost.imageUrl && countImagesInContent(activePost.content) === 0 && (
-                <img
-                  src={activePost.imageUrl}
-                  alt=""
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                  className="mt-5 w-full max-h-[420px] object-contain bg-[#0d1929]/5 rounded-xl border border-[#e3dac9] shadow-xs"
-                />
-              )}
-
-              {/* Full In-Site Rich Blocks (Text + Inline Photos in Authored Order!) */}
-              <div className="mt-6 space-y-5 text-[15px] sm:text-[16px] text-[#1f344d] leading-[1.8] font-normal">
-                {parseRichPostBlocks(activePost.content).map((blk, idx) =>
-                  blk.type === 'text' ? (
-                    <p key={idx} className="whitespace-pre-line">
-                      {blk.text}
-                    </p>
-                  ) : (
-                    <figure key={idx} className="my-2">
-                      <button
-                        type="button"
-                        onClick={() => openOriginalImage(blk.url)}
-                        className="w-full rounded-xl overflow-hidden border border-[#e3dac9] bg-[#0d1929] flex items-center justify-center cursor-zoom-in shadow-xs"
-                      >
-                        <img
-                          src={blk.url}
-                          alt={blk.caption || activePost.title}
-                          className="w-full max-h-[560px] object-contain"
-                        />
-                      </button>
-                      {blk.caption && (
-                        <figcaption className="mt-1.5 text-center text-xs font-semibold text-[#5a6d82]">
-                          {blk.caption}
-                        </figcaption>
-                      )}
-                    </figure>
-                  ),
-                )}
-              </div>
-
-              {/* Action Bar + Author Delete + Discreet Source Link */}
-              <div className="mt-7 pt-5 border-t border-[#e3dac9] flex flex-wrap items-center justify-between gap-3">
+              <div className="mt-5 pb-6 mb-7 border-b border-[#efe8d8] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => handleLike(activePost.id)}
-                    className={`min-h-[42px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition-colors ${
-                      activePost.likedByMe
-                        ? 'bg-[#9b1c22] text-white border-[#9b1c22]'
-                        : 'bg-white text-[#0e2847] border-[#d6ccb9] hover:border-[#9b1c22]'
-                    }`}
-                  >
-                    <Heart className={`w-4 h-4 ${activePost.likedByMe ? 'fill-current' : ''}`} />
-                    <span>
-                      {tr.gallery.likes} ({activePost.likesCount})
-                    </span>
-                  </button>
-                  <span className="text-xs font-bold text-[#5a6d82]">
-                    {tr.gallery.comments} ({activePost.comments.length})
-                  </span>
-                  {activePost.canDelete && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => openEditPostModal(activePost)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-[#0e2847]/30 bg-white text-[#0e2847] hover:bg-[#0e2847] hover:text-white transition-colors cursor-pointer"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                        <span>{lang === 'kr' ? '수정' : 'Edit'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={deletingPostId === activePost.id}
-                        onClick={() => handleDeletePost(activePost)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-[#9b1c22]/40 bg-red-50 text-[#9b1c22] hover:bg-[#9b1c22] hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>{lang === 'kr' ? '삭제' : 'Delete'}</span>
-                      </button>
-                    </>
-                  )}
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#0e2847] to-[#1e4675] text-[#e6c98a] font-extrabold text-xs flex items-center justify-center shadow-2xs">
+                    {getAuthorInitials(activePost.sourceName || activePost.authorName)}
+                  </div>
+                  <div>
+                    <div className="text-sm font-extrabold text-[#0e2847]">
+                      {activePost.sourceName || activePost.authorName}
+                    </div>
+                    <div className="text-xs font-medium text-[#75879b]">
+                      {formatDate(activePost.publishedAt)} &middot;{' '}
+                      {lang === 'kr'
+                        ? `약 ${estimateReadMinutes(activePost.content)}분 읽기`
+                        : `${estimateReadMinutes(activePost.content)} min read`}
+                    </div>
+                  </div>
                 </div>
 
                 {activePost.sourceUrl && (
@@ -1767,7 +1992,7 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                     href={activePost.sourceUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#d6ccb9] bg-white hover:border-[#0e2847] text-[#354c66] text-xs font-bold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-[#dfd5c1] bg-[#faf7f1] hover:border-[#0e2847] text-[#354c66] text-xs font-bold transition-colors"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>
@@ -1777,288 +2002,134 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                 )}
               </div>
 
-              {/* Member Discussion Comments */}
-              <div className="mt-5 space-y-2.5">
-                {activePost.comments.map((c) => (
-                  <div
-                    key={c.id}
-                    className="rounded-lg bg-white border border-[#e6decb] px-4 py-3 text-sm"
+              {/* Full In-Site Rich Blocks (Headings, Quotes, Dividers, Paragraphs, Zoomable Inline Photos) */}
+              <RichPostContent
+                lang={lang}
+                blocks={parseRichPostBlocks(activePost.content)}
+                fallbackImageUrl={activePost.imageUrl}
+                title={activePost.title}
+                onImageClick={openOriginalImage}
+              />
+
+              {/* Bottom Reactions Bar */}
+              <div className="mt-10 pt-6 border-t border-[#efe8d8] flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={likingPostId === activePost.id}
+                    onClick={() => handleLike(activePost.id)}
+                    className={`min-h-[42px] inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold border cursor-pointer disabled:opacity-50 transition-all ${
+                      activePost.likedByMe
+                        ? 'bg-[#9b1c22] text-white border-[#9b1c22] shadow-xs'
+                        : 'bg-[#faf7f1] text-[#0e2847] border-[#dfd5c1] hover:border-[#9b1c22] hover:text-[#9b1c22]'
+                    }`}
                   >
-                    <div className="font-extrabold text-xs text-[#0e2847]">{c.authorName}</div>
-                    <p className="text-[#2f455e] mt-0.5 text-xs sm:text-sm">{c.content}</p>
-                  </div>
-                ))}
-              </div>
-
-              <form onSubmit={handleComment} className="mt-4 flex gap-2">
-                <input
-                  type="text"
-                  value={commentText}
-                  onChange={(e) => setCommentText(e.target.value)}
-                  placeholder={tr.gallery.addComment}
-                  className="flex-1 min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847]"
-                />
-                <button
-                  type="submit"
-                  className="min-h-[44px] px-4 rounded-lg bg-[#0e2847] hover:bg-[#193a63] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>{tr.gallery.postComment}</span>
-                </button>
-              </form>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Write Community Post Modal — Visual Inline-Photo Block Editor */}
-      {writeOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-[#081629]/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
-          onClick={() => setWriteOpen(false)}
-        >
-          <div
-            className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl bg-[#fbf8f1] border border-[#d6ccb9] shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="sticky top-0 z-10 bg-[#0e2847] text-white px-6 py-4 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <PenSquare className="w-5 h-5 text-[#e6c98a]" />
-                <h3 className="font-condensed font-bold text-lg tracking-wider uppercase">
-                  {editingPostId
-                    ? lang === 'kr'
-                      ? '게시글 수정 (글 · 사진 편집)'
-                      : 'Edit Club Post'
-                    : lang === 'kr'
-                      ? '동호회 게시판 글쓰기 (글 중간 사진 자유 삽입)'
-                      : 'Write Club Post (Insert Photos Anywhere)'}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setWriteOpen(false)}
-                className="text-white/75 hover:text-white cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handlePublish} className="p-5 sm:p-6 space-y-4">
-              {publishErr && (
-                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-bold text-red-700">
-                  {publishErr}
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-xs font-bold uppercase text-[#334b66] mb-1">
-                    {tr.board.postCategory}
-                  </label>
-                  <select
-                    value={newCat}
-                    onChange={(e) => setNewCat(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-white border border-[#d6ccb9] text-sm font-semibold text-[#0e2847]"
-                  >
-                    <option value="club_news">
-                      {lang === 'kr' ? '동호회 뉴스 · 공지' : 'Club News'}
-                    </option>
-                    <option value="round_review">
-                      {lang === 'kr' ? '라운드 후기' : 'Round Review'}
-                    </option>
-                    <option value="tip">{lang === 'kr' ? '골프 팁 (Tip)' : 'Golf Tip'}</option>
-                    <option value="gear_witb">
-                      {lang === 'kr' ? '장비 · WITB' : 'Gear & WITB'}
-                    </option>
-                    <option value="free">{lang === 'kr' ? '자유' : 'Free'}</option>
-                  </select>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <label className="block text-xs font-bold uppercase text-[#334b66] mb-1">
-                    {tr.board.postTitle}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={newTitle}
-                    onChange={(e) => setNewTitle(e.target.value)}
-                    placeholder={
-                      lang === 'kr'
-                        ? '제목을 입력하세요 (예: 탈레가 라운드 후기 / 드라이버 팁)'
-                        : 'Enter title...'
-                    }
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847]"
-                  />
-                </div>
-              </div>
-
-              {/* Visual Block Editor (Text + Inline Photos between paragraphs) */}
-              <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="block text-xs font-bold uppercase text-[#334b66]">
-                    {lang === 'kr'
-                      ? '본문 작성 (글 중간 원하는 위치에 사진 추가 가능)'
-                      : 'Content Blocks (Insert Photos Between Paragraphs)'}
-                  </label>
-                  <span className="text-[11px] font-bold text-[#5a6d82]">
-                    {lang === 'kr'
-                      ? `사진 ${editorBlocks.filter((b) => b.type === 'image').length}장 첨부됨`
-                      : `${editorBlocks.filter((b) => b.type === 'image').length} photo(s)`}
+                    <Heart className={`w-4 h-4 ${activePost.likedByMe ? 'fill-current' : ''}`} />
+                    <span>
+                      {tr.gallery.likes} {activePost.likesCount}
+                    </span>
+                  </button>
+                  <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#faf7f1] border border-[#ece4d3] text-xs sm:text-sm font-bold text-[#4e637a]">
+                    <MessageCircle className="w-4 h-4" />
+                    <span>
+                      {tr.gallery.comments} {activePost.comments.length}
+                    </span>
                   </span>
                 </div>
-
-                <div className="space-y-3">
-                  {editorBlocks.map((blk, idx) => (
-                    <div
-                      key={blk.id}
-                      className="rounded-xl border border-[#ddd3bf] bg-white p-3 space-y-2 shadow-2xs"
-                    >
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-extrabold text-[#5a6d82]">
-                        <span className="uppercase tracking-wider">
-                          {blk.type === 'text'
-                            ? lang === 'kr'
-                              ? `글 단락 #${idx + 1}`
-                              : `Text #${idx + 1}`
-                            : lang === 'kr'
-                              ? `사진 #${idx + 1}`
-                              : `Photo #${idx + 1}`}
-                        </span>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            disabled={idx === 0}
-                            onClick={() => handleMoveBlock(idx, -1)}
-                            className="w-6 h-6 rounded border border-[#e3dac9] hover:border-[#0e2847] disabled:opacity-30 flex items-center justify-center cursor-pointer"
-                            title={lang === 'kr' ? '위로 이동' : 'Move up'}
-                          >
-                            <ArrowUp className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={idx === editorBlocks.length - 1}
-                            onClick={() => handleMoveBlock(idx, 1)}
-                            className="w-6 h-6 rounded border border-[#e3dac9] hover:border-[#0e2847] disabled:opacity-30 flex items-center justify-center cursor-pointer"
-                            title={lang === 'kr' ? '아래로 이동' : 'Move down'}
-                          >
-                            <ArrowDown className="w-3.5 h-3.5" />
-                          </button>
-                          {editorBlocks.length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveBlock(idx)}
-                              className="w-6 h-6 rounded border border-red-200 text-[#9b1c22] hover:bg-[#9b1c22] hover:text-white flex items-center justify-center cursor-pointer"
-                              title={lang === 'kr' ? '블록 삭제' : 'Remove block'}
-                            >
-                              <X className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-
-                      {blk.type === 'text' ? (
-                        <textarea
-                          rows={3}
-                          value={blk.text}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setEditorBlocks((prev) =>
-                              prev.map((item) =>
-                                item.id === blk.id && item.type === 'text'
-                                  ? { ...item, text: val }
-                                  : item,
-                              ),
-                            );
-                          }}
-                          placeholder={
-                            lang === 'kr'
-                              ? '후기, 골프 팁, 동호회 소식을 자유롭게 입력하세요...'
-                              : 'Write your story, tip, or club news here...'
-                          }
-                          className="w-full px-3 py-2 rounded-lg bg-[#fcfaf5] border border-[#e5decb] text-sm text-[#0e2847] focus:outline-none focus:border-[#0e2847]"
-                        />
-                      ) : (
-                        <div className="space-y-2">
-                          <div className="rounded-lg overflow-hidden bg-[#0d1929] max-h-64 flex items-center justify-center border border-[#e3dac9]">
-                            <img
-                              src={blk.previewUrl}
-                              alt=""
-                              className="max-h-64 w-full object-contain"
-                            />
-                          </div>
-                          <input
-                            type="text"
-                            value={blk.caption}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setEditorBlocks((prev) =>
-                                prev.map((item) =>
-                                  item.id === blk.id && item.type === 'image'
-                                    ? { ...item, caption: val }
-                                    : item,
-                                ),
-                              );
-                            }}
-                            placeholder={
-                              lang === 'kr' ? '사진 설명 (선택 사항)' : 'Photo caption (optional)'
-                            }
-                            className="w-full px-3 py-1.5 rounded-lg bg-[#fcfaf5] border border-[#e5decb] text-xs text-[#0e2847]"
-                          />
-                        </div>
-                      )}
-
-                      {/* Inline Insert Toolbar right under every block! */}
-                      <div className="pt-1 flex flex-wrap items-center gap-2">
-                        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0e2847]/8 hover:bg-[#0e2847] hover:text-white text-[#0e2847] text-[11.5px] font-extrabold cursor-pointer transition-colors">
-                          <ImagePlus className="w-3.5 h-3.5" />
-                          <span>
-                            {lang === 'kr'
-                              ? '이 아래에 사진 넣기 (여러 장 가능)'
-                              : 'Insert Photo(s) Below'}
-                          </span>
-                          <input
-                            type="file"
-                            multiple
-                            accept="image/*"
-                            onChange={(e) => handleInsertPhotosAfter(idx, e)}
-                            className="hidden"
-                          />
-                        </label>
-                        {blk.type === 'image' && (
-                          <button
-                            type="button"
-                            onClick={() => handleAddTextBlockAfter(idx)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#f5efe2] hover:bg-[#e8dec9] text-[#354c66] text-[11.5px] font-bold cursor-pointer"
-                          >
-                            <Plus className="w-3.5 h-3.5" />
-                            <span>{lang === 'kr' ? '아래에 글 추가' : 'Add Text Below'}</span>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={publishing}
-                className="w-full min-h-[46px] rounded-lg bg-[#9b1c22] hover:bg-[#82151a] disabled:opacity-50 text-white text-sm font-bold cursor-pointer"
-              >
-                {publishing
-                  ? lang === 'kr'
-                    ? '사진 처리 및 저장 중...'
-                    : 'Uploading & Saving...'
-                  : editingPostId
-                    ? lang === 'kr'
-                      ? '수정 내용 저장'
-                      : 'Save Changes'
-                    : tr.board.publishPost}
-              </button>
-            </form>
+              {/* Member Discussion Comments */}
+              <div className="mt-7 space-y-3">
+                <h3 className="text-sm font-extrabold text-[#0e2847]">
+                  {lang === 'kr'
+                    ? `댓글 ${activePost.comments.length}개`
+                    : `Comments (${activePost.comments.length})`}
+                </h3>
+
+                {activePost.comments.length === 0 ? (
+                  <p className="py-5 text-center text-xs sm:text-sm text-[#8595a6] bg-[#faf7f1] rounded-2xl border border-[#efe8d8]">
+                    {lang === 'kr'
+                      ? '첫 번째 댓글을 남겨보세요!'
+                      : 'Start the conversation with the first comment!'}
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {activePost.comments.map((c) => (
+                      <div
+                        key={c.id}
+                        className="rounded-2xl bg-[#faf7f1] border border-[#ece4d3] px-4 py-3.5 flex items-start gap-3"
+                      >
+                        <div className="w-8 h-8 rounded-full bg-[#0e2847]/12 text-[#0e2847] font-extrabold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                          {getAuthorInitials(c.authorName)}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2">
+                            <span className="font-extrabold text-xs sm:text-[13px] text-[#0e2847]">
+                              {c.authorName}
+                            </span>
+                            {c.createdAt && (
+                              <span className="text-[11px] font-medium text-[#8595a6]">
+                                {formatCompactDate(c.createdAt)}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[#263c54] mt-1 text-sm leading-relaxed whitespace-pre-line break-words">
+                            {c.content}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                <form onSubmit={handleComment} className="pt-2 flex gap-2.5">
+                  <input
+                    type="text"
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    placeholder={tr.gallery.addComment}
+                    className="flex-1 min-h-[46px] px-4 py-2 rounded-full bg-[#faf7f1] border border-[#dfd5c1] text-sm text-[#0e2847] placeholder:text-[#8d9cad] focus:bg-white focus:outline-none focus:border-[#0e2847] transition-colors"
+                  />
+                  <button
+                    type="submit"
+                    disabled={submittingComment || !commentText.trim()}
+                    className="min-h-[46px] px-5 rounded-full bg-[#0e2847] hover:bg-[#193a63] disabled:opacity-45 text-white text-xs sm:text-sm font-extrabold inline-flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed transition-colors shrink-0"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>{tr.gallery.postComment}</span>
+                  </button>
+                </form>
+              </div>
+            </div>
           </div>
         </div>
       )}
+
+      {/* FULL-CANVAS EDITORIAL STUDIO COMPOSER (Create & Edit) */}
+      <ClubPostComposer
+        lang={lang}
+        open={writeOpen}
+        currentUser={currentUser}
+        editingPost={editingPost}
+        initialCategory={composerCategory}
+        onClose={() => {
+          setWriteOpen(false);
+          setEditingPost(null);
+        }}
+        onSaved={async (mode) => {
+          if (mode === 'create') setHubTab('club');
+          await onRefresh();
+          onNotify(
+            mode === 'edit'
+              ? lang === 'kr'
+                ? '게시글이 수정되었습니다!'
+                : 'Post updated!'
+              : lang === 'kr'
+                ? '게시글이 등록되었습니다!'
+                : 'Post published!',
+          );
+        }}
+      />
     </div>
   );
 };
