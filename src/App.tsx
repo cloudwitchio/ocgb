@@ -241,7 +241,7 @@ export const App: React.FC = () => {
 
   const activeTournament = tournaments.find((t) => t.id === activeTournamentId) ?? null;
   const clubPosts = posts.filter((p) => !p.isAutoNews);
-  const latestNews = posts.filter((p) => p.category === 'golf_news');
+  const latestNews = posts.filter((p) => p.isAutoNews);
   const tr = TRANSLATIONS[lang];
 
   return (

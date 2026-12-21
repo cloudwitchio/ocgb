@@ -19,9 +19,7 @@ import {
 import { TRANSLATIONS, type Lang } from '../i18n/translations';
 import {
   countImagesInContent,
-  extractPlainTextFromContent,
   formatToPar,
-  parseRichPostBlocks,
   type BoardPost,
   type GalleryPhoto,
   type Member,
@@ -60,25 +58,18 @@ interface HomePageProps {
 
 const getHomeClubBadge = (category: string, lang: Lang) => {
   if (category === 'club_news' || category === 'notice') {
-    return { label: lang === 'kr' ? '동호회 뉴스' : 'Club News', cls: 'bg-[#9b1c22] text-white' };
+    return { label: lang === 'kr' ? '공지' : 'News', cls: 'bg-[#9b1c22] text-white' };
   }
   if (category === 'round_review') {
-    return { label: lang === 'kr' ? '라운드 후기' : 'Review', cls: 'bg-[#123c73] text-white' };
+    return { label: lang === 'kr' ? '후기' : 'Review', cls: 'bg-[#123c73] text-white' };
   }
   if (category === 'tip') {
-    return { label: lang === 'kr' ? '골프 팁' : 'Golf Tip', cls: 'bg-[#1b6b4a] text-white' };
+    return { label: lang === 'kr' ? '팁' : 'Tip', cls: 'bg-[#1b6b4a] text-white' };
   }
   if (category === 'gear_witb') {
-    return { label: lang === 'kr' ? '장비·WITB' : 'WITB', cls: 'bg-[#7a4b1d] text-white' };
+    return { label: lang === 'kr' ? '장비' : 'Gear', cls: 'bg-[#7a4b1d] text-white' };
   }
-  return { label: lang === 'kr' ? '자유 수다' : 'Free Talk', cls: 'bg-[#0e2847]/12 text-[#0e2847]' };
-};
-
-const getHomePostCover = (post: BoardPost): string | null => {
-  const blocks = parseRichPostBlocks(post.content);
-  const firstImg = blocks.find((b) => b.type === 'image');
-  if (firstImg && firstImg.type === 'image') return firstImg.url;
-  return post.imageUrl || null;
+  return { label: lang === 'kr' ? '자유' : 'Free', cls: 'bg-[#0e2847] text-white' };
 };
 
 const HOME_NEWS_TAG_LABELS: Record<string, { en: string; kr: string; cls: string }> = {
@@ -111,9 +102,33 @@ export const HomePage: React.FC<HomePageProps> = ({
   onOpenGalleryPhoto,
 }) => {
   const tr = TRANSLATIONS[lang];
+  const [homeClubFilter, setHomeClubFilter] = useState<'all' | 'club_news' | 'reviews_tips' | 'free'>('all');
+  const [homeGalleryFilter, setHomeGalleryFilter] = useState<'all' | 'tournament' | 'free'>('all');
   const [homeNewsLang, setHomeNewsLang] = useState<'all' | 'kr' | 'en'>('all');
   const [homeTourKey, setHomeTourKey] = useState<string>('pga');
   const [homeStandingMode, setHomeStandingMode] = useState<'gross' | 'net'>('gross');
+
+  const homeClubRows = useMemo(() => {
+    const filtered = clubPosts.filter((p) => {
+      if (homeClubFilter === 'club_news') return p.category === 'club_news' || p.category === 'notice';
+      if (homeClubFilter === 'reviews_tips') {
+        return p.category === 'round_review' || p.category === 'tip' || p.category === 'gear_witb';
+      }
+      if (homeClubFilter === 'free') return p.category === 'free';
+      return true;
+    });
+    return [...filtered]
+      .sort((a, b) => Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned)))
+      .slice(0, 8);
+  }, [clubPosts, homeClubFilter]);
+
+  const homeGalleryPhotos = useMemo(() => {
+    const filtered =
+      homeGalleryFilter === 'all'
+        ? photos
+        : photos.filter((p) => p.album === homeGalleryFilter);
+    return filtered.slice(0, 4);
+  }, [photos, homeGalleryFilter]);
 
   const homeNewsRows = useMemo(() => {
     const filtered =
@@ -135,9 +150,10 @@ export const HomePage: React.FC<HomePageProps> = ({
   const formatShortDate = (iso: string) => {
     try {
       const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return (iso || '').slice(5, 10);
       return `${d.getMonth() + 1}/${d.getDate()}`;
     } catch {
-      return iso.slice(5, 10);
+      return (iso || '').slice(5, 10);
     }
   };
   const teamMap = new Map(teams.map((t) => [t.id, t]));
@@ -710,9 +726,9 @@ export const HomePage: React.FC<HomePageProps> = ({
           </div>
         )}
 
-        {/* HOME SECTION: SPLIT COMMUNITY — 1. CLUB BOARD (일반 게시판) & 2. PHOTO GALLERY (갤러리) */}
-        <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
-          {/* LEFT: LATEST CLUB BOARD (일반 게시판) */}
+        {/* HOME SECTION: SPLIT COMMUNITY — 1. CLUB BOARD (Daily Golf News Bulletin Style) & 2. PHOTO GALLERY (Adaptive Bento Overlay Grid) */}
+        <div className="mt-6 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-5 items-stretch">
+          {/* LEFT: CLUB BOARD (COMPACT 1-LINE BULLETIN LIST MATCHING DAILY GOLF NEWS) */}
           <div className="ocgb-card rounded-[9px] overflow-hidden flex flex-col">
             <div className="bg-gradient-to-r from-[#0c2340] to-[#15365f] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <button
@@ -727,126 +743,133 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <ArrowRight className="w-4 h-4 text-[#e2c685] opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => onOpenClubBoard()}
-                className="inline-flex items-center gap-1 text-xs font-extrabold text-[#e2c685] hover:text-white transition-colors cursor-pointer"
-              >
-                <span>
-                  {lang === 'kr'
-                    ? `전체 글 보기 (${clubPosts.length})`
-                    : `All Posts (${clubPosts.length})`}
-                </span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                {(
+                  [
+                    { id: 'all', label: lang === 'kr' ? '전체' : 'All' },
+                    { id: 'club_news', label: lang === 'kr' ? '공지' : 'News' },
+                    { id: 'reviews_tips', label: lang === 'kr' ? '후기·팁' : 'Reviews' },
+                    { id: 'free', label: lang === 'kr' ? '자유' : 'Free' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={homeClubFilter === opt.id}
+                    onClick={() => setHomeClubFilter(opt.id)}
+                    className={`px-2.5 py-0.5 rounded text-[11px] font-extrabold transition-colors cursor-pointer ${
+                      homeClubFilter === opt.id
+                        ? 'bg-[#9b1c22] text-white'
+                        : 'bg-white/12 text-white/80 hover:bg-white/22'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {clubPosts.length === 0 ? (
-              <div className="flex-1 py-12 px-5 text-center flex flex-col items-center justify-center gap-3 bg-[#fcfaf4]">
-                <MessageSquare className="w-8 h-8 text-[#9aa8b8]" />
-                <p className="text-sm font-semibold text-[#55677d]">
+            {homeClubRows.length === 0 ? (
+              <div className="flex-1 py-10 px-4 text-center flex flex-col items-center justify-center gap-2.5">
+                <p className="text-sm text-[#55677d] font-semibold">
                   {lang === 'kr'
-                    ? '아직 등록된 동호회 게시글이 없습니다.'
-                    : 'No club board posts yet.'}
+                    ? '등록된 게시글이 없습니다.'
+                    : 'No club posts in this category yet.'}
                 </p>
                 <button
                   type="button"
                   onClick={() => onOpenClubBoard()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#9b1c22] hover:bg-[#82151a] text-white text-xs font-extrabold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-extrabold text-[#9b1c22] hover:text-[#0e2847] transition-colors cursor-pointer"
                 >
-                  <span>{lang === 'kr' ? '첫 글 작성하러 가기' : 'Write First Post'}</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <span>{lang === 'kr' ? '글 작성하러 가기 →' : 'Write a post →'}</span>
                 </button>
               </div>
             ) : (
-              <div className="flex-1 divide-y divide-[#ede6d7] bg-white">
-                {clubPosts.slice(0, 5).map((post) => {
-                  const badge = getHomeClubBadge(post.category, lang);
-                  const coverUrl = getHomePostCover(post);
-                  const photoCount = countImagesInContent(post.content) || (post.imageUrl ? 1 : 0);
-                  const excerpt = extractPlainTextFromContent(post.content)
-                    .replace(/^##\s+/gm, '')
-                    .replace(/^>\s+/gm, '')
-                    .replace(/^---$/gm, '')
-                    .trim();
-                  return (
-                    <button
-                      key={post.id}
-                      type="button"
-                      onClick={() => onOpenClubBoard(post.id)}
-                      className="w-full text-left px-4 py-3 hover:bg-[#f8f3e8] transition-colors cursor-pointer flex items-center gap-3 group"
-                    >
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5 mb-1">
-                          {post.isPinned && (
-                            <Pin className="w-3 h-3 text-[#9b1c22] shrink-0" />
-                          )}
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${badge.cls}`}
-                          >
-                            {badge.label}
-                          </span>
-                          <span className="text-[11px] font-bold text-[#4e637a] truncate">
-                            {post.authorName}
-                          </span>
-                          <span className="text-[#cfc5b2]">&middot;</span>
-                          <span className="text-[11px] font-semibold text-[#75889c] tabular-nums shrink-0">
-                            {formatShortDate(post.publishedAt)}
+              <div className="flex-1 flex flex-col justify-between">
+                <div className="divide-y divide-[#ede6d7]">
+                  {homeClubRows.map((post) => {
+                    const badge = getHomeClubBadge(post.category, lang);
+                    const photoCount = countImagesInContent(post.content) || (post.imageUrl ? 1 : 0);
+                    return (
+                      <button
+                        key={post.id}
+                        type="button"
+                        onClick={() => onOpenClubBoard(post.id)}
+                        className="w-full text-left px-4 py-2.5 hover:bg-[#f5efe2]/85 transition-colors cursor-pointer flex items-center gap-2.5 group"
+                      >
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold uppercase shrink-0 min-w-[46px] text-center ${badge.cls}`}
+                        >
+                          {badge.label}
+                        </span>
+                        <span className="flex-1 min-w-0 flex items-center gap-1.5">
+                          {post.isPinned && <Pin className="w-3 h-3 text-[#9b1c22] shrink-0" />}
+                          <span className="text-[13.5px] font-bold text-[#0e2847] group-hover:text-[#9b1c22] truncate">
+                            {post.title}
                           </span>
                           {photoCount > 0 && (
-                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#0e2847]/8 text-[#0e2847] text-[10px] font-extrabold shrink-0">
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#0e2847]/8 text-[#0e2847] text-[10px] font-extrabold shrink-0">
                               <Images className="w-2.5 h-2.5 text-[#9b1c22]" />
                               <span>{photoCount}</span>
                             </span>
                           )}
-                        </div>
-
-                        <h4 className="text-[14px] font-extrabold text-[#0e2847] group-hover:text-[#9b1c22] transition-colors truncate">
-                          {post.title}
-                        </h4>
-
-                        <div className="mt-1 flex items-center justify-between gap-2">
-                          <p className="text-xs text-[#5d7186] truncate flex-1">
-                            {excerpt || (lang === 'kr' ? '사진이 포함된 게시글입니다.' : 'Post with photos.')}
-                          </p>
-                          <span className="inline-flex items-center gap-2 text-[11px] font-bold text-[#667a8f] shrink-0">
-                            <span className="inline-flex items-center gap-0.5">
-                              <Heart
-                                className={`w-3 h-3 ${
-                                  post.likedByMe ? 'fill-[#9b1c22] text-[#9b1c22]' : 'text-[#9b1c22]'
-                                }`}
-                              />
-                              {post.likesCount}
+                          {post.comments.length > 0 && (
+                            <span className="text-[11px] font-extrabold text-[#9b1c22] shrink-0">
+                              [{post.comments.length}]
                             </span>
-                            <span className="inline-flex items-center gap-0.5">
-                              <MessageCircle className="w-3 h-3" />
-                              {post.comments.length}
-                            </span>
-                          </span>
-                        </div>
-                      </div>
+                          )}
+                        </span>
+                        <span className="hidden sm:inline-block text-[11px] font-semibold text-[#5a6f86] shrink-0 max-w-[115px] truncate">
+                          {post.authorName}
+                        </span>
+                        <span className="text-[11px] font-bold text-[#75889c] shrink-0 tabular-nums w-9 text-right">
+                          {formatShortDate(post.publishedAt)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-                      {coverUrl && (
-                        <div className="w-16 h-12 rounded-lg overflow-hidden bg-[#f4efe4] border border-[#e3dac9] shrink-0">
-                          <img
-                            src={coverUrl}
-                            alt=""
-                            loading="lazy"
-                            onError={(e) => {
-                              e.currentTarget.parentElement!.style.display = 'none';
-                            }}
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
+                {homeClubRows.length <= 4 && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenClubBoard()}
+                    className="mx-4 my-3 px-3.5 py-2.5 rounded-lg border border-dashed border-[#d9ceb9] bg-[#faf7f0]/80 hover:border-[#9b1c22]/60 hover:bg-[#f7f1e3] text-xs font-bold text-[#5a6f86] hover:text-[#9b1c22] transition-colors flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <span className="truncate">
+                      {lang === 'kr'
+                        ? '새 라운드 후기, 골프 팁이나 동호회 소식을 공유해 보세요'
+                        : 'Share a new round review, golf tip, or club announcement'}
+                    </span>
+                    <span className="font-extrabold text-[#9b1c22] shrink-0">
+                      {lang === 'kr' ? '글쓰기 →' : 'Write →'}
+                    </span>
+                  </button>
+                )}
               </div>
             )}
+
+            <div className="px-4 py-2.5 bg-[#faf6ed] border-t border-[#e7dfd0] flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-[#5a6f86] truncate">
+                {lang === 'kr' ? `총 ${clubPosts.length}건` : `${clubPosts.length} posts`}
+                <span className="hidden sm:inline">
+                  {lang === 'kr'
+                    ? ' · 사진 중간 삽입 · 실시간 미리보기'
+                    : ' · Inline photos & live preview'}
+                </span>
+              </span>
+              <button
+                type="button"
+                onClick={() => onOpenClubBoard()}
+                className="inline-flex items-center gap-1 text-xs font-extrabold text-[#9b1c22] hover:text-[#0e2847] transition-colors cursor-pointer shrink-0"
+              >
+                <span>{lang === 'kr' ? '게시판 전체 보기' : 'View All Board'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
-          {/* RIGHT: LATEST PHOTO GALLERY (포토 갤러리) */}
+          {/* RIGHT: LATEST PHOTO GALLERY (ADAPTIVE BENTO OVERLAY TILES — ZERO EMPTY SLOTS) */}
           <div className="ocgb-card rounded-[9px] overflow-hidden flex flex-col">
             <div className="bg-gradient-to-r from-[#87171c] to-[#a62228] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
               <button
@@ -861,75 +884,103 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <ArrowRight className="w-4 h-4 text-[#f5dda4] opacity-75 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => onOpenGalleryPhoto()}
-                className="inline-flex items-center gap-1 text-xs font-extrabold text-[#f5dda4] hover:text-white transition-colors cursor-pointer"
-              >
-                <span>
-                  {lang === 'kr'
-                    ? `전체 사진 보기 (${photos.length})`
-                    : `All Photos (${photos.length})`}
-                </span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                {(
+                  [
+                    { id: 'all', label: lang === 'kr' ? '전체' : 'All' },
+                    { id: 'tournament', label: lang === 'kr' ? '토너먼트' : 'Tour' },
+                    { id: 'free', label: lang === 'kr' ? '자유' : 'Free' },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={homeGalleryFilter === opt.id}
+                    onClick={() => setHomeGalleryFilter(opt.id)}
+                    className={`px-2.5 py-0.5 rounded text-[11px] font-extrabold transition-colors cursor-pointer ${
+                      homeGalleryFilter === opt.id
+                        ? 'bg-[#0c2340] text-[#f5dda4]'
+                        : 'bg-white/15 text-white/85 hover:bg-white/25'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
-            {photos.length === 0 ? (
-              <div className="flex-1 py-12 px-5 text-center flex flex-col items-center justify-center gap-3 bg-[#fcfaf4]">
-                <Camera className="w-8 h-8 text-[#9aa8b8]" />
+            {homeGalleryPhotos.length === 0 ? (
+              <div className="flex-1 py-10 px-5 text-center flex flex-col items-center justify-center gap-2 bg-[#fcfaf4]">
+                <Camera className="w-7 h-7 text-[#9aa8b8]" />
                 <p className="text-sm font-semibold text-[#55677d]">
                   {lang === 'kr'
-                    ? '아직 등록된 갤러리 사진이 없습니다.'
-                    : 'No gallery photos uploaded yet.'}
+                    ? '등록된 갤러리 사진이 없습니다.'
+                    : 'No gallery photos in this album yet.'}
                 </p>
               </div>
             ) : (
-              <div className="flex-1 p-3.5 grid grid-cols-2 gap-3 bg-[#fcfaf4]">
-                {photos.slice(0, 4).map((photo) => {
+              <div
+                className={`flex-1 p-3 grid gap-2.5 bg-[#fcfaf4] ${
+                  homeGalleryPhotos.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
+                }`}
+              >
+                {homeGalleryPhotos.map((photo, idx) => {
                   const albumLabel =
                     photo.album === 'tournament'
                       ? tr.gallery.albums.tournament
                       : tr.gallery.albums.free;
+                  const isBentoHero = homeGalleryPhotos.length === 3 && idx === 0;
+                  const aspectCls =
+                    homeGalleryPhotos.length === 1
+                      ? 'aspect-[16/9]'
+                      : homeGalleryPhotos.length === 2
+                        ? 'aspect-[4/3]'
+                        : isBentoHero
+                          ? 'col-span-2 aspect-[16/8]'
+                          : 'aspect-[16/10]';
+
                   return (
                     <button
                       key={photo.id}
                       type="button"
                       onClick={() => onOpenGalleryPhoto(photo.id)}
-                      className="group text-left rounded-[9px] overflow-hidden bg-white border border-[#e3dac9] hover:border-[#9b1c22]/60 shadow-2xs hover:shadow-md transition-all cursor-pointer flex flex-col"
+                      className={`group relative rounded-[8px] overflow-hidden bg-[#101c2d] border border-[#e3dac9] hover:border-[#9b1c22]/70 shadow-2xs hover:shadow-md transition-all cursor-pointer text-left ${aspectCls}`}
                     >
-                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f3ede0] flex items-center justify-center border-b border-[#efe8d8]">
-                        <img
-                          src={photo.imageUrl}
-                          alt={lang === 'kr' ? photo.titleKr : photo.titleEn}
-                          loading="lazy"
-                          className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
-                        />
-                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-[#0e2847]/85 text-white text-[9.5px] font-extrabold uppercase tracking-wider">
-                          {albumLabel}
+                      <img
+                        src={photo.imageUrl}
+                        alt={lang === 'kr' ? photo.titleKr : photo.titleEn}
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.style.opacity = '0.2';
+                        }}
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#071324]/90 via-[#071324]/20 to-transparent" />
+
+                      <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-[#0e2847]/80 text-white text-[9px] font-extrabold uppercase tracking-wider backdrop-blur-xs">
+                        {albumLabel}
+                      </span>
+
+                      {(photo.images?.length ?? 1) > 1 && (
+                        <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-black/70 text-white text-[9.5px] font-extrabold backdrop-blur-xs">
+                          <Images className="w-2.5 h-2.5 text-[#f5dda4]" />
+                          <span>{photo.images?.length}</span>
                         </span>
-                        {(photo.images?.length ?? 1) > 1 && (
-                          <span className="absolute top-2 right-2 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-extrabold">
-                            <Images className="w-3 h-3 text-[#f5dda4]" />
-                            <span>{photo.images?.length}</span>
-                          </span>
-                        )}
-                      </div>
-                      <div className="p-2.5 flex-1 flex flex-col justify-between">
-                        <h4 className="text-[13px] font-extrabold text-[#0e2847] group-hover:text-[#9b1c22] transition-colors line-clamp-1">
+                      )}
+
+                      <div className="absolute inset-x-0 bottom-0 p-2.5 text-white">
+                        <h4 className="text-[12.5px] font-extrabold leading-tight line-clamp-1 group-hover:text-[#f5dda4] transition-colors">
                           {lang === 'kr' ? photo.titleKr : photo.titleEn}
                         </h4>
-                        <div className="mt-1.5 flex items-center justify-between text-[10.5px] font-semibold text-[#5e7186]">
-                          <span className="truncate pr-1.5">
-                            {photo.photographer} &middot; {photo.eventDate.slice(5)}
-                          </span>
+                        <div className="mt-0.5 flex items-center justify-between text-[10px] font-semibold text-white/80">
+                          <span className="truncate pr-1.5">{photo.photographer}</span>
                           <span className="inline-flex items-center gap-1.5 shrink-0">
                             <span className="inline-flex items-center gap-0.5">
-                              <Heart className="w-3 h-3 text-[#9b1c22]" />
+                              <Heart className="w-2.5 h-2.5 text-[#f5a3a7]" />
                               {photo.likesCount}
                             </span>
                             <span className="inline-flex items-center gap-0.5">
-                              <MessageCircle className="w-3 h-3" />
+                              <MessageCircle className="w-2.5 h-2.5" />
                               {photo.comments.length}
                             </span>
                           </span>
@@ -940,11 +991,25 @@ export const HomePage: React.FC<HomePageProps> = ({
                 })}
               </div>
             )}
+
+            <div className="px-4 py-2.5 bg-[#faf6ed] border-t border-[#e7dfd0] flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-[#5a6f86]">
+                {lang === 'kr' ? `총 ${photos.length}개 앨범` : `${photos.length} photo posts`}
+              </span>
+              <button
+                type="button"
+                onClick={() => onOpenGalleryPhoto()}
+                className="inline-flex items-center gap-1 text-xs font-extrabold text-[#9b1c22] hover:text-[#0e2847] transition-colors cursor-pointer shrink-0"
+              >
+                <span>{lang === 'kr' ? '포토 갤러리 전체 보기' : 'View Full Gallery'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </div>
 
         {/* SEPARATE HOME EXPOSURE: 1. DAILY GOLF NEWS (BULLETIN BOARD) & 2. PRO TOUR LEADERBOARD */}
-        <div className="mt-7 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-5 items-stretch">
+        <div className="mt-6 grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-5 items-stretch">
           {/* HOME SECTION A: LATEST GOLF NEWS (BULLETIN LIST) */}
           <div className="ocgb-card rounded-[9px] overflow-hidden flex flex-col">
             <div className="bg-gradient-to-r from-[#0c2340] to-[#15365f] text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
