@@ -139,8 +139,8 @@ export const BoardPage: React.FC<BoardPageProps> = ({
   );
   const [clubFilter, setClubFilter] = useState<ClubFilterKey>('all');
   const [clubQuery, setClubQuery] = useState('');
-  const [clubViewMode, setClubViewMode] = useState<'cards' | 'list'>('cards');
-  const [clubVisibleCount, setClubVisibleCount] = useState(12);
+  const [clubViewMode, setClubViewMode] = useState<'list' | 'cards'>('list');
+  const [clubVisibleCount, setClubVisibleCount] = useState(15);
   const [filter, setFilter] = useState<NewsFilterKey>('all');
   const [regionFilter, setRegionFilter] = useState<'all' | 'kr' | 'en'>('all');
   const [query, setQuery] = useState('');
@@ -203,25 +203,27 @@ export const BoardPage: React.FC<BoardPageProps> = ({
   const autoNewsPosts = useMemo(() => posts.filter((p) => p.isAutoNews), [posts]);
 
   const visibleClubPosts = useMemo(() => {
-    return clubPosts.filter((p) => {
-      let okCat = true;
-      if (clubFilter === 'club_news') {
-        okCat = p.category === 'notice' || p.category === 'club_news';
-      } else if (clubFilter === 'reviews_tips') {
-        okCat =
-          p.category === 'round_review' || p.category === 'tip' || p.category === 'gear_witb';
-      } else if (clubFilter === 'free') {
-        okCat = p.category === 'free';
-      }
-      const q = clubQuery.trim().toLowerCase();
-      const plain = extractPlainTextFromContent(p.content).toLowerCase();
-      const okQ =
-        !q ||
-        p.title.toLowerCase().includes(q) ||
-        plain.includes(q) ||
-        p.authorName.toLowerCase().includes(q);
-      return okCat && okQ;
-    });
+    return clubPosts
+      .filter((p) => {
+        let okCat = true;
+        if (clubFilter === 'club_news') {
+          okCat = p.category === 'notice' || p.category === 'club_news';
+        } else if (clubFilter === 'reviews_tips') {
+          okCat =
+            p.category === 'round_review' || p.category === 'tip' || p.category === 'gear_witb';
+        } else if (clubFilter === 'free') {
+          okCat = p.category === 'free';
+        }
+        const q = clubQuery.trim().toLowerCase();
+        const plain = extractPlainTextFromContent(p.content).toLowerCase();
+        const okQ =
+          !q ||
+          p.title.toLowerCase().includes(q) ||
+          plain.includes(q) ||
+          p.authorName.toLowerCase().includes(q);
+        return okCat && okQ;
+      })
+      .sort((a, b) => Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned)));
   }, [clubPosts, clubFilter, clubQuery]);
 
   const filterTabs: { id: NewsFilterKey; labelEn: string; labelKr: string }[] = [
@@ -386,7 +388,7 @@ export const BoardPage: React.FC<BoardPageProps> = ({
   }, [activePostId]);
 
   useEffect(() => {
-    setClubVisibleCount(12);
+    setClubVisibleCount(15);
   }, [clubFilter, clubQuery]);
 
   const openNewPostModal = (cat: ClubPostCategoryKey = 'round_review') => {
@@ -751,8 +753,21 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                 />
               </div>
 
-              {/* Cards vs List Switcher */}
+              {/* List (Default) vs Cards Switcher */}
               <div className="inline-flex items-center bg-[#f3ede0] p-1 rounded-xl border border-[#e3dac7] shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setClubViewMode('list')}
+                  className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+                    clubViewMode === 'list'
+                      ? 'bg-white text-[#0e2847] shadow-2xs'
+                      : 'text-[#687b90] hover:text-[#0e2847]'
+                  }`}
+                  title={lang === 'kr' ? '1줄 게시판 목록형 (기본)' : '1-Line Bulletin List (Default)'}
+                  aria-label="Bulletin list view"
+                >
+                  <List className="w-4 h-4" />
+                </button>
                 <button
                   type="button"
                   onClick={() => setClubViewMode('cards')}
@@ -765,19 +780,6 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                   aria-label="Editorial card view"
                 >
                   <LayoutGrid className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setClubViewMode('list')}
-                  className={`w-9 h-8 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
-                    clubViewMode === 'list'
-                      ? 'bg-white text-[#0e2847] shadow-2xs'
-                      : 'text-[#687b90] hover:text-[#0e2847]'
-                  }`}
-                  title={lang === 'kr' ? '간편 목록형 보기' : 'Compact List View'}
-                  aria-label="Compact list view"
-                >
-                  <List className="w-4 h-4" />
                 </button>
               </div>
             </div>
@@ -1019,9 +1021,9 @@ export const BoardPage: React.FC<BoardPageProps> = ({
               )}
             </div>
           ) : (
-            /* COMPACT MODERN LIST VIEW */
-            <div className="rounded-2xl bg-white border border-[#e3dac7] overflow-hidden shadow-xs">
-              <div className="hidden md:grid md:grid-cols-[56px_124px_1fr_140px_90px_90px] items-center bg-[#0c2340] text-white/90 text-[11px] font-extrabold tracking-wider uppercase px-4 py-3">
+            /* 1-LINE BULLETIN BOARD LIST VIEW (DEFAULT — MATCHING DAILY GOLF NEWS) */
+            <div className="ocgb-card rounded-[11px] overflow-hidden">
+              <div className="hidden md:grid md:grid-cols-[56px_116px_1fr_140px_86px_104px] items-center bg-[#0c2340] text-white/90 text-[11px] font-extrabold tracking-wider uppercase px-4 py-3">
                 <span className="text-center">{lang === 'kr' ? '번호' : 'NO'}</span>
                 <span className="text-center">{lang === 'kr' ? '분류' : 'CATEGORY'}</span>
                 <span className="pl-2">{lang === 'kr' ? '제목' : 'TITLE'}</span>
@@ -1030,11 +1032,10 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                 <span className="text-right pr-1">{lang === 'kr' ? '반응' : 'STATS'}</span>
               </div>
 
-              <div className="divide-y divide-[#efe8d8]">
+              <div className="divide-y divide-[#ebe4d5]">
                 {pagedClubPosts.map((post, idx) => {
                   const badge = getTagBadge(post);
                   const photoCount = countImagesInContent(post.content) || (post.imageUrl ? 1 : 0);
-                  const coverUrl = extractCoverImageFromPost(post);
                   const rowNo = visibleClubPosts.length - idx;
                   return (
                     <div
@@ -1048,58 +1049,59 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                           void handleOpenPost(post);
                         }
                       }}
-                      className="group hover:bg-[#faf6ec] focus-visible:bg-[#faf6ec] focus-visible:outline-none transition-colors cursor-pointer"
+                      className={`group hover:bg-[#f5efe2]/90 focus-visible:bg-[#f5efe2] focus-visible:outline-none transition-colors cursor-pointer ${
+                        post.isPinned ? 'bg-[#fbf4e9]/85' : 'bg-white'
+                      }`}
                     >
-                      <div className="hidden md:grid md:grid-cols-[56px_124px_1fr_140px_90px_90px] items-center px-4 py-3.5 text-sm">
-                        <span className="text-center text-xs font-bold text-[#687b90] tabular-nums">
+                      <div className="hidden md:grid md:grid-cols-[56px_116px_1fr_140px_86px_104px] items-center px-4 py-3 gap-2">
+                        <div className="text-center">
                           {post.isPinned ? (
-                            <Pin className="w-3.5 h-3.5 text-[#9b1c22] mx-auto" />
+                            <span className="inline-flex items-center justify-center gap-0.5 px-1.5 py-0.5 rounded bg-[#9b1c22] text-white text-[10px] font-extrabold">
+                              <Pin className="w-2.5 h-2.5" />
+                              {lang === 'kr' ? '공지' : 'PIN'}
+                            </span>
                           ) : (
-                            rowNo
+                            <span className="text-xs font-bold text-[#6c7f94] tabular-nums">
+                              {rowNo}
+                            </span>
                           )}
-                        </span>
+                        </div>
+
                         <div className="flex justify-center">
                           <span
-                            className={`px-2.5 py-0.5 rounded-full text-[10.5px] font-extrabold ${badge.cls}`}
+                            className={`px-2 py-0.5 rounded text-[10px] font-extrabold whitespace-nowrap ${badge.cls}`}
                           >
                             {badge.label}
                           </span>
                         </div>
-                        <div className="pl-2 pr-3 flex items-center gap-2.5 min-w-0">
-                          {coverUrl && (
-                            <img
-                              src={coverUrl}
-                              alt=""
-                              loading="lazy"
-                              onError={(e) => {
-                                e.currentTarget.style.display = 'none';
-                              }}
-                              className="w-9 h-7 rounded-md object-cover border border-[#e3dac7] shrink-0"
-                            />
-                          )}
-                          <span className="font-bold text-[#0e2847] group-hover:text-[#9b1c22] truncate">
+
+                        <div className="pl-2 pr-2 flex items-center gap-2 min-w-0">
+                          <span className="text-[14.5px] font-bold text-[#0e2847] group-hover:text-[#9b1c22] truncate transition-colors">
                             {post.title}
                           </span>
                           {photoCount > 0 && (
-                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#0e2847]/10 text-[#0e2847] text-[10px] font-extrabold shrink-0">
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#0e2847]/8 text-[#0e2847] text-[10px] font-extrabold shrink-0">
                               <Images className="w-3 h-3 text-[#9b1c22]" />
                               <span>{photoCount}</span>
                             </span>
                           )}
                           {post.comments.length > 0 && (
-                            <span className="text-xs font-extrabold text-[#9b1c22] shrink-0">
+                            <span className="text-[11.5px] font-extrabold text-[#9b1c22] shrink-0">
                               [{post.comments.length}]
                             </span>
                           )}
                         </div>
-                        <span className="text-xs font-bold text-[#354c66] truncate">
+
+                        <span className="text-xs font-semibold text-[#475e77] truncate">
                           {post.authorName}
                         </span>
+
                         <span className="text-center text-xs font-semibold text-[#687b90] tabular-nums">
                           {formatCompactDate(post.publishedAt)}
                         </span>
-                        <div className="flex items-center justify-end gap-2.5 text-xs font-bold text-[#52677d] pr-1">
-                          <span className="inline-flex items-center gap-1">
+
+                        <div className="flex items-center justify-end gap-2 pr-1 text-xs font-semibold text-[#5c7086]">
+                          <span className="inline-flex items-center gap-0.5">
                             <Heart
                               className={`w-3.5 h-3.5 ${
                                 post.likedByMe ? 'fill-[#9b1c22] text-[#9b1c22]' : ''
@@ -1107,40 +1109,78 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                             />
                             {post.likesCount}
                           </span>
-                          <span className="inline-flex items-center gap-1">
+                          <span className="inline-flex items-center gap-0.5">
                             <MessageCircle className="w-3.5 h-3.5" />
                             {post.comments.length}
                           </span>
+                          {post.canDelete && (
+                            <span
+                              className="inline-flex items-center gap-1 ml-1"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <button
+                                type="button"
+                                onClick={() => openEditPostModal(post)}
+                                title={lang === 'kr' ? '수정' : 'Edit'}
+                                aria-label={lang === 'kr' ? '게시글 수정' : 'Edit post'}
+                                className="w-6 h-6 rounded hover:bg-[#0e2847] hover:text-white text-[#475e77] flex items-center justify-center transition-colors cursor-pointer"
+                              >
+                                <Pencil className="w-3 h-3" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={deletingPostId === post.id}
+                                onClick={() => void handleDeletePost(post)}
+                                title={lang === 'kr' ? '삭제' : 'Delete'}
+                                aria-label={lang === 'kr' ? '게시글 삭제' : 'Delete post'}
+                                className="w-6 h-6 rounded hover:bg-[#9b1c22] hover:text-white text-[#9b1c22] disabled:opacity-40 flex items-center justify-center transition-colors cursor-pointer"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </span>
+                          )}
                         </div>
                       </div>
 
-                      <div className="md:hidden px-4 py-3.5 space-y-1.5">
+                      {/* Mobile Compact 1-Line-Style Row */}
+                      <div className="md:hidden px-4 py-3 space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5">
+                            {post.isPinned && (
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#9b1c22] text-white text-[10px] font-extrabold">
+                                <Pin className="w-2.5 h-2.5" />
+                                {lang === 'kr' ? '공지' : 'PIN'}
+                              </span>
+                            )}
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badge.cls}`}
+                              className={`px-2 py-0.5 rounded text-[10px] font-extrabold ${badge.cls}`}
                             >
                               {badge.label}
                             </span>
                             {photoCount > 0 && (
-                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#0e2847]/10 text-[#0e2847] text-[10px] font-extrabold">
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#0e2847]/8 text-[#0e2847] text-[10px] font-extrabold">
                                 <Images className="w-3 h-3 text-[#9b1c22]" />
                                 <span>{photoCount}</span>
                               </span>
                             )}
                           </div>
-                          <span className="text-[11px] font-semibold text-[#687b90]">
+                          <span className="text-[11px] font-semibold text-[#687b90] tabular-nums">
                             {formatCompactDate(post.publishedAt)}
                           </span>
                         </div>
-                        <div className="text-[15px] font-bold text-[#0e2847] group-hover:text-[#9b1c22] leading-snug">
+                        <div className="text-[14.5px] font-bold text-[#0e2847] group-hover:text-[#9b1c22] leading-snug truncate">
                           {post.title}
                         </div>
-                        <div className="flex items-center justify-between text-xs text-[#5c7086] font-semibold">
+                        <div className="flex items-center justify-between text-[11.5px] text-[#5c7086] font-semibold">
                           <span>{post.authorName}</span>
                           <div className="flex items-center gap-3">
                             <span className="inline-flex items-center gap-1">
-                              <Heart className="w-3 h-3" /> {post.likesCount}
+                              <Heart
+                                className={`w-3 h-3 ${
+                                  post.likedByMe ? 'fill-[#9b1c22] text-[#9b1c22]' : ''
+                                }`}
+                              />
+                              {post.likesCount}
                             </span>
                             <span className="inline-flex items-center gap-1">
                               <MessageCircle className="w-3 h-3" /> {post.comments.length}
@@ -1153,21 +1193,27 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                 })}
               </div>
 
-              {remainingClubCount > 0 && (
-                <div className="p-4 bg-[#faf7f1] border-t border-[#efe8d8] text-center">
+              {/* Bulletin Board Footer */}
+              <div className="px-4 py-3 bg-[#faf6ed] border-t border-[#e5decb] flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#52677d]">
+                  {lang === 'kr'
+                    ? `총 ${visibleClubPosts.length}개 게시글`
+                    : `${visibleClubPosts.length} post${visibleClubPosts.length === 1 ? '' : 's'}`}
+                </span>
+                {remainingClubCount > 0 && (
                   <button
                     type="button"
-                    onClick={() => setClubVisibleCount((c) => c + 12)}
-                    className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-white hover:bg-[#0e2847] hover:text-white border border-[#d9ceb9] text-[#0e2847] text-xs font-extrabold transition-colors cursor-pointer"
+                    onClick={() => setClubVisibleCount((c) => c + 15)}
+                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white hover:bg-[#0e2847] hover:text-white border border-[#d6ccb9] text-[#0e2847] text-xs font-extrabold transition-colors cursor-pointer"
                   >
                     <span>
                       {lang === 'kr'
-                        ? `게시글 더 보기 (${remainingClubCount}개 남음)`
-                        : `Load More Posts (${remainingClubCount} more)`}
+                        ? `더 보기 (${remainingClubCount}개 남음)`
+                        : `Load More (${remainingClubCount} more)`}
                     </span>
                   </button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           )}
         </div>
