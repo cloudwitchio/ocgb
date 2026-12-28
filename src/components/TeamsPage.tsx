@@ -368,11 +368,6 @@ export const TeamsPage: React.FC<TeamsPageProps> = ({
                             CAPTAIN
                           </span>
                         )}
-                        {!captain && player.titleEn.includes('Non-counting') && (
-                          <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">
-                            Non-counting
-                          </span>
-                        )}
                       </div>
                       <div className="mt-1 flex items-center gap-3 text-xs text-[#4b6078] font-medium">
                         <span>GHIN #{player.ghin.number}</span>

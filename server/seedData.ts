@@ -388,18 +388,8 @@ export function seedDatabase() {
       'black-tortoises': 'Team D',
     };
 
-    const titleEn =
-      m.isCaptain && m.teamId
-        ? `${teamLabelEn[m.teamId]} Captain`
-        : m.rosterType === 'Non-counting' && m.teamId
-          ? `${teamLabelEn[m.teamId]} · Non-counting`
-          : '';
-    const titleKr =
-      m.isCaptain && m.teamId
-        ? `${teamLabelKr[m.teamId]} 캡틴`
-        : m.rosterType === 'Non-counting' && m.teamId
-          ? `${teamLabelKr[m.teamId]} · 예비(Non-counting)`
-          : '';
+    const titleEn = m.isCaptain && m.teamId ? `${teamLabelEn[m.teamId]} Captain` : '';
+    const titleKr = m.isCaptain && m.teamId ? `${teamLabelKr[m.teamId]} 캡틴` : '';
 
     const joinedYear = rank <= 16 ? 2022 : rank <= 32 ? 2023 : rank <= 42 ? 2024 : 2025;
     const ghinNo = String(10482000 + 1001 + i);
