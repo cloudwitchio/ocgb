@@ -329,7 +329,7 @@ interface StaticBundle {
   donations?: Donation[];
 }
 
-const STATIC_STORE_KEY = 'ocgb_static_store_v21';
+const STATIC_STORE_KEY = 'ocgb_static_store_v22';
 const GALLERY_POST_CATEGORY = 'gallery_photo';
 const GALLERY_LIKE_PREFIX = 'gal-like:';
 const STATIC_USER_KEY = 'ocgb_static_user_id_v17';
