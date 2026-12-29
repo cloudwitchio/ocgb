@@ -8,6 +8,7 @@ import {
   Lock,
   Mail,
   MapPin,
+  Share2,
   Trophy,
   User,
   Users,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 import { TRANSLATIONS, type Lang } from '../i18n/translations';
 import { api, type Member, type TeamId, type Tournament } from '../types/api';
+import { openBandShare } from '../utils/bandShare';
 import { KoreanSealStamp } from './KoreanAccents';
 import { assetUrl } from '../utils/assetUrl';
 
@@ -25,6 +27,7 @@ interface TournamentModalProps {
   onClose: () => void;
   onToggleRegister: (id: string) => Promise<void>;
   onRequireLogin: () => void;
+  onNotify?: (msg: string) => void;
 }
 
 export const TournamentModal: React.FC<TournamentModalProps> = ({
@@ -34,6 +37,7 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
   onClose,
   onToggleRegister,
   onRequireLogin,
+  onNotify,
 }) => {
   const tr = TRANSLATIONS[lang];
   const [busy, setBusy] = useState(false);
@@ -171,17 +175,36 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
               </span>
             </div>
 
-            {tournament.status !== 'completed' ? (
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                disabled={busy}
-                onClick={handleRsvp}
-                className={`min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
-                  tournament.isRegistered
-                    ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                    : 'bg-gradient-to-b from-[#9e1f25] to-[#7f1419] hover:from-[#b0252c] hover:to-[#8f181d] text-white'
-                }`}
+                onClick={() => {
+                  openBandShare({
+                    title: lang === 'kr' ? tournament.nameKr : tournament.name,
+                    summary: `${lang === 'kr' ? tournament.fullDateKr : tournament.fullDate} · ${tournament.course} · ${tournament.teeTime} · ${tournament.entryFee}`,
+                    params: { tournament: tournament.id },
+                  });
+                  onNotify?.(
+                    lang === 'kr' ? 'BAND 공유 창을 열었습니다.' : 'Opened BAND share window.',
+                  );
+                }}
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#03c75a] hover:bg-[#02b150] text-white text-xs font-extrabold transition-colors cursor-pointer"
               >
+                <Share2 className="w-3.5 h-3.5" />
+                <span>{lang === 'kr' ? 'BAND 공유' : 'Share to BAND'}</span>
+              </button>
+
+              {tournament.status !== 'completed' ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={handleRsvp}
+                  className={`min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
+                    tournament.isRegistered
+                      ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
+                      : 'bg-gradient-to-b from-[#9e1f25] to-[#7f1419] hover:from-[#b0252c] hover:to-[#8f181d] text-white'
+                  }`}
+                >
                 {tournament.isRegistered ? (
                   <>
                     <CheckCircle2 className="w-4 h-4" />
@@ -190,16 +213,17 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
                 ) : (
                   <span>{busy ? '...' : tr.common.rsvpConfirm}</span>
                 )}
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onClose}
-                className="min-h-[42px] px-4 py-2 rounded-lg bg-[#0e2847] text-white text-xs font-bold cursor-pointer"
-              >
-                {tr.common.close}
-              </button>
-            )}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="min-h-[42px] px-4 py-2 rounded-lg bg-[#0e2847] text-white text-xs font-bold cursor-pointer"
+                >
+                  {tr.common.close}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

@@ -8,9 +8,11 @@ import {
   ExternalLink,
   Heart,
   Images,
+  Link2,
   MessageCircle,
   Pencil,
   Send,
+  Share2,
   Trash2,
   Upload,
   UploadCloud,
@@ -18,6 +20,7 @@ import {
 } from 'lucide-react';
 import { TRANSLATIONS, type Lang } from '../i18n/translations';
 import { api, type GalleryPhoto, type Member } from '../types/api';
+import { copyShareText, openBandShare } from '../utils/bandShare';
 
 interface GalleryPageProps {
   lang: Lang;
@@ -731,27 +734,73 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                   <span className="text-xs font-bold text-[#50647c]">
                     {tr.gallery.comments} ({activePhoto.comments.length})
                   </span>
-                  {activePhoto.canDelete && (
-                    <div className="ml-auto flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => openEditPhotoModal(activePhoto)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-[#d6ccb9] bg-[#faf7f1] text-[#0e2847] hover:bg-[#0e2847] hover:text-white transition-colors cursor-pointer"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                        <span>{lang === 'kr' ? '수정' : 'Edit'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        disabled={deletingId === activePhoto.id}
-                        onClick={() => handleDelete(activePhoto)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-[#9b1c22]/35 bg-red-50 text-[#9b1c22] hover:bg-[#9b1c22] hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>{lang === 'kr' ? '삭제' : 'Delete'}</span>
-                      </button>
-                    </div>
-                  )}
+                  <div className="ml-auto flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const photoTitle = lang === 'kr' ? activePhoto.titleKr : activePhoto.titleEn;
+                        const photoCaption = lang === 'kr' ? activePhoto.captionKr : activePhoto.captionEn;
+                        openBandShare({
+                          title: photoTitle,
+                          summary: photoCaption,
+                          params: { photo: activePhoto.id },
+                        });
+                        onNotify(
+                          lang === 'kr'
+                            ? 'BAND 공유 창을 열었습니다.'
+                            : 'Opened Naver BAND share window.',
+                        );
+                      }}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-extrabold bg-[#03c75a] hover:bg-[#02b150] text-white transition-colors cursor-pointer"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      <span>{lang === 'kr' ? 'BAND 공유' : 'BAND'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const ok = await copyShareText({
+                          title: lang === 'kr' ? activePhoto.titleKr : activePhoto.titleEn,
+                          params: { photo: activePhoto.id },
+                        });
+                        onNotify(
+                          ok
+                            ? lang === 'kr'
+                              ? '사진 링크를 복사했습니다!'
+                              : 'Copied photo link!'
+                            : lang === 'kr'
+                              ? '복사에 실패했습니다.'
+                              : 'Copy failed.',
+                        );
+                      }}
+                      title={lang === 'kr' ? '링크 복사' : 'Copy Link'}
+                      aria-label={lang === 'kr' ? '링크 복사' : 'Copy Link'}
+                      className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[#d6ccb9] bg-[#faf7f1] text-[#0e2847] hover:bg-[#0e2847] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <Link2 className="w-3.5 h-3.5" />
+                    </button>
+                    {activePhoto.canDelete && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => openEditPhotoModal(activePhoto)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-[#d6ccb9] bg-[#faf7f1] text-[#0e2847] hover:bg-[#0e2847] hover:text-white transition-colors cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                          <span>{lang === 'kr' ? '수정' : 'Edit'}</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={deletingId === activePhoto.id}
+                          onClick={() => handleDelete(activePhoto)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold border border-[#9b1c22]/35 bg-red-50 text-[#9b1c22] hover:bg-[#9b1c22] hover:text-white disabled:opacity-40 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>{lang === 'kr' ? '삭제' : 'Delete'}</span>
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 {/* Comment List */}

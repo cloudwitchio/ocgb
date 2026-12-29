@@ -11,6 +11,7 @@ import {
   ImagePlus,
   Images,
   LayoutGrid,
+  Link2,
   List,
   MessageCircle,
   MessageSquare,
@@ -21,6 +22,7 @@ import {
   RefreshCw,
   Search,
   Send,
+  Share2,
   Star,
   Trash2,
   Trophy,
@@ -42,6 +44,7 @@ import {
 import { ClubPostComposer, type ClubPostCategoryKey } from './ClubPostComposer';
 import { GalleryPage } from './GalleryPage';
 import { RichPostContent } from './RichPostContent';
+import { copyShareText, openBandShare } from '../utils/bandShare';
 
 export type BoardHubSection = 'club' | 'gallery' | 'news' | 'leaderboard';
 
@@ -2081,6 +2084,51 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                       {tr.gallery.comments} {activePost.comments.length}
                     </span>
                   </span>
+                </div>
+
+                {/* Share to Naver BAND + Copy Deep Link */}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      openBandShare({
+                        title: activePost.title,
+                        summary: extractPlainTextFromContent(activePost.content),
+                        params: { post: activePost.id },
+                      });
+                      onNotify(
+                        lang === 'kr'
+                          ? 'BAND 공유 창을 열었습니다.'
+                          : 'Opened Naver BAND share window.',
+                      );
+                    }}
+                    className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#03c75a] hover:bg-[#02b150] text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>{lang === 'kr' ? 'BAND 공유' : 'Share to BAND'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      const ok = await copyShareText({
+                        title: activePost.title,
+                        params: { post: activePost.id },
+                      });
+                      onNotify(
+                        ok
+                          ? lang === 'kr'
+                            ? '제목과 링크를 복사했습니다! BAND나 카톡에 붙여넣기 하세요.'
+                            : 'Copied title & link to clipboard!'
+                          : lang === 'kr'
+                            ? '복사에 실패했습니다.'
+                            : 'Copy failed.',
+                      );
+                    }}
+                    className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#faf7f1] hover:bg-[#efe8d8] border border-[#dfd5c1] text-[#0e2847] text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    <Link2 className="w-3.5 h-3.5" />
+                    <span>{lang === 'kr' ? '링크 복사' : 'Copy Link'}</span>
+                  </button>
                 </div>
               </div>
 

@@ -115,6 +115,34 @@ export const App: React.FC = () => {
     void loadAll();
   }, [loadAll]);
 
+  // Support deep-link URLs shared to Naver BAND (/?post=..., /?photo=..., /?tournament=...)
+  useEffect(() => {
+    if (loading) return;
+    const params = new URLSearchParams(window.location.search);
+    const postParam = params.get('post');
+    const photoParam = params.get('photo');
+    const tournamentParam = params.get('tournament');
+    if (!postParam && !photoParam && !tournamentParam) return;
+
+    if (postParam) {
+      const found = posts.find((p) => p.id === postParam);
+      setBoardSection(found?.isAutoNews ? 'news' : 'club');
+      setBoardInitialPostId(postParam);
+      setActiveTab('board');
+    } else if (photoParam) {
+      setGalleryInitialPhotoId(photoParam);
+      setBoardSection('gallery');
+      setActiveTab('board');
+    } else if (tournamentParam) {
+      setActiveTournamentId(tournamentParam);
+      setActiveTab('schedule');
+    }
+
+    // Clean query params so browser refresh stays clean
+    const cleanUrl = `${window.location.pathname}${window.location.hash}`;
+    window.history.replaceState({}, '', cleanUrl);
+  }, [loading, posts]);
+
   // Keep user session synchronized when returning from email verification or signing in/out
   useEffect(() => {
     if (!isSupabaseConfigured) return;
@@ -384,6 +412,7 @@ export const App: React.FC = () => {
         onClose={() => setActiveTournamentId(null)}
         onToggleRegister={handleToggleRegister}
         onRequireLogin={() => setLoginOpen(true)}
+        onNotify={notify}
       />
 
       {selectedMember && (
