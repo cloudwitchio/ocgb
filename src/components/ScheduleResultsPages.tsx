@@ -13,27 +13,35 @@ import {
   Users,
 } from 'lucide-react';
 import type { Lang } from '../i18n/translations';
-import { formatToPar, type Team, type Tournament } from '../types/api';
+import { formatToPar, type Member, type Team, type Tournament } from '../types/api';
 import {
   MONTHS_LIST,
   RESULTS_2026,
   type ScoreRow2026,
   type TeamPairScore2026,
 } from '../data/results2026';
+import { TALEGA_OPENER_META } from '../data/talegaOpener2027';
 import { OCGB_BAND_URL } from '../utils/bandShare';
+import { TalegaOpenerSection } from './TalegaOpenerSection';
 
 interface SchedulePageProps {
   lang: Lang;
   teams: Team[];
+  members: Member[];
   tournaments: Tournament[];
   onOpenTournament: (tournament: Tournament) => void;
+  onSelectMember: (member: Member) => void;
+  onNotify?: (msg: string) => void;
 }
 
 export const SchedulePage: React.FC<SchedulePageProps> = ({
   lang,
   teams,
+  members,
   tournaments,
   onOpenTournament,
+  onSelectMember,
+  onNotify,
 }) => {
   const teamMap = useMemo(() => new Map(teams.map((t) => [t.id, t])), [teams]);
 
@@ -55,6 +63,15 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
           JAN &ndash; JUN 2027
         </div>
       </div>
+
+      {/* Featured January Talega Season Opener Confirmed Field (28 Players · 7 Foursomes) */}
+      <TalegaOpenerSection
+        lang={lang}
+        teams={teams}
+        members={members}
+        onSelectMember={onSelectMember}
+        onNotify={onNotify}
+      />
 
       <div className="space-y-4">
         {tournaments
@@ -156,15 +173,26 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                   </div>
 
                   {t.id === 't1-talega' && (
-                    <a
-                      href={OCGB_BAND_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#eefaf3] hover:bg-[#dff4e7] border border-[#b7e4c7] text-xs font-extrabold text-[#0c6b37] transition-colors"
-                    >
-                      <span className="inline-block w-2 h-2 rounded-full bg-[#03c75a] shrink-0" />
-                      <span>Sign-up announcement will be posted on BAND on January 1 between 5:00 PM – 6:00 PM.</span>
-                    </a>
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                      <a
+                        href={OCGB_BAND_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#eefaf3] hover:bg-[#dff4e7] border border-[#b7e4c7] text-xs font-extrabold text-[#0c6b37] transition-colors"
+                      >
+                        <span className="inline-block w-2 h-2 rounded-full bg-[#03c75a] shrink-0" />
+                        <span>Sign-up announcement will be posted on BAND on January 1 between 5:00 PM – 6:00 PM.</span>
+                      </a>
+                      <a
+                        href={TALEGA_OPENER_META.googleMapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-[#f5efe2] hover:bg-[#e8dec9] border border-[#d6ccb9] text-xs font-extrabold text-[#0e2847] transition-colors"
+                      >
+                        <MapPin className="w-3.5 h-3.5 text-[#9b1c22]" />
+                        <span>{lang === 'kr' ? 'Google Maps 길찾기 ↗' : 'Directions ↗'}</span>
+                      </a>
+                    </div>
                   )}
 
                   {isCompleted && champTeam && t.individualChampion && (

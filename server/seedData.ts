@@ -552,20 +552,43 @@ export function seedDatabase() {
     insertTournament.run(...row);
   }
 
-  // Seed initial RSVPs for Talega Season Opener (Jan 16, 2027 @ 10:40 AM)
+  // Seed confirmed 28-player roster RSVPs for Talega Season Opener (Jan 16, 2027 @ 10:40 AM)
   const insertRsvp = db.prepare(
     'INSERT OR IGNORE INTO tournament_rsvps (tournament_id, member_id, note) VALUES (?, ?, ?)',
   );
   [
-    'ilam-park',
-    'eric-lee',
+    // White Tigers (6)
     'jonathan-cho',
-    'kiho-choi',
-    'steve-yang',
-    'patrick-kim',
-    'sukjoo-hong',
-    'paul-kim',
     'albert-kim',
+    'john-chun',
+    'michael-choi',
+    'michael-tae',
+    'jeeseong-chung',
+    // Blue Dragons (8)
+    'kiho-choi',
+    'jehyung-kim',
+    'jimmy-choi',
+    'nathan-yun',
+    'steve-yang',
+    'won-pyo-hong',
+    'wongu-kim',
+    'dylan-kwon',
+    // Red Phoenix (6)
+    'eric-lee',
+    'ej-jeon',
+    'hyun-kyu-lim',
+    'john-kim',
+    'john-park',
+    'richard-kuk',
+    // Black Tortoises (8)
+    'ilam-park',
+    'dustin-yongwoo-lee',
+    'jay-kim',
+    'paul-kim',
+    'philip-ahn',
+    'sungjin-song',
+    'sungjin-lee',
+    'chongho-choi',
   ].forEach((mId) => insertRsvp.run('t1-talega', mId, 'Confirmed for 10:40 AM Talega Season Opener'));
 
   // Seed Photo Gallery

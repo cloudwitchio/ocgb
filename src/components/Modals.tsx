@@ -8,6 +8,7 @@ import {
   Lock,
   Mail,
   MapPin,
+  Navigation,
   Share2,
   Trophy,
   User,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import { TRANSLATIONS, type Lang } from '../i18n/translations';
 import { api, type Member, type TeamId, type Tournament } from '../types/api';
+import { TALEGA_OPENER_MEMBER_IDS, TALEGA_OPENER_META } from '../data/talegaOpener2027';
 import { openBandShare } from '../utils/bandShare';
 import { KoreanSealStamp } from './KoreanAccents';
 import { assetUrl } from '../utils/assetUrl';
@@ -26,6 +28,7 @@ interface TournamentModalProps {
   currentUser: Member | null;
   onClose: () => void;
   onToggleRegister: (id: string) => Promise<void>;
+  onOpenTalegaField?: () => void;
   onRequireLogin: () => void;
   onNotify?: (msg: string) => void;
 }
@@ -36,6 +39,7 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
   currentUser,
   onClose,
   onToggleRegister,
+  onOpenTalegaField,
   onRequireLogin,
   onNotify,
 }) => {
@@ -176,6 +180,36 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              {tournament.id === 't1-talega' && (
+                <>
+                  <a
+                    href={TALEGA_OPENER_META.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#f3ede0] hover:bg-[#e7decb] border border-[#d6ccb9] text-[#0e2847] text-xs font-extrabold transition-colors"
+                  >
+                    <Navigation className="w-3.5 h-3.5 text-[#9b1c22]" />
+                    <span>{lang === 'kr' ? '길찾기' : 'Directions'}</span>
+                  </a>
+                  {onOpenTalegaField && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenTalegaField();
+                      }}
+                      className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0e2847] hover:bg-[#193d68] text-white text-xs font-extrabold transition-colors cursor-pointer"
+                    >
+                      <Users className="w-3.5 h-3.5 text-[#f5dda4]" />
+                      <span>
+                        {lang === 'kr'
+                          ? `출전 명단 (${TALEGA_OPENER_MEMBER_IDS.length}명)`
+                          : `Entry Field (${TALEGA_OPENER_MEMBER_IDS.length})`}
+                      </span>
+                    </button>
+                  )}
+                </>
+              )}
               <button
                 type="button"
                 onClick={() => {

@@ -152,7 +152,7 @@ export function getMemberTier(hcp: number): MemberTierDef {
   return MEMBER_TIERS.find((t) => hcp >= t.min && hcp < t.max) ?? MEMBER_TIERS[MEMBER_TIERS.length - 1];
 }
 
-function TierIcon({ tierId, className = 'w-3.5 h-3.5' }: { tierId: TierId; className?: string }) {
+export function TierIcon({ tierId, className = 'w-3.5 h-3.5' }: { tierId: TierId; className?: string }) {
   if (tierId === 'grandmaster') return <Crown className={className} />;
   if (tierId === 'master') return <Flame className={className} />;
   if (tierId === 'single') return <Award className={className} />;

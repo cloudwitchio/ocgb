@@ -12,6 +12,7 @@ import {
   MapPin,
   MessageCircle,
   MessageSquare,
+  Navigation,
   Newspaper,
   Pin,
   PlayCircle,
@@ -39,8 +40,8 @@ import {
   TeamCardCloudWatermark,
 } from './KoreanAccents';
 import { RESULTS_2026 } from '../data/results2026';
+import { TALEGA_OPENER_MEMBER_IDS, TALEGA_OPENER_META } from '../data/talegaOpener2027';
 import { assetUrl } from '../utils/assetUrl';
-import { OCGB_BAND_URL } from '../utils/bandShare';
 
 interface HomePageProps {
   lang: Lang;
@@ -54,6 +55,7 @@ interface HomePageProps {
   onNavigate: (tab: NavTab) => void;
   onSelectTeam: (teamId: TeamId) => void;
   onOpenTournament: (tournament: Tournament) => void;
+  onOpenTalegaField: () => void;
   onSelectMember: (member: Member) => void;
   onOpenClubBoard: (postId?: string) => void;
   onOpenNewsSection: (postId?: string) => void;
@@ -100,6 +102,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onNavigate,
   onSelectTeam,
   onOpenTournament,
+  onOpenTalegaField,
   onSelectMember,
   onOpenClubBoard,
   onOpenNewsSection,
@@ -518,13 +521,27 @@ export const HomePage: React.FC<HomePageProps> = ({
           {/* CARD 3: UPCOMING TOURNAMENT */}
           {upcomingTournament && (
             <div className="ocgb-card rounded-[7px] overflow-hidden flex flex-col">
-              <div className="h-[44px] bg-gradient-to-r from-[#0c2340] to-[#133259] text-white px-4 flex items-center justify-between">
-                <div className="flex items-center gap-2 whitespace-nowrap">
+              <div className="h-[44px] bg-gradient-to-r from-[#0c2340] to-[#133259] text-white px-4 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 whitespace-nowrap min-w-0">
                   <Calendar className="w-4 h-4 text-[#e2c685] shrink-0" />
-                  <h3 className="font-condensed font-bold text-[16.5px] tracking-[0.06em] uppercase">
+                  <h3 className="font-condensed font-bold text-[16.5px] tracking-[0.06em] uppercase truncate">
                     {tr.overview.upcomingTournament}
                   </h3>
                 </div>
+                {upcomingTournament.id === 't1-talega' && (
+                  <button
+                    type="button"
+                    onClick={onOpenTalegaField}
+                    className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#9b1c22] hover:bg-[#b5252c] text-white text-[10px] font-extrabold tracking-wide cursor-pointer transition-colors"
+                  >
+                    <Users className="w-3 h-3 text-[#f5dda4]" />
+                    <span>
+                      {lang === 'kr'
+                        ? `확정 ${TALEGA_OPENER_MEMBER_IDS.length}명 (7조)`
+                        : `${TALEGA_OPENER_MEMBER_IDS.length} Confirmed`}
+                    </span>
+                  </button>
+                )}
               </div>
 
               <div className="relative flex-1 min-h-[168px] overflow-hidden group">
@@ -572,17 +589,30 @@ export const HomePage: React.FC<HomePageProps> = ({
               </div>
 
               {upcomingTournament.id === 't1-talega' && (
-                <a
-                  href={OCGB_BAND_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-[#eefaf3] hover:bg-[#e1f5e9] border-t border-[#cbe9d6] px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] font-bold text-[#0c6b37] transition-colors"
-                >
-                  <span className="truncate">
-                    Sign-up announcement will be posted on BAND on Jan 1 (5–6 PM).
-                  </span>
-                  <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#03c75a]" />
-                </a>
+                <div className="bg-[#eefaf3] border-t border-[#cbe9d6] px-3 py-2 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={onOpenTalegaField}
+                    className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#0c6b37] hover:text-[#084c27] transition-colors cursor-pointer truncate"
+                  >
+                    <Users className="w-3.5 h-3.5 text-[#03c75a] shrink-0" />
+                    <span className="truncate">
+                      {lang === 'kr'
+                        ? `1월 Talega 출전 명단 보기 (${TALEGA_OPENER_MEMBER_IDS.length}명 · 4팀)`
+                        : `View Official 28-Player Opener Field`}
+                    </span>
+                    <ArrowRight className="w-3 h-3 shrink-0" />
+                  </button>
+                  <a
+                    href={TALEGA_OPENER_META.googleMapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white hover:bg-[#0e2847] text-[#0e2847] hover:text-white border border-[#b7e4c7] text-[10px] font-extrabold transition-colors"
+                  >
+                    <Navigation className="w-2.5 h-2.5" />
+                    <span>{lang === 'kr' ? '길찾기' : 'Maps'}</span>
+                  </a>
+                </div>
               )}
 
               <div className="bg-[#fbf8f1] border-t border-[#e3dac9] px-3 py-2.5 flex items-center justify-between gap-2">

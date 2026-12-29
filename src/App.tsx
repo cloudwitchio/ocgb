@@ -229,6 +229,18 @@ export const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleOpenTalegaField = () => {
+    setActiveTab('schedule');
+    window.setTimeout(() => {
+      const el = document.getElementById('talega-opener-field');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 60);
+  };
+
   const handleToggleRegister = async (tournamentId: string) => {
     const res = await api.toggleRsvp(tournamentId);
     await refreshTournaments();
@@ -321,6 +333,7 @@ export const App: React.FC = () => {
               onNavigate={handleNavigate}
               onSelectTeam={handleSelectTeam}
               onOpenTournament={(t) => setActiveTournamentId(t.id)}
+              onOpenTalegaField={handleOpenTalegaField}
               onSelectMember={handleSelectMember}
               onOpenClubBoard={handleOpenClubBoard}
               onOpenNewsSection={handleOpenNewsSection}
@@ -363,8 +376,11 @@ export const App: React.FC = () => {
             <SchedulePage
               lang={lang}
               teams={teams}
+              members={members}
               tournaments={tournaments}
               onOpenTournament={(t) => setActiveTournamentId(t.id)}
+              onSelectMember={handleSelectMember}
+              onNotify={notify}
             />
           )}
           {activeTab === 'results' && (
@@ -411,6 +427,7 @@ export const App: React.FC = () => {
         currentUser={currentUser}
         onClose={() => setActiveTournamentId(null)}
         onToggleRegister={handleToggleRegister}
+        onOpenTalegaField={handleOpenTalegaField}
         onRequireLogin={() => setLoginOpen(true)}
         onNotify={notify}
       />
