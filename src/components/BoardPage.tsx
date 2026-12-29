@@ -62,6 +62,7 @@ interface BoardPageProps {
   initialTourKey?: string;
   initialPostId?: string | null;
   initialPhotoId?: string | null;
+  onChangeSection?: (section: BoardHubSection) => void;
   onClearInitialPost?: () => void;
   onClearInitialPhoto?: () => void;
   onRefresh: () => Promise<void>;
@@ -125,6 +126,7 @@ export const BoardPage: React.FC<BoardPageProps> = ({
   initialTourKey = 'pga',
   initialPostId = null,
   initialPhotoId = null,
+  onChangeSection,
   onClearInitialPost,
   onClearInitialPhoto,
   onRefresh,
@@ -583,7 +585,10 @@ export const BoardPage: React.FC<BoardPageProps> = ({
       <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-3">
         <button
           type="button"
-          onClick={() => setHubTab('club')}
+          onClick={() => {
+            setHubTab('club');
+            onChangeSection?.('club');
+          }}
           className={`min-h-[54px] px-4 py-3 rounded-xl border-2 flex items-center justify-center gap-2.5 font-extrabold text-sm sm:text-[15px] transition-all cursor-pointer ${
             hubTab === 'club'
               ? 'bg-[#0c2340] text-white border-[#0c2340] shadow-md'
@@ -609,7 +614,10 @@ export const BoardPage: React.FC<BoardPageProps> = ({
 
         <button
           type="button"
-          onClick={() => setHubTab('gallery')}
+          onClick={() => {
+            setHubTab('gallery');
+            onChangeSection?.('gallery');
+          }}
           className={`min-h-[54px] px-4 py-3 rounded-xl border-2 flex items-center justify-center gap-2.5 font-extrabold text-sm sm:text-[15px] transition-all cursor-pointer ${
             hubTab === 'gallery'
               ? 'bg-[#9b1c22] text-white border-[#9b1c22] shadow-md'
@@ -635,7 +643,10 @@ export const BoardPage: React.FC<BoardPageProps> = ({
 
         <button
           type="button"
-          onClick={() => setHubTab('golf_news')}
+          onClick={() => {
+            setHubTab('golf_news');
+            onChangeSection?.(golfNewsSubTab === 'leaderboard' ? 'leaderboard' : 'news');
+          }}
           className={`min-h-[54px] px-4 py-3 rounded-xl border-2 flex items-center justify-center gap-2.5 font-extrabold text-sm sm:text-[15px] transition-all cursor-pointer ${
             hubTab === 'golf_news'
               ? 'bg-[#124d36] text-white border-[#124d36] shadow-md'
@@ -1278,7 +1289,10 @@ export const BoardPage: React.FC<BoardPageProps> = ({
         <div className="mb-5 flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setGolfNewsSubTab('news')}
+            onClick={() => {
+              setGolfNewsSubTab('news');
+              onChangeSection?.('news');
+            }}
             className={`min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold cursor-pointer transition-colors ${
               golfNewsSubTab === 'news'
                 ? 'bg-[#0c2340] text-white shadow-xs'
@@ -1290,7 +1304,10 @@ export const BoardPage: React.FC<BoardPageProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setGolfNewsSubTab('leaderboard')}
+            onClick={() => {
+              setGolfNewsSubTab('leaderboard');
+              onChangeSection?.('leaderboard');
+            }}
             className={`min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold cursor-pointer transition-colors ${
               golfNewsSubTab === 'leaderboard'
                 ? 'bg-[#9b1c22] text-white shadow-xs'

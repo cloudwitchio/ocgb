@@ -14,6 +14,14 @@ import { TRANSLATIONS, type Lang } from './i18n/translations';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { assetUrl } from './utils/assetUrl';
 import {
+  buildRoutePath,
+  parseLocationToRoute,
+  type HistorySection,
+  type ResultsSeason,
+  type RouteState,
+  type StandingsDivision,
+} from './utils/router';
+import {
   api,
   type BoardPost,
   type Donation,
@@ -41,12 +49,25 @@ export const App: React.FC = () => {
     () => localStorage.getItem(LARGE_TEXT_KEY) === 'true',
   );
 
-  const [activeTab, setActiveTab] = useState<NavTab>('home');
-  const [boardSection, setBoardSection] = useState<BoardHubSection>('club');
+  const [initialRoute] = useState<RouteState>(() =>
+    parseLocationToRoute(window.location.pathname),
+  );
+  const [activeTab, setActiveTab] = useState<NavTab>(initialRoute.tab);
+  const [historySection, setHistorySection] = useState<HistorySection>(
+    initialRoute.historySection,
+  );
+  const [standingsDivision, setStandingsDivision] = useState<StandingsDivision>(
+    initialRoute.standingsDivision,
+  );
+  const [resultsSeason, setResultsSeason] = useState<ResultsSeason>(initialRoute.resultsSeason);
+  const [scheduleScrollTarget, setScheduleScrollTarget] = useState<
+    'talega-opener-field' | undefined
+  >(initialRoute.scrollTarget);
+  const [boardSection, setBoardSection] = useState<BoardHubSection>(initialRoute.boardSection);
   const [boardTourKey, setBoardTourKey] = useState<string>('pga');
   const [boardInitialPostId, setBoardInitialPostId] = useState<string | null>(null);
   const [galleryInitialPhotoId, setGalleryInitialPhotoId] = useState<string | null>(null);
-  const [selectedTeamId, setSelectedTeamId] = useState<TeamId>('white-tigers');
+  const [selectedTeamId, setSelectedTeamId] = useState<TeamId>(initialRoute.teamId);
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [activeTournamentId, setActiveTournamentId] = useState<string | null>(null);
   const [loginOpen, setLoginOpen] = useState(false);
@@ -115,7 +136,91 @@ export const App: React.FC = () => {
     void loadAll();
   }, [loadAll]);
 
-  // Support deep-link URLs shared to Naver BAND (/?post=..., /?photo=..., /?tournament=...)
+  const syncBrowserUrl = useCallback(
+    (next: Partial<RouteState> & { tab: NavTab }, replace = false) => {
+      const targetPath = buildRoutePath(next);
+      if (window.location.pathname !== targetPath || window.location.search) {
+        if (replace) {
+          window.history.replaceState({}, '', targetPath);
+        } else {
+          window.history.pushState({}, '', targetPath);
+        }
+      }
+    },
+    [],
+  );
+
+  const applyRouteState = useCallback((next: RouteState, scroll = true) => {
+    setActiveTab(next.tab);
+    setHistorySection(next.historySection);
+    setSelectedTeamId(next.teamId);
+    setStandingsDivision(next.standingsDivision);
+    setResultsSeason(next.resultsSeason);
+    setBoardSection(next.boardSection);
+    setScheduleScrollTarget(next.scrollTarget);
+
+    if (scroll) {
+      if (next.tab === 'schedule' && next.scrollTarget) {
+        window.setTimeout(() => {
+          const el = document.getElementById(next.scrollTarget!);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          else window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, 70);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+  }, []);
+
+  const navigateRoute = useCallback(
+    (partial: Partial<RouteState> & { tab: NavTab }, options?: { replace?: boolean; scroll?: boolean }) => {
+      const normalizedTab: NavTab = partial.tab === 'gallery' ? 'board' : partial.tab;
+      const merged: RouteState = {
+        tab: normalizedTab,
+        historySection: partial.historySection ?? historySection,
+        teamId: partial.teamId ?? selectedTeamId,
+        standingsDivision: partial.standingsDivision ?? standingsDivision,
+        resultsSeason: partial.resultsSeason ?? resultsSeason,
+        boardSection:
+          partial.tab === 'gallery'
+            ? 'gallery'
+            : (partial.boardSection ?? boardSection),
+        scrollTarget: partial.scrollTarget,
+      };
+      applyRouteState(merged, options?.scroll ?? true);
+      syncBrowserUrl(merged, options?.replace ?? false);
+    },
+    [
+      applyRouteState,
+      boardSection,
+      historySection,
+      resultsSeason,
+      selectedTeamId,
+      standingsDivision,
+      syncBrowserUrl,
+    ],
+  );
+
+  // Sync browser Back / Forward buttons with full URL paths
+  useEffect(() => {
+    const onPopState = () => {
+      const parsed = parseLocationToRoute(window.location.pathname);
+      applyRouteState(parsed, true);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [applyRouteState]);
+
+  // Scroll cleanly on initial load if landed directly on /schedule/talega-opener
+  useEffect(() => {
+    if (loading || activeTab !== 'schedule' || !scheduleScrollTarget) return;
+    window.setTimeout(() => {
+      const el = document.getElementById(scheduleScrollTarget);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  }, [loading, activeTab, scheduleScrollTarget]);
+
+  // Support deep-link URLs shared to Naver BAND (/?post=..., /board/club?post=..., /board/gallery?photo=..., /schedule?tournament=...)
   useEffect(() => {
     if (loading) return;
     const params = new URLSearchParams(window.location.search);
@@ -126,22 +231,27 @@ export const App: React.FC = () => {
 
     if (postParam) {
       const found = posts.find((p) => p.id === postParam);
-      setBoardSection(found?.isAutoNews ? 'news' : 'club');
+      const sec: BoardHubSection = found?.isAutoNews ? 'news' : 'club';
+      setBoardSection(sec);
       setBoardInitialPostId(postParam);
       setActiveTab('board');
+      syncBrowserUrl({ tab: 'board', boardSection: sec }, true);
     } else if (photoParam) {
       setGalleryInitialPhotoId(photoParam);
       setBoardSection('gallery');
       setActiveTab('board');
+      syncBrowserUrl({ tab: 'board', boardSection: 'gallery' }, true);
     } else if (tournamentParam) {
-      setActiveTournamentId(tournamentParam);
       setActiveTab('schedule');
+      if (tournamentParam === 't1-talega') {
+        setScheduleScrollTarget('talega-opener-field');
+        syncBrowserUrl({ tab: 'schedule', scrollTarget: 'talega-opener-field' }, true);
+      } else {
+        setActiveTournamentId(tournamentParam);
+        syncBrowserUrl({ tab: 'schedule' }, true);
+      }
     }
-
-    // Clean query params so browser refresh stays clean
-    const cleanUrl = `${window.location.pathname}${window.location.hash}`;
-    window.history.replaceState({}, '', cleanUrl);
-  }, [loading, posts]);
+  }, [loading, posts, syncBrowserUrl]);
 
   // Keep user session synchronized when returning from email verification or signing in/out
   useEffect(() => {
@@ -179,9 +289,7 @@ export const App: React.FC = () => {
   }, []);
 
   const handleSelectTeam = (teamId: TeamId) => {
-    setSelectedTeamId(teamId);
-    setActiveTab('teams');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateRoute({ tab: 'teams', teamId });
   };
 
   const handleSelectMember = (member: Member) => {
@@ -189,56 +297,44 @@ export const App: React.FC = () => {
   };
 
   const handleOpenClubBoard = (postId?: string) => {
-    setBoardSection('club');
     setBoardInitialPostId(postId ?? null);
-    setActiveTab('board');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateRoute({ tab: 'board', boardSection: 'club' });
   };
 
   const handleOpenNewsSection = (postId?: string) => {
-    setBoardSection('news');
     setBoardInitialPostId(postId ?? null);
-    setActiveTab('board');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateRoute({ tab: 'board', boardSection: 'news' });
   };
 
   const handleOpenTourLeaderboard = (tourKey?: string) => {
-    setBoardSection('leaderboard');
     if (tourKey) setBoardTourKey(tourKey);
     setBoardInitialPostId(null);
-    setActiveTab('board');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateRoute({ tab: 'board', boardSection: 'leaderboard' });
   };
 
   const handleNavigate = (tab: NavTab) => {
     if (tab === 'gallery') {
-      setBoardSection('gallery');
-      setActiveTab('board');
+      navigateRoute({ tab: 'board', boardSection: 'gallery' });
       return;
     }
     if (tab === 'board') {
-      setBoardSection('club');
+      navigateRoute({ tab: 'board', boardSection: 'club' });
+      return;
     }
-    setActiveTab(tab);
+    if (tab === 'schedule') {
+      navigateRoute({ tab: 'schedule', scrollTarget: undefined });
+      return;
+    }
+    navigateRoute({ tab });
   };
 
   const handleOpenGalleryPhoto = (photoId?: string) => {
     setGalleryInitialPhotoId(photoId ?? null);
-    setBoardSection('gallery');
-    setActiveTab('board');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    navigateRoute({ tab: 'board', boardSection: 'gallery' });
   };
 
   const handleOpenTalegaField = () => {
-    setActiveTab('schedule');
-    window.setTimeout(() => {
-      const el = document.getElementById('talega-opener-field');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }, 60);
+    navigateRoute({ tab: 'schedule', scrollTarget: 'talega-opener-field' });
   };
 
   const handleToggleRegister = async (tournamentId: string) => {
@@ -279,6 +375,16 @@ export const App: React.FC = () => {
     }
   };
 
+  const currentRoute: RouteState = {
+    tab: activeTab,
+    historySection,
+    teamId: selectedTeamId,
+    standingsDivision,
+    resultsSeason,
+    boardSection,
+    scrollTarget: scheduleScrollTarget,
+  };
+
   const activeTournament = tournaments.find((t) => t.id === activeTournamentId) ?? null;
   const clubPosts = posts.filter((p) => !p.isAutoNews);
   const latestNews = posts.filter((p) => p.isAutoNews);
@@ -296,7 +402,9 @@ export const App: React.FC = () => {
 
       <Navbar
         activeTab={activeTab}
+        currentRoute={currentRoute}
         onNavigate={handleNavigate}
+        onNavigateRoute={(r) => navigateRoute(r)}
         onOpenLogin={() => setLoginOpen(true)}
         currentUser={currentUser}
         onLogout={handleLogout}
@@ -346,6 +454,10 @@ export const App: React.FC = () => {
               lang={lang}
               teams={teams}
               members={members}
+              divisionView={standingsDivision}
+              onChangeDivisionView={(v) =>
+                navigateRoute({ tab: 'leaderboard', standingsDivision: v }, { scroll: false })
+              }
               onSelectTeam={handleSelectTeam}
               onSelectMember={handleSelectMember}
             />
@@ -356,7 +468,7 @@ export const App: React.FC = () => {
               teams={teams}
               members={members}
               selectedTeamId={selectedTeamId}
-              onSelectTeam={setSelectedTeamId}
+              onSelectTeam={(tid) => navigateRoute({ tab: 'teams', teamId: tid }, { scroll: false })}
               onSelectMember={handleSelectMember}
               onNotify={notify}
             />
@@ -384,7 +496,15 @@ export const App: React.FC = () => {
             />
           )}
           {activeTab === 'results' && (
-            <ResultsPage lang={lang} teams={teams} tournaments={tournaments} />
+            <ResultsPage
+              lang={lang}
+              teams={teams}
+              tournaments={tournaments}
+              seasonTab={resultsSeason}
+              onChangeSeasonTab={(s) =>
+                navigateRoute({ tab: 'results', resultsSeason: s }, { scroll: false })
+              }
+            />
           )}
           {activeTab === 'history' && (
             <HistoryPage
@@ -393,6 +513,10 @@ export const App: React.FC = () => {
               members={members}
               leadership={leadership}
               milestones={milestones}
+              section={historySection}
+              onChangeSection={(sec) =>
+                navigateRoute({ tab: 'history', historySection: sec }, { scroll: false })
+              }
               onSelectMember={handleSelectMember}
             />
           )}
@@ -408,6 +532,9 @@ export const App: React.FC = () => {
               initialTourKey={boardTourKey}
               initialPostId={boardInitialPostId}
               initialPhotoId={galleryInitialPhotoId}
+              onChangeSection={(sec) =>
+                navigateRoute({ tab: 'board', boardSection: sec }, { scroll: false })
+              }
               onClearInitialPost={() => setBoardInitialPostId(null)}
               onClearInitialPhoto={() => setGalleryInitialPhotoId(null)}
               onRefresh={refreshBoard}

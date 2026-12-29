@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -20,6 +20,8 @@ interface HistoryPageProps {
   members: Member[];
   leadership: LeadershipMember[];
   milestones: HistoryMilestone[];
+  section?: 'board' | 'champions';
+  onChangeSection?: (sec: 'board' | 'champions') => void;
   onSelectMember: (member: Member) => void;
 }
 
@@ -72,10 +74,21 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
   members,
   leadership,
   milestones,
+  section = 'board',
+  onChangeSection,
   onSelectMember,
 }) => {
   const tr = TRANSLATIONS[lang];
-  const [activeSection, setActiveSection] = useState<'board' | 'champions'>('board');
+  const [activeSection, setActiveSection] = useState<'board' | 'champions'>(section);
+
+  useEffect(() => {
+    setActiveSection(section);
+  }, [section]);
+
+  const selectSection = (next: 'board' | 'champions') => {
+    setActiveSection(next);
+    onChangeSection?.(next);
+  };
   const [selectedTerm, setSelectedTerm] = useState<number | 'all'>('all');
   const [zoomedChampion, setZoomedChampion] = useState<ClubChampionRecord | null>(null);
   const teamMap = useMemo(() => new Map(teams.map((t) => [t.id, t])), [teams]);
@@ -133,7 +146,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
         <div className="inline-flex rounded-xl bg-[#ebe3d3] p-1.5 border border-[#d6ccb9] self-start md:self-auto shrink-0">
           <button
             type="button"
-            onClick={() => setActiveSection('board')}
+            onClick={() => selectSection('board')}
             className={`min-h-[44px] inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
               activeSection === 'board'
                 ? 'bg-[#0e2847] text-white shadow-sm'
@@ -145,7 +158,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
           </button>
           <button
             type="button"
-            onClick={() => setActiveSection('champions')}
+            onClick={() => selectSection('champions')}
             className={`min-h-[44px] inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
               activeSection === 'champions'
                 ? 'bg-[#9b1c22] text-white shadow-sm'

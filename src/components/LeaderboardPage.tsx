@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Flag, Search, Trophy } from 'lucide-react';
 import type { Lang } from '../i18n/translations';
 import { formatToPar, type Member, type Team, type TeamId } from '../types/api';
@@ -7,6 +7,8 @@ interface LeaderboardPageProps {
   lang: Lang;
   teams: Team[];
   members: Member[];
+  divisionView?: 'both' | 'gross' | 'net';
+  onChangeDivisionView?: (view: 'both' | 'gross' | 'net') => void;
   onSelectTeam: (teamId: TeamId) => void;
   onSelectMember: (member: Member) => void;
 }
@@ -15,11 +17,22 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
   lang,
   teams,
   members,
+  divisionView: divisionViewProp = 'both',
+  onChangeDivisionView,
   onSelectTeam,
   onSelectMember,
 }) => {
   const [selectedTeam, setSelectedTeam] = useState<TeamId | 'all'>('all');
-  const [divisionView, setDivisionView] = useState<'both' | 'gross' | 'net'>('both');
+  const [divisionView, setDivisionView] = useState<'both' | 'gross' | 'net'>(divisionViewProp);
+
+  useEffect(() => {
+    setDivisionView(divisionViewProp);
+  }, [divisionViewProp]);
+
+  const selectDivision = (next: 'both' | 'gross' | 'net') => {
+    setDivisionView(next);
+    onChangeDivisionView?.(next);
+  };
   const [query, setQuery] = useState('');
   const teamMap = useMemo(() => new Map(teams.map((t) => [t.id, t])), [teams]);
 
@@ -190,7 +203,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => setDivisionView(opt.id)}
+                  onClick={() => selectDivision(opt.id)}
                   className={`px-3 py-1 rounded text-xs font-extrabold transition-colors cursor-pointer ${
                     divisionView === opt.id
                       ? opt.id === 'net'

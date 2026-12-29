@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ChevronDown,
   ExternalLink,
   Globe,
   Home,
@@ -15,12 +16,20 @@ import {
 import { TRANSLATIONS, type Lang } from '../i18n/translations';
 import type { Member, NavTab } from '../types/api';
 import { OCGB_BAND_URL, OCGB_SCGA_URL } from '../utils/bandShare';
+import {
+  buildRoutePath,
+  NAV_SUBMENUS,
+  type NavSubItem,
+  type RouteState,
+} from '../utils/router';
 import { KoreanSealStamp } from './KoreanAccents';
 import { assetUrl } from '../utils/assetUrl';
 
 interface NavbarProps {
   activeTab: NavTab;
+  currentRoute: RouteState;
   onNavigate: (tab: NavTab) => void;
+  onNavigateRoute: (route: Partial<RouteState> & { tab: NavTab }) => void;
   onOpenLogin: () => void;
   currentUser: Member | null;
   onLogout: () => void;
@@ -44,7 +53,9 @@ const ALL_TABS: NavTab[] = [
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
+  currentRoute,
   onNavigate,
+  onNavigateRoute,
   onOpenLogin,
   currentUser,
   onLogout,
@@ -55,12 +66,57 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleLargeText,
 }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [hoveredTab, setHoveredTab] = useState<NavTab | null>(null);
   const t = TRANSLATIONS[lang];
+
+  const isSubItemActive = (sub: NavSubItem): boolean => {
+    if (currentRoute.tab !== sub.route.tab) return false;
+    if (sub.route.historySection && currentRoute.historySection !== sub.route.historySection) {
+      return false;
+    }
+    if (sub.route.teamId && currentRoute.teamId !== sub.route.teamId) {
+      return false;
+    }
+    if (
+      sub.route.standingsDivision &&
+      currentRoute.standingsDivision !== sub.route.standingsDivision
+    ) {
+      return false;
+    }
+    if (sub.route.resultsSeason && currentRoute.resultsSeason !== sub.route.resultsSeason) {
+      return false;
+    }
+    if (sub.route.boardSection && currentRoute.boardSection !== sub.route.boardSection) {
+      return false;
+    }
+    if (sub.route.tab === 'schedule') {
+      return (sub.route.scrollTarget ?? undefined) === (currentRoute.scrollTarget ?? undefined);
+    }
+    return true;
+  };
 
   const handleSelect = (tab: NavTab) => {
     onNavigate(tab);
+    setHoveredTab(null);
     setMobileOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleSelectSub = (sub: NavSubItem) => {
+    onNavigateRoute(sub.route);
+    setHoveredTab(null);
+    setMobileOpen(false);
+  };
+
+  const handleAnchorClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    cb: () => void,
+  ) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    cb();
   };
 
   return (
@@ -68,9 +124,9 @@ export const Navbar: React.FC<NavbarProps> = ({
       <header className="sticky top-0 z-40 bg-[#f9f5ec]/95 backdrop-blur-md border-b border-[#dfd6c5] shadow-[0_1px_10px_rgba(14,40,71,0.06)]">
         <div className="max-w-[1320px] mx-auto px-3 sm:px-6 h-[68px] flex items-center justify-between gap-2">
           {/* Brand Lockup */}
-          <button
-            type="button"
-            onClick={() => handleSelect('home')}
+          <a
+            href={buildRoutePath({ tab: 'home' })}
+            onClick={(e) => handleAnchorClick(e, () => handleSelect('home'))}
             className="flex items-center gap-1.5 sm:gap-2 group text-left cursor-pointer focus:outline-none shrink-0"
           >
             <img
@@ -88,31 +144,109 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="hidden 2xl:inline-block font-condensed font-semibold text-[12.5px] tracking-[0.2em] text-[#1a3454] uppercase">
               {t.brandSub}
             </span>
-          </button>
+          </a>
 
-          {/* Desktop Navigation */}
+          {/* Desktop Navigation with Hover Dropdown Submenus */}
           <nav
             className="hidden xl:flex items-center gap-3 2xl:gap-4"
             aria-label="Primary Navigation"
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setHoveredTab(null);
+            }}
           >
             {ALL_TABS.map((tabId) => {
               const isActive = activeTab === tabId;
+              const subItems = NAV_SUBMENUS[tabId];
+              const hasSub = Boolean(subItems && subItems.length > 0);
+              const isOpen = hasSub && hoveredTab === tabId;
+              const alignRight = tabId === 'board' || tabId === 'results';
+
               return (
-                <button
+                <div
                   key={tabId}
-                  type="button"
-                  onClick={() => handleSelect(tabId)}
-                  className={`relative py-2 text-[12.5px] 2xl:text-[13.5px] font-bold tracking-tight transition-colors cursor-pointer whitespace-nowrap ${
-                    isActive
-                      ? 'text-[#9b1c22]'
-                      : 'text-[#142c4a] hover:text-[#9b1c22]'
-                  }`}
+                  className="relative"
+                  onMouseEnter={() => {
+                    if (hasSub) setHoveredTab(tabId);
+                  }}
+                  onMouseLeave={() => {
+                    setHoveredTab((prev) => (prev === tabId ? null : prev));
+                  }}
                 >
-                  {t.nav[tabId]}
-                  {isActive && (
-                    <span className="absolute left-0 right-0 -bottom-[2px] h-[3px] rounded-full bg-[#9b1c22]" />
+                  <a
+                    href={buildRoutePath({ tab: tabId })}
+                    onClick={(e) => handleAnchorClick(e, () => handleSelect(tabId))}
+                    onFocus={() => {
+                      if (hasSub) setHoveredTab(tabId);
+                    }}
+                    aria-haspopup={hasSub ? 'menu' : undefined}
+                    aria-expanded={hasSub ? isOpen : undefined}
+                    className={`relative inline-flex items-center gap-0.5 py-2 text-[12.5px] 2xl:text-[13.5px] font-bold tracking-tight transition-colors cursor-pointer whitespace-nowrap ${
+                      isActive || isOpen
+                        ? 'text-[#9b1c22]'
+                        : 'text-[#142c4a] hover:text-[#9b1c22]'
+                    }`}
+                  >
+                    <span>{t.nav[tabId]}</span>
+                    {hasSub && (
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 opacity-65 transition-transform duration-150 ${
+                          isOpen ? 'rotate-180 opacity-100 text-[#9b1c22]' : ''
+                        }`}
+                      />
+                    )}
+                    {isActive && (
+                      <span className="absolute left-0 right-0 -bottom-[2px] h-[3px] rounded-full bg-[#9b1c22]" />
+                    )}
+                  </a>
+
+                  {isOpen && subItems && (
+                    <div
+                      role="menu"
+                      className={`absolute top-full pt-2.5 z-50 min-w-[248px] ${
+                        alignRight ? 'right-0' : 'left-0'
+                      }`}
+                    >
+                      <div className="rounded-xl bg-white border border-[#dfd5c1] shadow-[0_14px_34px_rgba(14,40,71,0.16)] py-1.5 overflow-hidden">
+                        <div className="px-3.5 py-1.5 border-b border-[#f0e9da] flex items-center justify-between">
+                          <span className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#7a8b9d]">
+                            {t.nav[tabId]}
+                          </span>
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#9b1c22]" />
+                        </div>
+                        {subItems.map((sub) => {
+                          const subActive = isSubItemActive(sub);
+                          return (
+                            <a
+                              key={sub.id}
+                              role="menuitem"
+                              href={buildRoutePath(sub.route)}
+                              onClick={(e) => handleAnchorClick(e, () => handleSelectSub(sub))}
+                              className={`block px-3.5 py-2.5 transition-colors cursor-pointer ${
+                                subActive
+                                  ? 'bg-[#faf4e8] text-[#9b1c22]'
+                                  : 'text-[#0e2847] hover:bg-[#f7f2e7] hover:text-[#9b1c22]'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[13px] font-extrabold leading-snug">
+                                  {lang === 'kr' ? sub.labelKr : sub.labelEn}
+                                </span>
+                                {subActive && (
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#9b1c22] shrink-0" />
+                                )}
+                              </div>
+                              {(lang === 'kr' ? sub.descKr : sub.descEn) && (
+                                <div className="mt-0.5 text-[11px] font-medium text-[#64788d]">
+                                  {lang === 'kr' ? sub.descKr : sub.descEn}
+                                </div>
+                              )}
+                            </a>
+                          );
+                        })}
+                      </div>
+                    </div>
                   )}
-                </button>
+                </div>
               );
             })}
           </nav>
@@ -220,22 +354,55 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Full Responsive Drawer (Tablet & Mobile) */}
         {mobileOpen && (
           <div className="xl:hidden border-t border-[#dfd6c5] bg-[#faf6ee] px-4 py-4 shadow-xl max-h-[80vh] overflow-y-auto">
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {ALL_TABS.map((tabId) => {
                 const isActive = activeTab === tabId;
+                const subItems = NAV_SUBMENUS[tabId];
                 return (
-                  <button
+                  <div
                     key={tabId}
-                    type="button"
-                    onClick={() => handleSelect(tabId)}
-                    className={`min-h-[46px] px-3.5 py-2.5 rounded-lg text-sm font-bold text-left transition-colors cursor-pointer border ${
+                    className={`rounded-xl border overflow-hidden ${
                       isActive
-                        ? 'bg-[#9b1c22] text-white border-[#9b1c22]'
-                        : 'bg-white text-[#0e2847] border-[#e2d9c8] hover:border-[#0e2847]'
+                        ? 'border-[#9b1c22] bg-white'
+                        : 'border-[#e2d9c8] bg-white'
                     }`}
                   >
-                    {t.nav[tabId]}
-                  </button>
+                    <a
+                      href={buildRoutePath({ tab: tabId })}
+                      onClick={(e) => handleAnchorClick(e, () => handleSelect(tabId))}
+                      className={`flex items-center justify-between min-h-[44px] px-3.5 py-2 text-sm font-extrabold transition-colors cursor-pointer ${
+                        isActive
+                          ? 'bg-[#9b1c22] text-white'
+                          : 'text-[#0e2847] hover:bg-[#f7f2e7]'
+                      }`}
+                    >
+                      <span>{t.nav[tabId]}</span>
+                      {subItems && (
+                        <ChevronDown className="w-4 h-4 opacity-75" />
+                      )}
+                    </a>
+                    {subItems && subItems.length > 0 && (
+                      <div className="px-2.5 py-2 bg-[#fcfaf4] border-t border-[#eee7d8] flex flex-wrap gap-1.5">
+                        {subItems.map((sub) => {
+                          const subActive = isSubItemActive(sub);
+                          return (
+                            <a
+                              key={sub.id}
+                              href={buildRoutePath(sub.route)}
+                              onClick={(e) => handleAnchorClick(e, () => handleSelectSub(sub))}
+                              className={`px-2.5 py-1 rounded-md text-xs font-bold border transition-colors ${
+                                subActive
+                                  ? 'bg-[#0e2847] text-white border-[#0e2847]'
+                                  : 'bg-white text-[#354c66] border-[#dfd5c1] hover:border-[#0e2847] hover:text-[#0e2847]'
+                              }`}
+                            >
+                              {lang === 'kr' ? sub.labelKr : sub.labelEn}
+                            </a>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>

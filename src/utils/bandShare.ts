@@ -13,7 +13,17 @@ export interface BandSharePayload {
  * from Naver BAND land directly on the exact post, gallery photo, or tournament.
  */
 export function buildShareUrl(params?: Record<string, string>): string {
-  const url = new URL(SITE_ORIGIN);
+  let pathname = '/';
+  if (params?.photo) {
+    pathname = '/board/gallery';
+  } else if (params?.post) {
+    pathname = '/board/club';
+  } else if (params?.tournament === 't1-talega') {
+    pathname = '/schedule/talega-opener';
+  } else if (params?.tournament) {
+    pathname = '/schedule';
+  }
+  const url = new URL(pathname, SITE_ORIGIN);
   if (params) {
     Object.entries(params).forEach(([k, v]) => {
       if (v) url.searchParams.set(k, v);

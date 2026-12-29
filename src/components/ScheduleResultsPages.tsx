@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Award,
@@ -247,15 +247,32 @@ interface ResultsPageProps {
   lang: Lang;
   teams: Team[];
   tournaments: Tournament[];
+  seasonTab?: '2026' | '2027';
+  onChangeSeasonTab?: (season: '2026' | '2027') => void;
 }
 
-export const ResultsPage: React.FC<ResultsPageProps> = ({ lang, teams, tournaments }) => {
+export const ResultsPage: React.FC<ResultsPageProps> = ({
+  lang,
+  teams,
+  tournaments,
+  seasonTab: seasonTabProp = '2026',
+  onChangeSeasonTab,
+}) => {
   const teamMap = useMemo(() => new Map(teams.map((t) => [t.id, t])), [teams]);
   const completed2027 = useMemo(
     () => [...tournaments.filter((t) => t.status === 'completed')].reverse(),
     [tournaments],
   );
-  const [seasonTab, setSeasonTab] = useState<'2026' | '2027'>('2026');
+  const [seasonTab, setSeasonTab] = useState<'2026' | '2027'>(seasonTabProp);
+
+  useEffect(() => {
+    setSeasonTab(seasonTabProp);
+  }, [seasonTabProp]);
+
+  const selectSeason = (next: '2026' | '2027') => {
+    setSeasonTab(next);
+    onChangeSeasonTab?.(next);
+  };
   const [selectedMonth2026, setSelectedMonth2026] = useState<number>(
     RESULTS_2026[RESULTS_2026.length - 1]?.month ?? 1,
   );
@@ -329,7 +346,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ lang, teams, tournamen
       <div className="mb-6 grid grid-cols-2 gap-3 sm:max-w-lg">
         <button
           type="button"
-          onClick={() => setSeasonTab('2026')}
+          onClick={() => selectSeason('2026')}
           className={`min-h-[52px] px-4 py-2.5 rounded-xl border-2 flex items-center justify-center gap-2 font-extrabold text-sm transition-all cursor-pointer ${
             seasonTab === '2026'
               ? 'bg-[#0c2340] text-white border-[#0c2340] shadow-md'
@@ -346,7 +363,7 @@ export const ResultsPage: React.FC<ResultsPageProps> = ({ lang, teams, tournamen
 
         <button
           type="button"
-          onClick={() => setSeasonTab('2027')}
+          onClick={() => selectSeason('2027')}
           className={`min-h-[52px] px-4 py-2.5 rounded-xl border-2 flex items-center justify-center gap-2 font-extrabold text-sm transition-all cursor-pointer ${
             seasonTab === '2027'
               ? 'bg-[#9b1c22] text-white border-[#9b1c22] shadow-md'
