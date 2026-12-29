@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { TRANSLATIONS, type Lang } from '../i18n/translations';
 import { assetUrl } from '../utils/assetUrl';
+import { OCGB_SCGA_URL } from '../utils/bandShare';
 import { PhotoStudioModal } from './PhotoStudioModal';
 import {
   api,
@@ -324,6 +325,17 @@ export const PlayersPage: React.FC<PlayersPageProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href={OCGB_SCGA_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0e2847] hover:bg-[#173961] text-[#f3d896] text-xs sm:text-sm font-extrabold shadow-sm transition-colors"
+          >
+            <ShieldCheck className="w-4 h-4" />
+            <span>{lang === 'kr' ? 'SCGA / GHIN 가입' : 'Join SCGA (GHIN)'}</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+
           {currentUser?.role === 'admin' && (
             <button
               type="button"

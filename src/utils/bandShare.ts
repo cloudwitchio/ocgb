@@ -1,5 +1,6 @@
 const SITE_ORIGIN = 'https://ocgbleague.com';
 export const OCGB_BAND_URL = 'https://www.band.us/band/63463772';
+export const OCGB_SCGA_URL = 'https://membership.scga.org/start/join/?cid=7121';
 
 export interface BandSharePayload {
   title: string;
