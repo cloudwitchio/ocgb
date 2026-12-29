@@ -32,7 +32,13 @@ import {
   type Member,
   type PostContentBlock,
 } from '../types/api';
-import { parseBandPasteText, parseEmbeddableVideo } from '../utils/bandShare';
+import {
+  dataUrlToImageFile,
+  parseBandPasteText,
+  parseEmbeddableVideo,
+  parseRichClipboardHtml,
+  type ClipboardRichBlock,
+} from '../utils/bandShare';
 import { RichPostContent } from './RichPostContent';
 
 export type ClubPostCategoryKey = 'club_news' | 'round_review' | 'tip' | 'gear_witb' | 'free';
@@ -127,6 +133,7 @@ const AutoGrowTextarea: React.FC<{
   onChange: (val: string) => void;
   onFocus: () => void;
   onPasteMedia: (files: File[]) => void;
+  onPasteRichHtml?: (html: string, plainText: string) => boolean;
   placeholder: string;
   minHeightPx?: number;
   className?: string;
@@ -137,6 +144,7 @@ const AutoGrowTextarea: React.FC<{
   onChange,
   onFocus,
   onPasteMedia,
+  onPasteRichHtml,
   placeholder,
   minHeightPx = 140,
   className,
@@ -164,6 +172,19 @@ const AutoGrowTextarea: React.FC<{
       onKeyDown={onKeyDown}
       onChange={(e) => onChange(e.target.value)}
       onPaste={(e) => {
+        const html = e.clipboardData?.getData('text/html') ?? '';
+        const plain = e.clipboardData?.getData('text/plain') ?? '';
+        if (
+          onPasteRichHtml &&
+          html &&
+          /(?:<img\b|<video\b|<iframe\b|background-image\s*:)/i.test(html)
+        ) {
+          const handled = onPasteRichHtml(html, plain);
+          if (handled) {
+            e.preventDefault();
+            return;
+          }
+        }
         const items = Array.from(e.clipboardData?.items ?? []);
         const mediaFiles = items
           .filter(
@@ -260,6 +281,9 @@ export const ClubPostComposer: React.FC<ClubPostComposerProps> = ({
   const [bandSourceUrl, setBandSourceUrl] = useState('');
   const [bandExtraVideoUrl, setBandExtraVideoUrl] = useState('');
   const [bandAttachedFiles, setBandAttachedFiles] = useState<File[]>([]);
+  const [bandRichBlocks, setBandRichBlocks] = useState<ClipboardRichBlock[]>([]);
+  const [bandExtractedImages, setBandExtractedImages] = useState<string[]>([]);
+  const [bandExtractedVideos, setBandExtractedVideos] = useState<string[]>([]);
 
   const textareaMapRef = useRef<Record<string, HTMLTextAreaElement | null>>({});
   const toolbarPhotoInputRef = useRef<HTMLInputElement | null>(null);
@@ -310,6 +334,9 @@ export const ClubPostComposer: React.FC<ClubPostComposerProps> = ({
     setBandSourceUrl('');
     setBandExtraVideoUrl('');
     setBandAttachedFiles([]);
+    setBandRichBlocks([]);
+    setBandExtractedImages([]);
+    setBandExtractedVideos([]);
 
     if (editingPost) {
       const cat =
@@ -550,13 +577,136 @@ export const ClubPostComposer: React.FC<ClubPostComposerProps> = ({
     setVideoModalOpen(false);
   };
 
+  const richBlockToEditorBlock = (blk: ClipboardRichBlock, idx: number): EditorBlock => {
+    if (blk.type === 'text') {
+      return { id: makeBlockId(), type: 'text', text: blk.text };
+    }
+    if (blk.type === 'image') {
+      if (blk.url.startsWith('data:image/')) {
+        const file = dataUrlToImageFile(blk.url, idx);
+        if (file) {
+          return {
+            id: makeBlockId(),
+            type: 'image',
+            file,
+            previewUrl: trackObjectUrl(file),
+            caption: '',
+          };
+        }
+      }
+      return {
+        id: makeBlockId(),
+        type: 'image',
+        existingUrl: blk.url,
+        previewUrl: blk.url,
+        caption: '',
+      };
+    }
+    return {
+      id: makeBlockId(),
+      type: 'video',
+      existingUrl: blk.url,
+      previewUrl: blk.url,
+      caption: '',
+    };
+  };
+
+  const handlePasteRichHtmlInBody = (blockIndex: number, html: string, plainText: string): boolean => {
+    const parsed = parseRichClipboardHtml(html, plainText);
+    if (parsed.imageUrls.length === 0 && parsed.videoUrls.length === 0) {
+      return false;
+    }
+
+    const mappedBlocks: EditorBlock[] = parsed.blocks.map((b, i) => richBlockToEditorBlock(b, i));
+    if (parsed.bandUrl) {
+      mappedBlocks.push({
+        id: makeBlockId(),
+        type: 'band_link',
+        url: parsed.bandUrl,
+        label: lang === 'kr' ? '네이버 BAND 원문 게시글 보기' : 'View Original Post on Naver BAND',
+      });
+    }
+    if (mappedBlocks.length === 0) return false;
+
+    const isFreshBlank =
+      blocks.length === 1 && blocks[0].type === 'text' && blocks[0].text.trim() === '';
+    if (isFreshBlank) {
+      if (!title.trim() && parsed.title) {
+        setTitle(parsed.title);
+      }
+      const next = [...mappedBlocks];
+      if (next[next.length - 1].type !== 'text') {
+        next.push({ id: makeBlockId(), type: 'text', text: '' });
+      }
+      setBlocks(next);
+      setFocusedBlockId(next[next.length - 1].id);
+      setDirty(true);
+      setErrorMsg('');
+      return true;
+    }
+
+    if (!title.trim() && parsed.title) {
+      setTitle(parsed.title);
+    }
+    insertMediaBlocksAfter(blockIndex, mappedBlocks, true);
+    return true;
+  };
+
   const parsedBandPreview = parseBandPasteText(bandRawText);
 
+  const handleBandModalPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const items = Array.from(e.clipboardData?.items ?? []);
+    const pastedFiles = items
+      .filter(
+        (item) =>
+          item.kind === 'file' &&
+          (item.type.startsWith('image/') || item.type.startsWith('video/')),
+      )
+      .map((item) => item.getAsFile())
+      .filter((f): f is File => Boolean(f));
+
+    if (pastedFiles.length > 0) {
+      setBandAttachedFiles((prev) => [...prev, ...pastedFiles]);
+    }
+
+    const html = e.clipboardData?.getData('text/html') ?? '';
+    const plain = e.clipboardData?.getData('text/plain') ?? '';
+    if (html && /(?:<img\b|<video\b|<iframe\b|background-image\s*:)/i.test(html)) {
+      const parsed = parseRichClipboardHtml(html, plain);
+      if (parsed.imageUrls.length > 0 || parsed.videoUrls.length > 0) {
+        setBandRichBlocks((prev) => (bandRawText.trim() ? [...prev, ...parsed.blocks] : parsed.blocks));
+        setBandExtractedImages((prev) => {
+          const base = bandRawText.trim() ? [...prev] : [];
+          parsed.imageUrls.forEach((u) => {
+            if (!base.includes(u)) base.push(u);
+          });
+          return base;
+        });
+        setBandExtractedVideos((prev) => {
+          const base = bandRawText.trim() ? [...prev] : [];
+          parsed.videoUrls.forEach((u) => {
+            if (!base.includes(u)) base.push(u);
+          });
+          return base;
+        });
+        if (parsed.bandUrl && !bandSourceUrl.trim()) {
+          setBandSourceUrl(parsed.bandUrl);
+        }
+      }
+    }
+  };
+
   const handleApplyBandImport = () => {
-    const effectiveTitle = parsedBandPreview.title || (bandAttachedFiles.length > 0 ? (lang === 'kr' ? 'BAND 공유 게시물' : 'Shared from BAND') : '');
+    const effectiveTitle =
+      parsedBandPreview.title ||
+      (bandAttachedFiles.length > 0 || bandExtractedImages.length > 0
+        ? lang === 'kr'
+          ? 'BAND 공유 게시물'
+          : 'Shared from BAND'
+        : '');
     const effectiveBody = parsedBandPreview.body;
     const effectiveBandUrl = bandSourceUrl.trim() || parsedBandPreview.bandUrl;
-    const allVideoUrls = [...parsedBandPreview.videoUrls];
+    const allVideoUrls = [...new Set([...parsedBandPreview.videoUrls, ...bandExtractedVideos])];
     if (bandExtraVideoUrl.trim()) {
       const normalized = /^https?:\/\//i.test(bandExtraVideoUrl.trim())
         ? bandExtraVideoUrl.trim()
@@ -569,7 +719,8 @@ export const ClubPostComposer: React.FC<ClubPostComposerProps> = ({
       !effectiveBody &&
       !effectiveBandUrl &&
       allVideoUrls.length === 0 &&
-      bandAttachedFiles.length === 0
+      bandAttachedFiles.length === 0 &&
+      bandExtractedImages.length === 0
     ) {
       setErrorMsg(
         lang === 'kr'
@@ -592,9 +743,25 @@ export const ClubPostComposer: React.FC<ClubPostComposerProps> = ({
     }
 
     const nextBlocks: EditorBlock[] = [];
-    if (effectiveBody) {
+    const allowedImages = new Set(bandExtractedImages);
+    const placedVideos = new Set<string>();
+
+    if (bandRichBlocks.length > 0 && (bandExtractedImages.length > 0 || bandExtractedVideos.length > 0)) {
+      bandRichBlocks.forEach((blk, idx) => {
+        if (blk.type === 'image') {
+          if (!allowedImages.has(blk.url)) return;
+          nextBlocks.push(richBlockToEditorBlock(blk, idx));
+        } else if (blk.type === 'video') {
+          placedVideos.add(blk.url);
+          nextBlocks.push(richBlockToEditorBlock(blk, idx));
+        } else if (blk.text.trim()) {
+          nextBlocks.push({ id: makeBlockId(), type: 'text', text: blk.text });
+        }
+      });
+    } else if (effectiveBody) {
       nextBlocks.push({ id: makeBlockId(), type: 'text', text: effectiveBody });
     }
+
     for (const file of bandAttachedFiles) {
       if (isDirectVideoFile(file)) {
         nextBlocks.push({
@@ -615,6 +782,7 @@ export const ClubPostComposer: React.FC<ClubPostComposerProps> = ({
       }
     }
     for (const vUrl of allVideoUrls) {
+      if (placedVideos.has(vUrl)) continue;
       nextBlocks.push({
         id: makeBlockId(),
         type: 'video',
@@ -638,9 +806,7 @@ export const ClubPostComposer: React.FC<ClubPostComposerProps> = ({
       nextBlocks.push({ id: makeBlockId(), type: 'text', text: '' });
     }
 
-    if (effectiveTitle && !title.trim()) {
-      setTitle(effectiveTitle);
-    } else if (effectiveTitle) {
+    if (effectiveTitle) {
       setTitle(effectiveTitle);
     }
     setBlocks(nextBlocks);
@@ -652,6 +818,9 @@ export const ClubPostComposer: React.FC<ClubPostComposerProps> = ({
     setBandSourceUrl('');
     setBandExtraVideoUrl('');
     setBandAttachedFiles([]);
+    setBandRichBlocks([]);
+    setBandExtractedImages([]);
+    setBandExtractedVideos([]);
   };
 
   const handleAddTextParagraph = (afterIndex?: number) => {
@@ -1176,6 +1345,9 @@ export const ClubPostComposer: React.FC<ClubPostComposerProps> = ({
                             }}
                             onFocus={() => setFocusedBlockId(blk.id)}
                             onPasteMedia={(files) => insertMediaFilesAfter(idx, files, true)}
+                            onPasteRichHtml={(html, plain) =>
+                              handlePasteRichHtmlInBody(idx, html, plain)
+                            }
                             minHeightPx={idx === 0 && blocks.length === 1 ? 260 : 96}
                             textareaRef={(el) => {
                               textareaMapRef.current[blk.id] = el;
@@ -1197,6 +1369,7 @@ export const ClubPostComposer: React.FC<ClubPostComposerProps> = ({
                             <img
                               src={blk.previewUrl}
                               alt={blk.caption || 'Inserted photo'}
+                              referrerPolicy="no-referrer"
                               className="w-full max-h-[480px] object-contain"
                             />
                             <div className="absolute top-3 right-3 flex items-center gap-1 bg-black/65 backdrop-blur-xs rounded-full p-1 text-white">
@@ -1700,42 +1873,97 @@ export const ClubPostComposer: React.FC<ClubPostComposerProps> = ({
             </div>
 
             <div className="p-6 space-y-5">
-              {/* Step 1: Paste BAND Text */}
+              {/* Step 1: Paste BAND Text + Auto-Extracted Photos */}
               <div>
                 <label className="block text-xs font-extrabold uppercase tracking-wider text-[#0c6b37] mb-1.5">
-                  {lang === 'kr' ? '1. BAND 글 복사해서 붙여넣기' : '1. Paste Copied BAND Post Text'}
+                  {lang === 'kr'
+                    ? '1. BAND 글 + 사진 드래그 복사 후 Ctrl+V 붙여넣기'
+                    : '1. Drag-Copy BAND Post (Text + Photos) & Paste Here'}
                 </label>
                 <textarea
                   rows={6}
                   value={bandRawText}
-                  onChange={(e) => setBandRawText(e.target.value)}
+                  onPaste={handleBandModalPaste}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setBandRawText(val);
+                    if (!val.trim()) {
+                      setBandRichBlocks([]);
+                      setBandExtractedImages([]);
+                      setBandExtractedVideos([]);
+                    }
+                  }}
                   placeholder={
                     lang === 'kr'
-                      ? 'BAND 앱/웹에서 게시글 본문을 복사해 여기에 Ctrl+V로 붙여넣으세요.\n• 첫 줄 → 자동으로 제목\n• band.us 링크 → 자동으로 BAND 원문 링크 버튼\n• YouTube/영상 링크 → 자동으로 동영상 플레이어 삽입!'
-                      : 'Copy & paste your BAND post here.\n• First line -> Title\n• band.us URL -> BAND Original Link card\n• YouTube/video URL -> Embedded Video Player'
+                      ? 'BAND 웹에서 글과 사진을 통째로 드래그해서 Ctrl+C → 여기에 Ctrl+V 하세요!\n• 글 중간 사진들 → 위치 순서 그대로 자동 추출\n• 첫 줄 → 자동으로 제목\n• band.us / YouTube 링크 → 자동 카드·플레이어 삽입'
+                      : 'Drag-select a BAND post (text + photos) and Ctrl+V here!\n• Inline photos -> Auto-extracted in exact order\n• First line -> Title\n• band.us / YouTube URL -> Auto card & video player'
                   }
                   className="w-full px-4 py-3 rounded-2xl bg-[#faf7f1] focus:bg-white border border-[#dfd5c1] focus:border-[#03c75a] focus:outline-none text-sm text-[#0e2847] leading-relaxed"
                 />
-                {(parsedBandPreview.title || parsedBandPreview.bandUrl || parsedBandPreview.videoUrls.length > 0) && (
-                  <div className="mt-2 px-3.5 py-2.5 rounded-xl bg-[#eefaf3] border border-[#b7e4c7] text-xs space-y-1 text-[#0c6b37]">
+                {(parsedBandPreview.title ||
+                  parsedBandPreview.bandUrl ||
+                  parsedBandPreview.videoUrls.length > 0 ||
+                  bandExtractedImages.length > 0 ||
+                  bandExtractedVideos.length > 0) && (
+                  <div className="mt-2 px-3.5 py-2.5 rounded-xl bg-[#eefaf3] border border-[#b7e4c7] text-xs space-y-1.5 text-[#0c6b37]">
                     {parsedBandPreview.title && (
                       <div className="truncate">
                         <strong>{lang === 'kr' ? '자동 추출 제목:' : 'Detected Title:'}</strong>{' '}
                         {parsedBandPreview.title}
                       </div>
                     )}
-                    {parsedBandPreview.bandUrl && (
+                    {bandExtractedImages.length > 0 && (
+                      <div className="space-y-2 pt-0.5">
+                        <div className="font-extrabold">
+                          {lang === 'kr'
+                            ? `사진 ${bandExtractedImages.length}장 자동 추출됨 (원치 않는 이미지는 X로 제외)`
+                            : `${bandExtractedImages.length} photo(s) auto-extracted (click X to exclude)`}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {bandExtractedImages.map((imgUrl, i) => (
+                            <div
+                              key={`${imgUrl}-${i}`}
+                              className="relative w-16 h-16 rounded-lg overflow-hidden border border-[#9fd8b5] bg-white shrink-0"
+                            >
+                              <img
+                                src={imgUrl}
+                                alt=""
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover"
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setBandExtractedImages((prev) =>
+                                    prev.filter((_, idx) => idx !== i),
+                                  )
+                                }
+                                aria-label="Remove extracted photo"
+                                className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/75 hover:bg-[#9b1c22] text-white flex items-center justify-center cursor-pointer"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {(parsedBandPreview.bandUrl || bandSourceUrl) && (
                       <div className="truncate flex items-center gap-1">
                         <ExternalLink className="w-3 h-3 shrink-0" />
                         <strong>BAND 링크 자동 감지됨</strong>
                       </div>
                     )}
-                    {parsedBandPreview.videoUrls.length > 0 && (
+                    {(parsedBandPreview.videoUrls.length > 0 || bandExtractedVideos.length > 0) && (
                       <div>
                         <strong>
                           {lang === 'kr'
-                            ? `동영상 링크 ${parsedBandPreview.videoUrls.length}개 자동 감지됨`
-                            : `${parsedBandPreview.videoUrls.length} video link(s) detected`}
+                            ? `동영상 링크 ${
+                                new Set([...parsedBandPreview.videoUrls, ...bandExtractedVideos]).size
+                              }개 자동 감지됨`
+                            : `${
+                                new Set([...parsedBandPreview.videoUrls, ...bandExtractedVideos]).size
+                              } video link(s) detected`}
                         </strong>
                       </div>
                     )}

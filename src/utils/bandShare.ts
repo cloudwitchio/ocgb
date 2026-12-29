@@ -213,3 +213,306 @@ export function parseBandPasteText(raw: string): ParsedBandImport {
 
   return { title, body, bandUrl, videoUrls };
 }
+
+export type ClipboardRichBlock =
+  | { type: 'text'; text: string }
+  | { type: 'image'; url: string; alt?: string }
+  | { type: 'video'; url: string };
+
+export interface ParsedRichClipboard {
+  title: string;
+  body: string;
+  bandUrl: string;
+  imageUrls: string[];
+  videoUrls: string[];
+  blocks: ClipboardRichBlock[];
+}
+
+const NOISE_IMAGE_RE =
+  /(?:\/static\/bandweb\/|favicon|\/emoji\/|\/emoticon|sticker|sprite|badge|icon[_-]|\/icons\/|blank\.gif|spacer\.gif|pixel\.gif|profile[_-]?img|avatar|type=(?:s|c\d{2}|f[1-6]\d|m[1-6]\d)(?:&|$))/i;
+
+function isLikelyContentImageUrl(url: string, el?: Element): boolean {
+  const trimmed = (url || '').trim();
+  if (!trimmed) return false;
+  if (trimmed.startsWith('data:image/svg')) return false;
+  if (!/^https?:\/\//i.test(trimmed) && !trimmed.startsWith('data:image/')) return false;
+  if (NOISE_IMAGE_RE.test(trimmed)) return false;
+
+  if (el) {
+    const alt = (el.getAttribute('alt') || '').toLowerCase();
+    const cls = (el.getAttribute('class') || '').toLowerCase();
+    if (/(?:emoji|emoticon|sticker|avatar|profile|badge|icon)/i.test(cls)) return false;
+    if (/^(?:profile|avatar|icon|logo|band)$/i.test(alt.trim())) return false;
+
+    const wAttr = parseInt(el.getAttribute('width') || '', 10);
+    const hAttr = parseInt(el.getAttribute('height') || '', 10);
+    if (!Number.isNaN(wAttr) && !Number.isNaN(hAttr) && wAttr <= 48 && hAttr <= 48) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function extractCssBgUrl(styleAttr: string): string | null {
+  if (!styleAttr || !styleAttr.includes('url(')) return null;
+  const match = styleAttr.match(/url\(\s*['"]?([^'")\s]+)['"]?\s*\)/i);
+  return match?.[1] ?? null;
+}
+
+const BLOCK_TAGS = new Set([
+  'P',
+  'DIV',
+  'SECTION',
+  'ARTICLE',
+  'LI',
+  'UL',
+  'OL',
+  'BLOCKQUOTE',
+  'H1',
+  'H2',
+  'H3',
+  'H4',
+  'H5',
+  'H6',
+  'TR',
+  'FIGURE',
+  'FIGCAPTION',
+  'PRE',
+]);
+
+/**
+ * Parses `clipboardData.getData('text/html')` (from Naver BAND web, blogs, KakaoTalk, etc.)
+ * preserving the EXACT interleaving order of paragraphs, images, and embedded videos,
+ * while filtering out UI sprites, tiny icons, and profile avatars.
+ */
+export function parseRichClipboardHtml(html: string, plainFallback = ''): ParsedRichClipboard {
+  const plainParsed = parseBandPasteText(plainFallback);
+  if (!html || typeof DOMParser === 'undefined') {
+    const fallbackBlocks: ClipboardRichBlock[] = [];
+    if (plainParsed.body) fallbackBlocks.push({ type: 'text', text: plainParsed.body });
+    plainParsed.videoUrls.forEach((url) => fallbackBlocks.push({ type: 'video', url }));
+    return {
+      title: plainParsed.title,
+      body: plainParsed.body,
+      bandUrl: plainParsed.bandUrl,
+      imageUrls: [],
+      videoUrls: plainParsed.videoUrls,
+      blocks: fallbackBlocks,
+    };
+  }
+
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const seenImages = new Set<string>();
+  const seenVideos = new Set<string>();
+  const imageUrls: string[] = [];
+  const videoUrls: string[] = [...plainParsed.videoUrls];
+  videoUrls.forEach((v) => seenVideos.add(v));
+
+  let bandUrl = plainParsed.bandUrl;
+  const rawBlocks: ClipboardRichBlock[] = [];
+  let textBuf = '';
+
+  const flushText = () => {
+    const cleaned = textBuf
+      .replace(/\u00a0/g, ' ')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    textBuf = '';
+    if (!cleaned) return;
+    const prev = rawBlocks[rawBlocks.length - 1];
+    if (prev && prev.type === 'text') {
+      prev.text = `${prev.text}\n\n${cleaned}`;
+    } else {
+      rawBlocks.push({ type: 'text', text: cleaned });
+    }
+  };
+
+  const pushImage = (url: string, alt?: string, el?: Element) => {
+    if (!isLikelyContentImageUrl(url, el)) return;
+    if (seenImages.has(url)) return;
+    seenImages.add(url);
+    imageUrls.push(url);
+    flushText();
+    rawBlocks.push({ type: 'image', url, alt: alt?.trim() || undefined });
+  };
+
+  const pushVideo = (url: string) => {
+    const clean = (url || '').trim();
+    if (!clean || !/^https?:\/\//i.test(clean)) return;
+    if (seenVideos.has(clean)) return;
+    seenVideos.add(clean);
+    videoUrls.push(clean);
+    flushText();
+    rawBlocks.push({ type: 'video', url: clean });
+  };
+
+  const walk = (node: Node) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      textBuf += node.textContent || '';
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return;
+
+    const el = node as Element;
+    const tag = el.tagName.toUpperCase();
+    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'SVG' || tag === 'BUTTON') {
+      return;
+    }
+
+    if (tag === 'BR') {
+      textBuf += '\n';
+      return;
+    }
+
+    if (tag === 'IMG') {
+      const src =
+        el.getAttribute('data-original') ||
+        el.getAttribute('data-src') ||
+        el.getAttribute('src') ||
+        '';
+      pushImage(src, el.getAttribute('alt') || undefined, el);
+      return;
+    }
+
+    if (tag === 'VIDEO') {
+      const directSrc = el.getAttribute('src');
+      const sourceSrc = el.querySelector('source')?.getAttribute('src');
+      const videoSrc = directSrc || sourceSrc || '';
+      const poster = el.getAttribute('poster') || '';
+      if (videoSrc && /^https?:\/\//i.test(videoSrc)) {
+        pushVideo(videoSrc);
+      } else if (poster) {
+        pushImage(poster, 'Video thumbnail', el);
+      }
+      return;
+    }
+
+    if (tag === 'IFRAME') {
+      const src = el.getAttribute('src') || '';
+      const target = parseEmbeddableVideo(src);
+      if (target.kind === 'youtube' || target.kind === 'vimeo') {
+        pushVideo(src);
+      }
+      return;
+    }
+
+    if (tag === 'A') {
+      const href = (el.getAttribute('href') || '').trim();
+      if (href && /^https?:\/\//i.test(href)) {
+        if (/band\.us/i.test(href) && !bandUrl) {
+          bandUrl = href;
+        } else {
+          const target = parseEmbeddableVideo(href);
+          if (target.kind === 'youtube' || target.kind === 'vimeo' || target.kind === 'direct') {
+            pushVideo(href);
+          }
+        }
+      }
+    }
+
+    // Some BAND collage tiles render photos via CSS background-image on div/span/a
+    const styleAttr = el.getAttribute('style') || '';
+    const bgUrl = extractCssBgUrl(styleAttr);
+    if (bgUrl) {
+      pushImage(bgUrl, undefined, el);
+    }
+
+    const isBlock = BLOCK_TAGS.has(tag);
+    if (isBlock && textBuf && !textBuf.endsWith('\n')) {
+      textBuf += '\n';
+    }
+
+    Array.from(el.childNodes).forEach(walk);
+
+    if (isBlock && textBuf && !textBuf.endsWith('\n')) {
+      textBuf += '\n';
+    }
+  };
+
+  walk(doc.body);
+  flushText();
+
+  // Derive title & clean body from the first text block (or plain fallback)
+  let title = plainParsed.title;
+  const finalBlocks: ClipboardRichBlock[] = [];
+  let extractedTitleFromFirstText = false;
+
+  for (const blk of rawBlocks) {
+    if (blk.type === 'text') {
+      // Remove raw duplicate bandUrl / videoUrl lines from text blocks
+      const cleanedLines = blk.text
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => {
+          if (!l) return true;
+          if (bandUrl && l === bandUrl) return false;
+          if (videoUrls.includes(l)) return false;
+          return true;
+        });
+
+      const joined = cleanedLines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      if (!joined) continue;
+
+      if (!extractedTitleFromFirstText) {
+        extractedTitleFromFirstText = true;
+        const parsedHead = parseBandPasteText(joined);
+        if (!title && parsedHead.title) title = parsedHead.title;
+        if (parsedHead.bandUrl && !bandUrl) bandUrl = parsedHead.bandUrl;
+        if (parsedHead.body) {
+          finalBlocks.push({ type: 'text', text: parsedHead.body });
+        }
+      } else {
+        finalBlocks.push({ type: 'text', text: joined });
+      }
+    } else {
+      finalBlocks.push(blk);
+    }
+  }
+
+  // Append any video URLs discovered only in plain text
+  const blockVideoUrls = new Set(
+    finalBlocks.filter((b): b is { type: 'video'; url: string } => b.type === 'video').map((b) => b.url),
+  );
+  for (const vu of videoUrls) {
+    if (!blockVideoUrls.has(vu)) {
+      finalBlocks.push({ type: 'video', url: vu });
+    }
+  }
+
+  const combinedBody = finalBlocks
+    .filter((b): b is { type: 'text'; text: string } => b.type === 'text')
+    .map((b) => b.text)
+    .join('\n\n')
+    .trim();
+
+  return {
+    title,
+    body: combinedBody || plainParsed.body,
+    bandUrl,
+    imageUrls,
+    videoUrls,
+    blocks: finalBlocks,
+  };
+}
+
+/**
+ * Converts an inline `data:image/...` URI (from pasted HTML) into a File object
+ * so it gets uploaded to Supabase Storage CDN on publish.
+ */
+export function dataUrlToImageFile(dataUrl: string, index = 0): File | null {
+  try {
+    const [header, b64] = dataUrl.split(',');
+    if (!header || !b64) return null;
+    const mimeMatch = header.match(/data:(image\/[a-zA-Z0-9.+-]+);base64/);
+    if (!mimeMatch) return null;
+    const mime = mimeMatch[1];
+    const ext = mime.split('/')[1]?.replace('jpeg', 'jpg') || 'jpg';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new File([bytes], `pasted-image-${Date.now()}-${index}.${ext}`, { type: mime });
+  } catch {
+    return null;
+  }
+}

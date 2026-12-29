@@ -32,9 +32,11 @@ import {
 } from '../types/api';
 import {
   copyShareText,
+  dataUrlToImageFile,
   openBandShare,
   parseBandPasteText,
   parseEmbeddableVideo,
+  parseRichClipboardHtml,
 } from '../utils/bandShare';
 
 interface GalleryPageProps {
@@ -84,6 +86,8 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
   const [bandUrl, setBandUrl] = useState('');
   const [showBandPaste, setShowBandPaste] = useState(false);
   const [bandPasteRaw, setBandPasteRaw] = useState('');
+  const [bandPastedImages, setBandPastedImages] = useState<string[]>([]);
+  const [bandPastedVideos, setBandPastedVideos] = useState<string[]>([]);
   const [videoUrlDraft, setVideoUrlDraft] = useState('');
   const [uploadAlbum, setUploadAlbum] = useState<'tournament' | 'free'>('tournament');
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -101,6 +105,8 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
     setBandUrl('');
     setShowBandPaste(withBandImport);
     setBandPasteRaw('');
+    setBandPastedImages([]);
+    setBandPastedVideos([]);
     setVideoUrlDraft('');
     setUploadAlbum('tournament');
     setSelectedFiles([]);
@@ -118,6 +124,8 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
     setBandUrl(photo.bandUrl ?? '');
     setShowBandPaste(false);
     setBandPasteRaw('');
+    setBandPastedImages([]);
+    setBandPastedVideos([]);
     setVideoUrlDraft('');
     setUploadAlbum(photo.album === 'tournament' ? 'tournament' : 'free');
     setSelectedFiles([]);
@@ -322,32 +330,100 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
     setUploadErr('');
   };
 
+  const handleGalleryBandPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const items = Array.from(e.clipboardData?.items ?? []);
+    const pastedFiles = items
+      .filter(
+        (item) =>
+          item.kind === 'file' &&
+          (item.type.startsWith('image/') || item.type.startsWith('video/')),
+      )
+      .map((item) => item.getAsFile())
+      .filter((f): f is File => Boolean(f));
+    if (pastedFiles.length > 0) {
+      addIncomingFiles(pastedFiles);
+    }
+
+    const html = e.clipboardData?.getData('text/html') ?? '';
+    const plain = e.clipboardData?.getData('text/plain') ?? '';
+    if (html && /(?:<img\b|<video\b|<iframe\b|background-image\s*:)/i.test(html)) {
+      const parsed = parseRichClipboardHtml(html, plain);
+      if (parsed.imageUrls.length > 0) {
+        setBandPastedImages((prev) => {
+          const next = bandPasteRaw.trim() ? [...prev] : [];
+          parsed.imageUrls.forEach((u) => {
+            if (!next.includes(u)) next.push(u);
+          });
+          return next;
+        });
+      }
+      if (parsed.videoUrls.length > 0) {
+        setBandPastedVideos((prev) => {
+          const next = bandPasteRaw.trim() ? [...prev] : [];
+          parsed.videoUrls.forEach((u) => {
+            if (!next.includes(u)) next.push(u);
+          });
+          return next;
+        });
+      }
+      if (parsed.bandUrl && !bandUrl.trim()) {
+        setBandUrl(parsed.bandUrl);
+      }
+    }
+  };
+
   const handleApplyBandPaste = () => {
     const parsed = parseBandPasteText(bandPasteRaw);
-    if (!parsed.title && !parsed.body && !parsed.bandUrl && parsed.videoUrls.length === 0) {
+    const mergedVideos = [...new Set([...parsed.videoUrls, ...bandPastedVideos])];
+    if (
+      !parsed.title &&
+      !parsed.body &&
+      !parsed.bandUrl &&
+      mergedVideos.length === 0 &&
+      bandPastedImages.length === 0
+    ) {
       setUploadErr(
         lang === 'kr'
-          ? 'BAND에서 복사한 글이나 링크를 붙여넣어 주세요.'
-          : 'Please paste copied BAND text or link first.',
+          ? 'BAND에서 복사한 글이나 사진, 링크를 붙여넣어 주세요.'
+          : 'Please paste copied BAND post text, photos, or link first.',
       );
       return;
     }
     if (parsed.title) setTitle(parsed.title);
     if (parsed.body) setCaption(parsed.body);
     if (parsed.bandUrl) setBandUrl(parsed.bandUrl);
-    if (parsed.videoUrls.length > 0) {
+
+    const dataFiles: File[] = [];
+    const remoteMediaUrls: string[] = [];
+    bandPastedImages.forEach((imgUrl, idx) => {
+      if (imgUrl.startsWith('data:image/')) {
+        const f = dataUrlToImageFile(imgUrl, idx);
+        if (f) dataFiles.push(f);
+      } else {
+        remoteMediaUrls.push(imgUrl);
+      }
+    });
+    mergedVideos.forEach((vu) => remoteMediaUrls.push(vu));
+
+    if (remoteMediaUrls.length > 0) {
       setKeptImages((prev) => {
         const merged = [...prev];
-        for (const vu of parsed.videoUrls) {
-          if (!merged.includes(vu) && merged.length + selectedFiles.length < MAX_UPLOAD_FILES) {
-            merged.push(vu);
+        for (const u of remoteMediaUrls) {
+          if (!merged.includes(u) && merged.length + selectedFiles.length < MAX_UPLOAD_FILES) {
+            merged.push(u);
           }
         }
         return merged;
       });
     }
+    if (dataFiles.length > 0) {
+      addIncomingFiles(dataFiles);
+    }
+
     setShowBandPaste(false);
     setBandPasteRaw('');
+    setBandPastedImages([]);
+    setBandPastedVideos([]);
     setUploadErr('');
   };
 
@@ -578,6 +654,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
       <img
         src={url}
         alt={altTitle}
+        referrerPolicy="no-referrer"
         className="w-full h-full max-h-[70vh] object-contain"
       />
     );
@@ -719,6 +796,7 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                       src={photo.imageUrl}
                       alt={lang === 'kr' ? photo.titleKr : photo.titleEn}
                       loading="lazy"
+                      referrerPolicy="no-referrer"
                       className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                   )}
@@ -888,7 +966,12 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                         {slideIsVideo ? (
                           <PlayCircle className="w-6 h-6 text-[#f5dda4]" />
                         ) : (
-                          <img src={mediaUrl} alt="" className="w-full h-full object-cover" />
+                          <img
+                            src={mediaUrl}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
                         )}
                       </button>
                     );
@@ -1155,25 +1238,75 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                   </div>
 
                   {showBandPaste && (
-                    <div className="space-y-2 pt-1">
+                    <div className="space-y-2.5 pt-1">
                       <textarea
                         rows={3}
                         value={bandPasteRaw}
-                        onChange={(e) => setBandPasteRaw(e.target.value)}
+                        onPaste={handleGalleryBandPaste}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setBandPasteRaw(val);
+                          if (!val.trim()) {
+                            setBandPastedImages([]);
+                            setBandPastedVideos([]);
+                          }
+                        }}
                         placeholder={
                           lang === 'kr'
-                            ? 'BAND에서 복사한 글/링크를 붙여넣으면 제목·설명·BAND 원문링크·영상링크가 자동 입력됩니다. 아래에서 저장한 사진·동영상도 함께 올려주세요!'
-                            : 'Paste copied BAND post text/link to auto-fill title, caption, BAND URL & video links...'
+                            ? 'BAND 웹에서 글과 사진을 드래그해서 Ctrl+C → 여기에 Ctrl+V 하세요! 사진·제목·설명·BAND 링크·영상 링크가 한 번에 추출됩니다.'
+                            : 'Drag-copy a BAND post (text + photos) and paste here to auto-extract photos, title, caption & links...'
                         }
                         className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#b7e4c7] text-xs text-[#0e2847] focus:outline-none focus:border-[#03c75a]"
                       />
+                      {bandPastedImages.length > 0 && (
+                        <div className="space-y-1.5">
+                          <div className="text-[11px] font-extrabold text-[#0c6b37]">
+                            {lang === 'kr'
+                              ? `사진 ${bandPastedImages.length}장 자동 추출됨 (X로 제외 가능)`
+                              : `${bandPastedImages.length} photo(s) auto-extracted`}
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {bandPastedImages.map((imgUrl, idx) => (
+                              <div
+                                key={`${imgUrl}-${idx}`}
+                                className="relative w-14 h-14 rounded-lg overflow-hidden border border-[#9fd8b5] bg-white shrink-0"
+                              >
+                                <img
+                                  src={imgUrl}
+                                  alt=""
+                                  referrerPolicy="no-referrer"
+                                  className="w-full h-full object-cover"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setBandPastedImages((prev) =>
+                                      prev.filter((_, i) => i !== idx),
+                                    )
+                                  }
+                                  aria-label="Remove extracted photo"
+                                  className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/75 hover:bg-[#9b1c22] text-white flex items-center justify-center cursor-pointer"
+                                >
+                                  <X className="w-2.5 h-2.5" />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                       <div className="flex justify-end">
                         <button
                           type="button"
                           onClick={handleApplyBandPaste}
                           className="px-4 py-1.5 rounded-lg bg-[#03c75a] hover:bg-[#02b150] text-white text-xs font-extrabold cursor-pointer"
                         >
-                          {lang === 'kr' ? '제목 · 설명 자동 채우기' : 'Auto-Fill Fields'}
+                          {bandPastedImages.length > 0
+                            ? lang === 'kr'
+                              ? `사진 ${bandPastedImages.length}장 + 내용 자동 채우기`
+                              : `Import ${bandPastedImages.length} Photo(s) & Fields`
+                            : lang === 'kr'
+                              ? '제목 · 설명 자동 채우기'
+                              : 'Auto-Fill Fields'}
                         </button>
                       </div>
                     </div>
@@ -1358,7 +1491,12 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                               </div>
                             )
                           ) : (
-                            <img src={url} alt="" className="w-full h-full object-contain" />
+                            <img
+                              src={url}
+                              alt=""
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-contain"
+                            />
                           )}
                           <button
                             type="button"
@@ -1416,7 +1554,12 @@ export const GalleryPage: React.FC<GalleryPageProps> = ({
                               className="w-full h-full object-contain bg-black"
                             />
                           ) : (
-                            <img src={url} alt="" className="w-full h-full object-contain" />
+                            <img
+                              src={url}
+                              alt=""
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-contain"
+                            />
                           )}
                           <button
                             type="button"

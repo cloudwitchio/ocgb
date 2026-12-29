@@ -981,6 +981,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                           src={photo.imageUrl}
                           alt={lang === 'kr' ? photo.titleKr : photo.titleEn}
                           loading="lazy"
+                          referrerPolicy="no-referrer"
                           onError={(e) => {
                             e.currentTarget.style.opacity = '0.2';
                           }}

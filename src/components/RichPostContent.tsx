@@ -128,6 +128,7 @@ export const RichPostContent: React.FC<RichPostContentProps> = ({
           src={url}
           alt={altText}
           loading="lazy"
+          referrerPolicy="no-referrer"
           onError={() => markFailed(url)}
           className={`w-full ${maxHClass} object-contain transition-transform duration-300 ${
             onImageClick ? 'group-hover:scale-[1.01]' : ''
