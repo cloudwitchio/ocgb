@@ -454,6 +454,7 @@ export function seedDatabase() {
       'upcoming', '/assets/pelican-hill-card.jpg', '10:40 AM Tee Times', '$139',
       null, null, null, null, null,
       JSON.stringify([
+        'Sign-up announcement will be posted on BAND on January 1 between 5:00 PM – 6:00 PM.',
         '2027 OCGB Season Opening Tournament at Fred Couples’ signature Talega Golf Club in San Clemente.',
         'First tee time starts promptly at 10:40 AM — please check in by 10:00 AM.',
         'Full 4-team Guardian Cup kickoff with Team & Individual points on the line.',
@@ -913,7 +914,7 @@ export function seedDatabase() {
     [
       'post-notice-1', 'notice',
       '[공지] 2027 시즌 개막전 Talega Golf Club 안내 (1/16 토 오전 10:40)',
-      '안녕하세요, OCGB(OC골프방) 2027 시즌 운영진입니다.\n\n드디어 2027 시즌 첫 대회가 2027년 1월 16일(토) 오전 10시 40분 Talega Golf Club (San Clemente)에서 열립니다.\n\n• 체크인 & 워밍업: 오전 10:00\n• 첫 티오프: 오전 10:40 정각\n• 그린피: $139\n• 드레스 코드: 각 팀 공식 로고 폴로셔츠 권장\n• 2027 시즌 후원해 주신 Jay Kim, Kiho Choi, Steve Yang, Heeyoung Na 회원님께 진심으로 감사드립니다!\n\nSchedule 탭에서 RSVP를 꼭 체크해 주시기 바랍니다!',
+      '안녕하세요, OCGB(OC골프방) 2027 시즌 운영진입니다.\n\n드디어 2027 시즌 첫 대회가 2027년 1월 16일(토) 오전 10시 40분 Talega Golf Club (San Clemente)에서 열립니다.\n\n• Sign-up Notice: Sign-up announcement will be posted on BAND on January 1 between 5:00 PM – 6:00 PM.\n• 체크인 & 워밍업: 오전 10:00\n• 첫 티오프: 오전 10:40 정각\n• 그린피: $139\n• 드레스 코드: 각 팀 공식 로고 폴로셔츠 권장\n• 2027 시즌 후원해 주신 Jay Kim, Kiho Choi, Steve Yang, Heeyoung Na 회원님께 진심으로 감사드립니다!\n\nSchedule 탭에서 RSVP를 꼭 체크해 주시기 바랍니다!',
       'ilam-park', 'Ilam Park', 'black-tortoises', null, null, '/assets/pelican-hill-card.jpg', 1, 0, 84, '2027-01-05T15:00:00.000Z',
     ],
   ];

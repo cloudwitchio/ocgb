@@ -36,6 +36,7 @@ import {
 } from './KoreanAccents';
 import { RESULTS_2026 } from '../data/results2026';
 import { assetUrl } from '../utils/assetUrl';
+import { OCGB_BAND_URL } from '../utils/bandShare';
 
 interface HomePageProps {
   lang: Lang;
@@ -565,6 +566,20 @@ export const HomePage: React.FC<HomePageProps> = ({
                   </div>
                 </div>
               </div>
+
+              {upcomingTournament.id === 't1-talega' && (
+                <a
+                  href={OCGB_BAND_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-[#eefaf3] hover:bg-[#e1f5e9] border-t border-[#cbe9d6] px-3.5 py-2 flex items-center justify-between gap-2 text-[11px] font-bold text-[#0c6b37] transition-colors"
+                >
+                  <span className="truncate">
+                    Sign-up announcement will be posted on BAND on Jan 1 (5–6 PM).
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#03c75a]" />
+                </a>
+              )}
 
               <div className="bg-[#fbf8f1] border-t border-[#e3dac9] px-3 py-2.5 flex items-center justify-between gap-2">
                 <div className="grid grid-cols-3 gap-2 flex-1 text-[9.5px] leading-[1.2] font-semibold text-[#233a56] whitespace-pre-line">

@@ -20,6 +20,7 @@ import {
   type ScoreRow2026,
   type TeamPairScore2026,
 } from '../data/results2026';
+import { OCGB_BAND_URL } from '../utils/bandShare';
 
 interface SchedulePageProps {
   lang: Lang;
@@ -153,6 +154,18 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                         : t.teeTime}
                     </span>
                   </div>
+
+                  {t.id === 't1-talega' && (
+                    <a
+                      href={OCGB_BAND_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#eefaf3] hover:bg-[#dff4e7] border border-[#b7e4c7] text-xs font-extrabold text-[#0c6b37] transition-colors"
+                    >
+                      <span className="inline-block w-2 h-2 rounded-full bg-[#03c75a] shrink-0" />
+                      <span>Sign-up announcement will be posted on BAND on January 1 between 5:00 PM – 6:00 PM.</span>
+                    </a>
+                  )}
 
                   {isCompleted && champTeam && t.individualChampion && (
                     <div className="mt-3 flex flex-wrap items-center gap-4 text-xs bg-[#faf6ee] border border-[#e6decb] rounded-md px-3 py-2">
