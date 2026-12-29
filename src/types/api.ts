@@ -506,6 +506,37 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
   return data as T;
 }
 
+const ROSTER_NAME_ALIASES: Record<string, string> = {
+  'heeyoung na': 'hee-na',
+  'john hong': 'won-pyo-hong',
+  'jinho choi': 'jimmy-choi',
+  'ilam daniel park': 'ilam-park',
+  'daniel park': 'ilam-park',
+};
+
+function findRosterMemberByNameOrAlias(members: Member[], rawName: string): Member | undefined {
+  const clean = (rawName || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!clean) return undefined;
+
+  const aliasId = ROSTER_NAME_ALIASES[clean];
+  if (aliasId) {
+    const byAlias = members.find((m) => m.id === aliasId);
+    if (byAlias) return byAlias;
+  }
+
+  const exact = members.find(
+    (m) => !m.id.startsWith('sb-') && m.name.trim().toLowerCase() === clean,
+  );
+  if (exact) return exact;
+
+  // Also match parenthetical English alias inside koreanName, e.g. "홍원표 (John Hong)"
+  return members.find((m) => {
+    if (m.id.startsWith('sb-') || !m.koreanName) return false;
+    const paren = m.koreanName.match(/\(([^)]+)\)/);
+    return paren ? paren[1].trim().toLowerCase() === clean : false;
+  });
+}
+
 function resolveSupabaseMember(authUser: SupabaseUser, store: StaticBundle): Member {
   const meta = (authUser.user_metadata ?? {}) as Record<string, unknown>;
   const linkedId = typeof meta.member_id === 'string' ? meta.member_id : '';
@@ -514,12 +545,15 @@ function resolveSupabaseMember(authUser: SupabaseUser, store: StaticBundle): Mem
 
   let base =
     (linkedId ? store.members.find((m) => m.id === linkedId) : undefined) ??
-    store.members.find((m) => m.email.toLowerCase() === email);
+    store.members.find((m) => m.email.toLowerCase() === email) ??
+    findRosterMemberByNameOrAlias(store.members, metaName);
 
   const metaWitb = (meta.witb ?? null) as Partial<MemberWitb> | null;
   const metaPhoto = typeof meta.profile_photo === 'string' && meta.profile_photo ? meta.profile_photo : '';
   const metaHandicap =
     typeof meta.handicap === 'number' && Number.isFinite(meta.handicap) ? meta.handicap : undefined;
+  const isUnlinkedDefaultMeta =
+    !linkedId && (!meta.team_id || String(meta.team_id) === '') && metaHandicap === 12;
 
   const metaGhinNum = typeof meta.ghin_number === 'string' && meta.ghin_number ? meta.ghin_number : '';
   const metaGhinExp =
@@ -538,7 +572,7 @@ function resolveSupabaseMember(authUser: SupabaseUser, store: StaticBundle): Mem
       : metaPhoto && (!baseIsCustomPhoto || metaPhoto.startsWith('http'))
         ? metaPhoto
         : base.profilePhoto;
-    const nextHcp = metaHandicap ?? base.handicap;
+    const nextHcp = isUnlinkedDefaultMeta ? base.handicap : (metaHandicap ?? base.handicap);
     const nextGhinNum = metaGhinNum || base.ghin.number;
     const nextGhinExp = metaGhinExp || base.ghin.expireDate;
     return normalizeMember({
@@ -888,19 +922,29 @@ async function saveCloudGalleryPhotoRow(
 }
 
 function applyCloudProfileToMember(base: Member, p: CloudProfileRow): Member {
+  // Guard against unlinked sign-ups that submitted the hidden 12.0 default handicap
+  // without picking their roster profile — never clobber canonical roster handicap with 12.0.
+  const isUnlinkedDefault =
+    !p.member_id &&
+    (!p.team_id || p.team_id.trim() === '') &&
+    Number(p.handicap) === 12;
+
   const nextHcp =
-    typeof p.handicap === 'number' && Number.isFinite(p.handicap)
+    !isUnlinkedDefault && typeof p.handicap === 'number' && Number.isFinite(p.handicap)
       ? Number(p.handicap)
       : base.handicap;
   const nextGhinNum = p.ghin_number?.trim() ? p.ghin_number.trim() : base.ghin.number;
   const nextGhinIdx =
-    p.ghin_index !== null && p.ghin_index !== undefined && Number.isFinite(Number(p.ghin_index))
+    !isUnlinkedDefault &&
+    p.ghin_index !== null &&
+    p.ghin_index !== undefined &&
+    Number.isFinite(Number(p.ghin_index))
       ? Number(p.ghin_index)
       : nextHcp;
   const nextExp = p.ghin_expire_date?.trim() ? p.ghin_expire_date.trim() : base.ghin.expireDate;
   return normalizeMember({
     ...base,
-    name: p.full_name?.trim() || base.name,
+    name: isUnlinkedDefault ? base.name : (p.full_name?.trim() || base.name),
     email: p.email || base.email,
     handicap: nextHcp,
     profilePhoto: p.profile_photo_url?.trim() || base.profilePhoto,
@@ -951,12 +995,18 @@ async function mergeCloudProfiles(baseMembers: Member[]): Promise<Member[]> {
     if (!error && Array.isArray(data)) {
       const rows = data as CloudProfileRow[];
       for (const p of rows) {
-        const idx = list.findIndex(
+        let idx = list.findIndex(
           (m) =>
             (p.member_id && m.id === p.member_id) ||
             (p.email && m.email.toLowerCase() === p.email.toLowerCase()) ||
             (p.full_name && m.name.toLowerCase() === p.full_name.toLowerCase()),
         );
+        if (idx === -1 && p.full_name) {
+          const matchedAlias = findRosterMemberByNameOrAlias(list, p.full_name);
+          if (matchedAlias) {
+            idx = list.findIndex((m) => m.id === matchedAlias.id);
+          }
+        }
         if (idx !== -1) {
           list[idx] = applyCloudProfileToMember(list[idx], p);
         } else {
@@ -1076,13 +1126,18 @@ export const api = {
     const claimed = new Set<string>(Object.keys(loadClaimedMembers()));
     if (isSupabaseConfigured) {
       try {
+        const store = await loadStaticStore();
         const { data, error } = await supabase
           .from('ocgb_profiles')
-          .select('member_id')
-          .not('member_id', 'is', null);
+          .select('member_id, full_name');
         if (!error && Array.isArray(data)) {
-          for (const row of data as { member_id: string | null }[]) {
-            if (row.member_id) claimed.add(row.member_id);
+          for (const row of data as { member_id: string | null; full_name?: string | null }[]) {
+            if (row.member_id) {
+              claimed.add(row.member_id);
+            } else if (row.full_name) {
+              const matched = findRosterMemberByNameOrAlias(store.members, row.full_name);
+              if (matched) claimed.add(matched.id);
+            }
           }
         }
       } catch {
@@ -1205,7 +1260,25 @@ export const api = {
     if (isSupabaseConfigured) {
       const cleanEmail = payload.email.trim().toLowerCase();
       const cleanName = payload.name.trim();
-      const linkedId = payload.linkedMemberId?.trim() || '';
+      let linkedId = payload.linkedMemberId?.trim() || '';
+      let effectiveTeamId: TeamId | null = payload.teamId;
+      let effectiveHandicap = Number.isFinite(payload.handicap) ? payload.handicap : 12.0;
+
+      // Auto-link to canonical OCGB roster member if user typed their name without picking from dropdown
+      if (!linkedId && cleanName) {
+        const autoMatched = findRosterMemberByNameOrAlias(store.members, cleanName);
+        if (autoMatched) {
+          linkedId = autoMatched.id;
+        }
+      }
+
+      if (linkedId) {
+        const rosterMatch = store.members.find((m) => m.id === linkedId);
+        if (rosterMatch) {
+          effectiveTeamId = rosterMatch.teamId;
+          effectiveHandicap = rosterMatch.handicap;
+        }
+      }
 
       // Prevent duplicate accounts from claiming an already-registered OCGB roster profile
       if (linkedId) {
@@ -1238,8 +1311,8 @@ export const api = {
           data: {
             full_name: cleanName,
             member_id: linkedId,
-            team_id: payload.teamId ?? '',
-            handicap: payload.handicap,
+            team_id: effectiveTeamId ?? '',
+            handicap: effectiveHandicap,
             role: 'member',
           },
         },

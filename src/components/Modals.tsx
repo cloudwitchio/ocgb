@@ -302,6 +302,25 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
   };
 
+  const handleNameChange = (val: string) => {
+    setName(val);
+    if (!linkedMemberId) {
+      const clean = val.trim().toLowerCase().replace(/\s+/g, ' ');
+      if (clean.length >= 3) {
+        const matched = sortedRoster.find((m) => {
+          if (m.name.trim().toLowerCase() === clean) return true;
+          const paren = m.koreanName?.match(/\(([^)]+)\)/);
+          return paren ? paren[1].trim().toLowerCase() === clean : false;
+        });
+        if (matched) {
+          setLinkedMemberId(matched.id);
+          setTeamId(matched.teamId);
+          setHandicap(matched.handicap.toFixed(1));
+        }
+      }
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -330,13 +349,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               : 'Password must be at least 6 characters.',
           );
         }
+        const parsedHcp = Number(handicap);
         const res = await api.register({
           name,
           koreanName: name,
           email,
           password,
           teamId,
-          handicap: Number(handicap) || 14.0,
+          handicap: Number.isFinite(parsedHcp) ? parsedHcp : 12.0,
           linkedMemberId: linkedMemberId || undefined,
         });
         if (res.authenticated && res.user) {
@@ -440,21 +460,21 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           {mode === 'register' && (
             <>
               {sortedRoster.length > 0 && (
-                <div>
-                  <label className="block text-xs font-bold uppercase text-[#334b66] mb-1">
+                <div className="p-3 rounded-xl bg-[#f3ede0] border border-[#d6ccb9] space-y-1.5">
+                  <label className="block text-xs font-extrabold text-[#0e2847]">
                     {lang === 'kr'
-                      ? '기존 OCGB 48명 정회원 프로필 연결 (선택)'
-                      : 'Link Existing OCGB Roster Profile (Optional)'}
+                      ? '1. OCGB 정회원 명단에서 본인 이름 선택 (팀 · 핸디캡 자동 연결)'
+                      : '1. Select Your OCGB Roster Profile (Auto-Links Team & HCP)'}
                   </label>
                   <select
                     value={linkedMemberId}
                     onChange={(e) => handleSelectRosterMember(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-[#fffdf7] border border-[#c9bda6] text-sm font-semibold text-[#0e2847]"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-white border border-[#b9ab90] text-sm font-bold text-[#0e2847]"
                   >
                     <option value="">
                       {lang === 'kr'
-                        ? '— 신규 회원 직접 입력 —'
-                        : '— New Member (Enter Manually) —'}
+                        ? '— 정회원 명단에 없는 신규 회원만 직접 입력 —'
+                        : '— New Member Only (Not on 48-Member Roster) —'}
                     </option>
                     {sortedRoster.map((m) => (
                       <option key={m.id} value={m.id}>
@@ -462,6 +482,16 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                       </option>
                     ))}
                   </select>
+                  {linkedMemberId && (
+                    <p className="text-[11px] font-bold text-emerald-700 flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                      <span>
+                        {lang === 'kr'
+                          ? `${name} 정회원 프로필(HCP ${handicap})과 자동 연결됩니다.`
+                          : `Linked to ${name}'s roster profile (HCP ${handicap}).`}
+                      </span>
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -475,7 +505,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     type="text"
                     required
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => handleNameChange(e.target.value)}
                     placeholder="e.g. Paul Kim"
                     className="w-full min-h-[44px] pl-9 pr-3 py-2 rounded-lg bg-white border border-[#d6ccb9] text-sm text-[#0e2847]"
                   />
