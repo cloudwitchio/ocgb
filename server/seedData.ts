@@ -238,7 +238,7 @@ const OFFICIAL_48_ROSTER: OfficialRosterMember[] = [
   // ============ TEAM D: BLACK TORTOISES (현무) — Captain Ilam Park + 11 Members ============
   { name: 'Ilam Park', koreanName: '박일암', teamId: 'black-tortoises', handicap: 8.1, isCaptain: true, isAdmin: true, rosterType: 'Counting' },
   { name: 'Paul Kim', koreanName: '김폴', teamId: 'black-tortoises', handicap: 2.8, isAdmin: true, rosterType: 'Counting' },
-  { name: 'JJ Kang', koreanName: '강제이제이', teamId: 'black-tortoises', handicap: 3.1, rosterType: 'Counting' },
+  { name: 'Dustin Yongwoo Lee', koreanName: '이용우', teamId: 'black-tortoises', handicap: 5.8, rosterType: 'Counting' },
   { name: 'Sungjin Song', koreanName: '송성진', teamId: 'black-tortoises', handicap: 6.9, rosterType: 'Counting' },
   { name: 'Philip Ahn', koreanName: '안필립', teamId: 'black-tortoises', handicap: 7.5, rosterType: 'Counting' },
   { name: 'Sang Won Lee', koreanName: '이상원', teamId: 'black-tortoises', handicap: 8.5, rosterType: 'Counting' },
@@ -300,8 +300,8 @@ export function seedDatabase() {
       'Team D · Guardian of the North', 'D팀 · 북방의 수호신', 'Water & Winter Stillness', '수(水) · 겨울의 고요',
       4, 0, 0, 0, 0, '(0 - 0)', null, 'Ilam Park', 'Tijeras Creek Golf Club',
       'Unshakable patience, ironclad short game.', '흔들리지 않는 인내, 철벽 같은 쇼트게임.',
-      'Team D — Led by Captain Ilam Park, the Black Tortoises boast balanced firepower with Paul Kim and JJ Kang anchoring the top for the 2027 Season.',
-      'D팀(현무) — Ilam Park 캡틴과 Paul Kim, JJ Kang 등 균형 잡힌 전력을 자랑하는 블랙 토터스가 2027 시즌에 도전합니다.',
+      'Team D — Led by Captain Ilam Park, the Black Tortoises boast balanced firepower with Paul Kim and Dustin Yongwoo Lee anchoring the top for the 2027 Season.',
+      'D팀(현무) — Ilam Park 캡틴과 Paul Kim, Dustin Yongwoo Lee 등 균형 잡힌 전력을 자랑하는 블랙 토터스가 2027 시즌에 도전합니다.',
       '/assets/emblem-black-tortoise.png', '#1d2833', '#4c5763', '#1d2731', '#f0f2f4', '#cdd3d9',
     ],
   ];
@@ -564,7 +564,6 @@ export function seedDatabase() {
     'patrick-kim',
     'sukjoo-hong',
     'paul-kim',
-    'jj-kang',
     'albert-kim',
   ].forEach((mId) => insertRsvp.run('t1-talega', mId, 'Confirmed for 10:40 AM Talega Season Opener'));
 
