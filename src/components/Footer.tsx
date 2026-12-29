@@ -76,21 +76,21 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
               </button>
             ))}
             <a
-              href={OCGB_BAND_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#03c75a]/20 border border-[#03c75a]/50 text-[#5ee699] hover:bg-[#03c75a] hover:text-white transition-colors font-extrabold"
-            >
-              <span>OCGB BAND</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-            <a
               href={OCGB_SCGA_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#e2c685]/15 border border-[#e2c685]/45 text-[#e2c685] hover:bg-[#e2c685] hover:text-[#061529] transition-colors font-extrabold"
             >
               <span>{lang === 'kr' ? 'SCGA 가입' : 'Join SCGA'}</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href={OCGB_BAND_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#03c75a]/20 border border-[#03c75a]/50 text-[#5ee699] hover:bg-[#03c75a] hover:text-white transition-colors font-extrabold"
+            >
+              <span>OCGB BAND</span>
               <ExternalLink className="w-3 h-3" />
             </a>
           </div>
