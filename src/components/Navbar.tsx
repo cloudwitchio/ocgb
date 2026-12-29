@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ExternalLink,
   Globe,
   Home,
   LogOut,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react';
 import { TRANSLATIONS, type Lang } from '../i18n/translations';
 import type { Member, NavTab } from '../types/api';
+import { OCGB_BAND_URL } from '../utils/bandShare';
 import { KoreanSealStamp } from './KoreanAccents';
 import { assetUrl } from '../utils/assetUrl';
 
@@ -115,8 +117,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </nav>
 
-          {/* Right Utility Controls: EN/한, A/A+ (Senior Friendly), Member Auth */}
+          {/* Right Utility Controls: BAND, EN/한, A/A+ (Senior Friendly), Member Auth */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {/* Official OCGB Naver BAND Shortcut */}
+            <a
+              href={OCGB_BAND_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={lang === 'kr' ? 'OCGB 공식 네이버 밴드 열기' : 'Open Official OCGB Naver BAND'}
+              className="hidden sm:inline-flex h-9 px-2.5 rounded-md bg-[#03c75a] hover:bg-[#02b150] text-white text-xs font-extrabold items-center gap-1 shadow-2xs transition-colors whitespace-nowrap"
+            >
+              <span>BAND</span>
+              <ExternalLink className="w-3 h-3 opacity-90" />
+            </a>
+
             {/* Senior-Friendly Large Text Toggle */}
             <button
               type="button"
@@ -214,6 +228,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </button>
                 );
               })}
+            </div>
+
+            <div className="mt-3">
+              <a
+                href={OCGB_BAND_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="w-full min-h-[46px] px-4 py-2.5 rounded-lg bg-[#03c75a] hover:bg-[#02b150] text-white text-sm font-extrabold flex items-center justify-center gap-2 shadow-xs transition-colors"
+              >
+                <span>{lang === 'kr' ? 'OCGB 공식 네이버 BAND 바로가기' : 'Open Official OCGB Naver BAND'}</span>
+                <ExternalLink className="w-4 h-4" />
+              </a>
             </div>
 
             {currentUser && (

@@ -1,4 +1,5 @@
 const SITE_ORIGIN = 'https://ocgbleague.com';
+export const OCGB_BAND_URL = 'https://www.band.us/band/63463772';
 
 export interface BandSharePayload {
   title: string;

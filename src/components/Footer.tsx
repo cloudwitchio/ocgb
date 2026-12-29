@@ -1,6 +1,8 @@
 import React from 'react';
+import { ExternalLink } from 'lucide-react';
 import { TRANSLATIONS, type Lang } from '../i18n/translations';
 import type { NavTab } from '../types/api';
+import { OCGB_BAND_URL } from '../utils/bandShare';
 import { FooterWaveBand, KoreanSealStamp } from './KoreanAccents';
 import { assetUrl } from '../utils/assetUrl';
 
@@ -73,6 +75,15 @@ export const Footer: React.FC<FooterProps> = ({ lang, onNavigate }) => {
                 {tr.nav[tab]}
               </button>
             ))}
+            <a
+              href={OCGB_BAND_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#03c75a]/20 border border-[#03c75a]/50 text-[#5ee699] hover:bg-[#03c75a] hover:text-white transition-colors font-extrabold"
+            >
+              <span>OCGB BAND</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
           </div>
         </div>
 

@@ -44,7 +44,7 @@ import {
 import { ClubPostComposer, type ClubPostCategoryKey } from './ClubPostComposer';
 import { GalleryPage } from './GalleryPage';
 import { RichPostContent } from './RichPostContent';
-import { copyShareText, openBandShare } from '../utils/bandShare';
+import { copyShareText, OCGB_BAND_URL, openBandShare } from '../utils/bandShare';
 
 export type BoardHubSection = 'club' | 'gallery' | 'news' | 'leaderboard';
 
@@ -550,6 +550,15 @@ export const BoardPage: React.FC<BoardPageProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href={OCGB_BAND_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#03c75a] hover:bg-[#02b150] text-white text-xs sm:text-sm font-extrabold shadow-xs transition-colors"
+          >
+            <span>{lang === 'kr' ? 'OCGB BAND 바로가기' : 'OCGB BAND'}</span>
+            <ExternalLink className="w-4 h-4" />
+          </a>
           {hubTab === 'golf_news' && (
             <button
               type="button"
