@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer';
 import { BoardPage, type BoardHubSection } from './components/BoardPage';
 import { DonationMarquee } from './components/DonationMarquee';
 import { Footer } from './components/Footer';
@@ -585,6 +586,9 @@ export const App: React.FC = () => {
         onClose={() => setLoginOpen(false)}
         onAuthenticated={handleAuthenticated}
       />
+
+      {/* Floating Persistent OCGB Theme Song Background Music Player */}
+      <BackgroundMusicPlayer lang={lang} />
 
       {/* Floating Toast Feedback */}
       {toast && (
