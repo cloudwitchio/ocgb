@@ -218,18 +218,26 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-xs text-[#f5dda4] text-[11px] font-extrabold">
                 <Users className="w-3.5 h-3.5" />
                 <span>
-                  {lang === 'kr'
-                    ? `확정 ${totalCount}명 · ${TALEGA_OPENER_META.totalGroups}조 (4인 1조)`
-                    : `${totalCount} Confirmed · ${TALEGA_OPENER_META.totalGroups} Foursomes`}
+                  {lang === 'kr' ? `확정 ${totalCount}명` : `${totalCount} Players Confirmed`}
                 </span>
               </span>
-              <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-300/35 text-emerald-100 text-[11px] font-bold">
-                <Crown className="w-3 h-3 text-[#f5dda4]" />
-                <span>{lang === 'kr' ? '4팀 캡틴 전원 출격' : 'All 4 Captains In'}</span>
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-300/35 text-emerald-100 text-[11px] font-bold">
+                <Trophy className="w-3 h-3 text-[#f5dda4]" />
+                <span>{TALEGA_OPENER_META.scoringRuleShortEn}</span>
               </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={TALEGA_OPENER_META.venmoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#008CFF] hover:bg-[#0074d9] text-white text-xs font-extrabold shadow-sm transition-colors"
+              >
+                <DollarSign className="w-3.5 h-3.5" />
+                <span>{lang === 'kr' ? 'Venmo $139 송금' : 'Pay $139 via Venmo'}</span>
+                <ExternalLink className="w-3 h-3 opacity-85" />
+              </a>
               <a
                 href={TALEGA_OPENER_META.googleMapsUrl}
                 target="_blank"
@@ -298,15 +306,26 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
                 {TALEGA_OPENER_META.checkInTime} / {TALEGA_OPENER_META.firstTeeTime}
               </div>
             </div>
-            <div className="rounded-xl bg-white/10 backdrop-blur-xs border border-white/15 px-3.5 py-2.5">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#f5dda4]">
-                <DollarSign className="w-3.5 h-3.5" />
-                <span>{lang === 'kr' ? '그린피' : 'Green Fee'}</span>
+            <a
+              href={TALEGA_OPENER_META.venmoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-xl bg-[#008CFF]/25 hover:bg-[#008CFF]/40 backdrop-blur-xs border border-[#7cc4ff]/45 px-3.5 py-2.5 transition-colors block group"
+            >
+              <div className="flex items-center justify-between gap-1 text-[10px] font-bold uppercase tracking-wider text-[#bfe3ff]">
+                <span className="inline-flex items-center gap-1">
+                  <DollarSign className="w-3.5 h-3.5" />
+                  <span>{lang === 'kr' ? '그린피 · VENMO 송금' : 'Green Fee · Venmo'}</span>
+                </span>
+                <ExternalLink className="w-3 h-3 opacity-80 group-hover:translate-x-0.5 transition-transform" />
               </div>
               <div className="mt-1 text-xs sm:text-sm font-extrabold text-white">
-                {TALEGA_OPENER_META.greenFee}
+                {TALEGA_OPENER_META.greenFee}{' '}
+                <span className="text-[11px] font-bold text-[#d7eeff] underline underline-offset-2">
+                  {lang === 'kr' ? '여기로 보내기' : 'Send via Venmo'}
+                </span>
               </div>
-            </div>
+            </a>
             <div className="rounded-xl bg-white/10 backdrop-blur-xs border border-white/15 px-3.5 py-2.5">
               <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#f5dda4]">
                 <Flag className="w-3.5 h-3.5" />
@@ -340,24 +359,24 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {/* Card 1: Confirmed Field & 7 Groups */}
+          {/* Card 1: Confirmed Field & Team Scoring Rule */}
           <div className="rounded-xl bg-white border border-[#e3dac9] p-3.5 flex flex-col justify-between">
             <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#5a6f86]">
-              {lang === 'kr' ? '확정 출전 규모' : 'CONFIRMED FIELD'}
+              {lang === 'kr' ? '확정 출전 · 우승팀 선정 방식' : 'CONFIRMED FIELD · TEAM SCORING'}
             </div>
             <div className="mt-1.5 flex items-baseline gap-2">
               <span className="text-2xl font-black text-[#0e2847] tabular-nums">
                 {totalCount}
-                {lang === 'kr' ? '명' : ''}
+                {lang === 'kr' ? '명' : ' Players'}
               </span>
-              <span className="text-xs font-extrabold text-[#9b1c22]">
-                {lang === 'kr' ? `(${TALEGA_OPENER_META.totalGroups}조 · 4인 1조)` : `(${TALEGA_OPENER_META.totalGroups} Foursomes)`}
+              <span className="text-[11px] font-extrabold text-[#9b1c22]">
+                {lang === 'kr'
+                  ? '백호 6 · 청룡 8 · 주작 6 · 현무 8'
+                  : 'Tigers 6 · Dragons 8 · Phoenix 6 · Tortoises 8'}
               </span>
             </div>
-            <div className="mt-1.5 text-[11px] font-semibold text-[#5a6f86]">
-              {lang === 'kr'
-                ? '백호 6 · 청룡 8 · 주작 6 · 현무 8'
-                : 'Tigers 6 · Dragons 8 · Phoenix 6 · Tortoises 8'}
+            <div className="mt-1.5 text-[11px] font-bold text-[#0e2847] leading-snug">
+              {TALEGA_OPENER_META.scoringRuleEn}
             </div>
           </div>
 
@@ -760,8 +779,8 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
 
         <p className="mt-3 text-[11px] font-medium text-[#6b7d91] text-center">
           {lang === 'kr'
-            ? '선수 이름을 클릭하면 프로필 사진과 WITB(장비 구성)를 바로 확인할 수 있습니다 · 조편성(1~7조)은 확정 후 업데이트됩니다.'
-            : 'Click any player to view their profile & WITB · Final 7-group tee sheet pairings will be posted once confirmed.'}
+            ? `선수 이름을 클릭하면 프로필 사진과 WITB(장비 구성)를 바로 확인할 수 있습니다 · ${TALEGA_OPENER_META.scoringRuleEn}`
+            : `Click any player to view their profile & WITB · ${TALEGA_OPENER_META.scoringRuleEn}`}
         </p>
       </div>
     </section>

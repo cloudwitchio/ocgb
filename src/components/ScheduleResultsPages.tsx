@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Award,
   Calendar,
-  CheckCircle2,
   Clock,
   Flag,
   MapPin,
@@ -64,7 +63,7 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
         </div>
       </div>
 
-      {/* Featured January Talega Season Opener Confirmed Field (28 Players · 7 Foursomes) */}
+      {/* Featured January Talega Season Opener Confirmed Field (28 Players) */}
       <TalegaOpenerSection
         lang={lang}
         teams={teams}
@@ -127,16 +126,10 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                         {lang === 'kr' ? '종료' : 'COMPLETED'}
                       </span>
                     )}
-                    {t.isRegistered && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-700 text-white text-[10px] font-extrabold tracking-wider uppercase">
-                        <CheckCircle2 className="w-3 h-3" />
-                        {lang === 'kr' ? '참가 신청 완료' : 'RSVP CONFIRMED'}
-                      </span>
-                    )}
-                    {!isCompleted && (
+                    {t.id === 't1-talega' && (
                       <span className="inline-flex items-center gap-1 text-xs font-bold text-[#475d75]">
                         <Users className="w-3.5 h-3.5 text-[#0e2847]" />
-                        {t.rsvpCount} {lang === 'kr' ? '명 신청 중' : 'attending'}
+                        28 {lang === 'kr' ? '명 확정' : 'Confirmed'}
                       </span>
                     )}
                   </div>
@@ -184,6 +177,16 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                         <span>Sign-up announcement will be posted on BAND on January 1 between 5:00 PM – 6:00 PM.</span>
                       </a>
                       <a
+                        href={TALEGA_OPENER_META.venmoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-[#008CFF] hover:bg-[#0074d9] text-white text-xs font-extrabold transition-colors"
+                      >
+                        <span>
+                          {lang === 'kr' ? '그린피 $139 Venmo 송금 ↗' : 'Pay $139 Green Fee (Venmo) ↗'}
+                        </span>
+                      </a>
+                      <a
                         href={TALEGA_OPENER_META.googleMapsUrl}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -225,8 +228,8 @@ export const SchedulePage: React.FC<SchedulePageProps> = ({
                     <span>
                       {isUpcoming
                         ? lang === 'kr'
-                          ? '상세 보기 & 참가 신청'
-                          : 'View Details & RSVP'
+                          ? '대회 상세 보기'
+                          : 'View Details'
                         : lang === 'kr'
                           ? '대회 상세 정보'
                           : 'Tournament Info'}

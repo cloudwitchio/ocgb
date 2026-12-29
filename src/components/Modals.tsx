@@ -36,31 +36,13 @@ interface TournamentModalProps {
 export const TournamentModal: React.FC<TournamentModalProps> = ({
   lang,
   tournament,
-  currentUser,
   onClose,
-  onToggleRegister,
   onOpenTalegaField,
-  onRequireLogin,
   onNotify,
 }) => {
   const tr = TRANSLATIONS[lang];
-  const [busy, setBusy] = useState(false);
 
   if (!tournament) return null;
-
-  const handleRsvp = async () => {
-    if (!currentUser) {
-      onClose();
-      onRequireLogin();
-      return;
-    }
-    setBusy(true);
-    try {
-      await onToggleRegister(tournament.id);
-    } finally {
-      setBusy(false);
-    }
-  };
 
   return (
     <div
@@ -168,12 +150,35 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#e3dac9]">
-            <div className="flex items-center gap-4 text-xs font-bold text-[#475d75]">
-              <span className="inline-flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-[#0e2847]" />
-                {tournament.rsvpCount} {tr.common.rsvpCount}
+          {tournament.id === 't1-talega' && (
+            <a
+              href={TALEGA_OPENER_META.venmoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mb-5 rounded-xl bg-[#eef7ff] hover:bg-[#dfeeff] border border-[#b6dcff] px-4 py-3 flex flex-wrap items-center justify-between gap-2 transition-colors"
+            >
+              <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#005eb8]">
+                <DollarSign className="w-4 h-4 shrink-0" />
+                <span>
+                  {lang === 'kr'
+                    ? '그린피 $139는 여기 Venmo로 보내주세요!'
+                    : 'Please send the $139 green fee via Venmo here.'}
+                </span>
+              </div>
+              <span className="px-3 py-1 rounded-md bg-[#008CFF] text-white text-xs font-extrabold">
+                Venmo $139 ↗
               </span>
+            </a>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#e3dac9]">
+            <div className="flex flex-wrap items-center gap-3 text-xs font-bold text-[#475d75]">
+              {tournament.id === 't1-talega' && (
+                <span className="inline-flex items-center gap-1.5 text-[#0e2847]">
+                  <Trophy className="w-3.5 h-3.5 text-[#9b1c22]" />
+                  <span>{TALEGA_OPENER_META.scoringRuleEn}</span>
+                </span>
+              )}
               <span className="inline-flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-[#0e2847]" /> {tournament.pointsType}
               </span>
@@ -228,35 +233,13 @@ export const TournamentModal: React.FC<TournamentModalProps> = ({
                 <span>{lang === 'kr' ? 'BAND 공유' : 'Share to BAND'}</span>
               </button>
 
-              {tournament.status !== 'completed' ? (
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={handleRsvp}
-                  className={`min-h-[44px] inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-extrabold uppercase tracking-wider transition-all cursor-pointer ${
-                    tournament.isRegistered
-                      ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
-                      : 'bg-gradient-to-b from-[#9e1f25] to-[#7f1419] hover:from-[#b0252c] hover:to-[#8f181d] text-white'
-                  }`}
-                >
-                {tournament.isRegistered ? (
-                  <>
-                    <CheckCircle2 className="w-4 h-4" />
-                    <span>{tr.common.rsvpCancel}</span>
-                  </>
-                ) : (
-                  <span>{busy ? '...' : tr.common.rsvpConfirm}</span>
-                )}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="min-h-[42px] px-4 py-2 rounded-lg bg-[#0e2847] text-white text-xs font-bold cursor-pointer"
-                >
-                  {tr.common.close}
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-[44px] px-4 py-2 rounded-lg bg-[#0e2847] hover:bg-[#193d68] text-white text-xs font-bold cursor-pointer transition-colors"
+              >
+                {tr.common.close}
+              </button>
             </div>
           </div>
         </div>

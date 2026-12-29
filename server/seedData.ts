@@ -454,10 +454,10 @@ export function seedDatabase() {
       'upcoming', '/assets/pelican-hill-card.jpg', '10:40 AM Tee Times', '$139',
       null, null, null, null, null,
       JSON.stringify([
-        'Sign-up announcement will be posted on BAND on January 1 between 5:00 PM – 6:00 PM.',
+        'Team Scoring: Winning team is determined by combining each team’s Top 4 Net scores.',
+        'Green Fee ($139): Please send $139 via Venmo using the payment link below.',
         '2027 OCGB Season Opening Tournament at Fred Couples’ signature Talega Golf Club in San Clemente.',
         'First tee time starts promptly at 10:40 AM — please check in by 10:00 AM.',
-        'Full 4-team Guardian Cup kickoff with Team & Individual points on the line.',
       ]),
       JSON.stringify([]),
     ],

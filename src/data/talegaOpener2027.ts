@@ -11,9 +11,11 @@ export const TALEGA_OPENER_META = {
   checkInTime: '10:00 AM',
   firstTeeTime: '10:40 AM',
   greenFee: '$139',
+  venmoUrl: 'https://venmo.com/code?user_id=2412106473275392006&created=1798584558',
   par: 72,
   yardage: '6,951 yds',
-  totalGroups: 7,
+  scoringRuleEn: 'Winning team is determined by combining each team’s Top 4 Net scores.',
+  scoringRuleShortEn: 'Top 4 Net Scores Combined Decide the Winning Team',
 } as const;
 
 /**

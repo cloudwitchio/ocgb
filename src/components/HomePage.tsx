@@ -537,7 +537,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <Users className="w-3 h-3 text-[#f5dda4]" />
                     <span>
                       {lang === 'kr'
-                        ? `확정 ${TALEGA_OPENER_MEMBER_IDS.length}명 (7조)`
+                        ? `확정 ${TALEGA_OPENER_MEMBER_IDS.length}명`
                         : `${TALEGA_OPENER_MEMBER_IDS.length} Confirmed`}
                     </span>
                   </button>
