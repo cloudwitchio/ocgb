@@ -152,6 +152,7 @@ export interface GalleryPhoto {
   eventDate: string;
   imageUrl: string;
   images?: string[];
+  bandUrl?: string;
   photographer: string;
   uploaderId?: string | null;
   canDelete?: boolean;
@@ -162,14 +163,34 @@ export interface GalleryPhoto {
 
 export type PostContentBlock =
   | { type: 'text'; text: string }
-  | { type: 'image'; url: string; caption?: string };
+  | { type: 'image'; url: string; caption?: string }
+  | { type: 'video'; url: string; caption?: string }
+  | { type: 'band_link'; url: string; label?: string };
+
+const VIDEO_URL_EXT_RE = /\.(mp4|mov|webm|m4v|ogv)(\?|#|$)/i;
+const VIDEO_FILE_EXT_RE = /\.(mp4|mov|webm|m4v|ogv)$/i;
+
+export function isDirectVideoFile(file: File): boolean {
+  return file.type.startsWith('video/') || VIDEO_FILE_EXT_RE.test(file.name);
+}
+
+export function isVideoMediaUrl(url: string): boolean {
+  const s = (url || '').trim();
+  if (!s) return false;
+  if (s.startsWith('data:video/') || s.includes('/video-')) return true;
+  if (VIDEO_URL_EXT_RE.test(s)) return true;
+  if (/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/|vimeo\.com\/)/i.test(s)) {
+    return true;
+  }
+  return false;
+}
 
 export function serializeRichPostBlocks(blocks: PostContentBlock[]): string {
   const cleaned = blocks.filter((b) =>
-    b.type === 'text' ? b.text.trim().length > 0 : Boolean(b.url),
+    b.type === 'text' ? b.text.trim().length > 0 : Boolean(b.url?.trim()),
   );
-  const hasImages = cleaned.some((b) => b.type === 'image');
-  if (!hasImages) {
+  const hasRichMedia = cleaned.some((b) => b.type !== 'text');
+  if (!hasRichMedia) {
     return cleaned
       .map((b) => (b.type === 'text' ? b.text.trim() : ''))
       .filter(Boolean)
@@ -199,7 +220,11 @@ export function parseRichPostBlocks(content: string): PostContentBlock[] {
 
 export function extractPlainTextFromContent(content: string): string {
   return parseRichPostBlocks(content)
-    .map((b) => (b.type === 'text' ? b.text : b.caption || ''))
+    .map((b) => {
+      if (b.type === 'text') return b.text;
+      if (b.type === 'image' || b.type === 'video') return b.caption || '';
+      return '';
+    })
     .filter(Boolean)
     .join(' ');
 }
@@ -213,6 +238,10 @@ export function extractFirstImageFromContent(content: string): string | null {
 
 export function countImagesInContent(content: string): number {
   return parseRichPostBlocks(content).filter((b) => b.type === 'image' && Boolean(b.url)).length;
+}
+
+export function countVideosInContent(content: string): number {
+  return parseRichPostBlocks(content).filter((b) => b.type === 'video' && Boolean(b.url)).length;
 }
 
 export interface LeadershipMember {
@@ -811,16 +840,25 @@ async function saveCloudGalleryPhotoRow(
   caption: string,
   album: string,
   images: string[],
+  bandUrl?: string,
 ): Promise<GalleryPhoto> {
   const id = `gal-u-${Date.now().toString(36)}`;
   const nowIso = new Date().toISOString();
   const eventDate = nowIso.slice(0, 10);
   const imageUrl = images[0] || '';
+  const cleanBandUrl = bandUrl?.trim() || undefined;
   const { error } = await supabase.from('ocgb_board_posts').insert({
     id,
     category: GALLERY_POST_CATEGORY,
     title,
-    content: JSON.stringify({ caption, album, imageUrl, images, eventDate }),
+    content: JSON.stringify({
+      caption,
+      album,
+      imageUrl,
+      images,
+      eventDate,
+      ...(cleanBandUrl ? { bandUrl: cleanBandUrl } : {}),
+    }),
     author_id: authUserId,
     author_name: me.name,
     author_team_id: me.teamId,
@@ -839,6 +877,7 @@ async function saveCloudGalleryPhotoRow(
     eventDate,
     imageUrl,
     images,
+    bandUrl: cleanBandUrl,
     photographer: me.name,
     uploaderId: authUserId,
     canDelete: true,
@@ -1949,6 +1988,7 @@ export const api = {
               imageUrl?: string;
               images?: string[];
               eventDate?: string;
+              bandUrl?: string;
             } = {};
             try {
               meta = JSON.parse(row.content || '{}') as typeof meta;
@@ -1974,6 +2014,7 @@ export const api = {
                 eventDate: meta.eventDate || (row.published_at || '').slice(0, 10),
                 imageUrl: imgs[0],
                 images: imgs,
+                bandUrl: meta.bandUrl || undefined,
                 photographer: row.author_name || 'OCGB Member',
                 uploaderId: row.author_id,
                 canDelete: Boolean(myUid && row.author_id && row.author_id === myUid),
@@ -2068,6 +2109,42 @@ export const api = {
       : await encodeBoundedHdJpeg(file, maxDbBytes, 1400);
   },
 
+  uploadInlineVideo: async (file: File): Promise<string> => {
+    const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50MB Supabase Storage limit
+    if (file.size > MAX_VIDEO_BYTES) {
+      throw new Error(
+        `동영상 용량이 50MB를 초과합니다 (${(file.size / (1024 * 1024)).toFixed(1)}MB). 50MB 이하 파일로 올리거나 YouTube/BAND 영상 링크를 붙여넣어 주세요.`,
+      );
+    }
+    const extMatch = file.name.toLowerCase().match(/\.(mp4|mov|webm|m4v|ogv)$/);
+    const ext = extMatch ? extMatch[1] : 'mp4';
+    const mime =
+      file.type && file.type.startsWith('video/')
+        ? file.type
+        : ext === 'mov'
+          ? 'video/quicktime'
+          : ext === 'webm'
+            ? 'video/webm'
+            : 'video/mp4';
+
+    if (isSupabaseConfigured) {
+      const { data: sess } = await supabase.auth.getSession();
+      const authUser = sess.session?.user;
+      if (!authUser) throw new Error('동영상을 업로드하려면 먼저 로그인해 주세요.');
+      const storagePath = `${authUser.id}/video-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from('ocgb-avatars')
+        .upload(storagePath, file, { upsert: false, contentType: mime });
+      if (upErr) {
+        throw new Error(`동영상 업로드 실패: ${upErr.message}`);
+      }
+      const { data: pub } = supabase.storage.from('ocgb-avatars').getPublicUrl(storagePath);
+      if (pub?.publicUrl) return pub.publicUrl;
+      throw new Error('동영상 CDN URL 생성에 실패했습니다.');
+    }
+    return await fileToDataUrl(file);
+  },
+
   uploadGalleryPhoto: async (
     fd: FormData,
     onProgress?: (done: number, total: number) => void,
@@ -2085,11 +2162,18 @@ export const api = {
         : singleFile instanceof File && singleFile.size > 0
           ? [singleFile]
           : [];
+    const extraMediaUrls = fd
+      .getAll('mediaUrls')
+      .map((v) => String(v ?? '').trim())
+      .filter(Boolean);
     const title = String(fd.get('title') ?? '').trim();
     const caption = String(fd.get('caption') ?? '').trim();
+    const bandUrl = String(fd.get('bandUrl') ?? '').trim() || undefined;
     const rawAlbum = String(fd.get('album') ?? 'tournament');
     const album = rawAlbum === 'tournament' ? 'tournament' : 'free';
-    if (files.length === 0 || !title) throw new Error('Title and at least one image file are required.');
+    if ((files.length === 0 && extraMediaUrls.length === 0) || !title) {
+      throw new Error('제목과 사진/동영상(1개 이상)을 선택해 주세요.');
+    }
 
     if (isSupabaseConfigured) {
       const { data: sess } = await supabase.auth.getSession();
@@ -2101,41 +2185,46 @@ export const api = {
       const mergedMembers = await mergeCloudProfiles(store.members);
       const me = resolveSupabaseMember(authUser, { ...store, members: mergedMembers });
 
-      // Total DB fallback payload budget safely split across all selected photos so multi-photo uploads never hit HTTP 413
+      const imageOnlyCount = files.filter((f) => !isDirectVideoFile(f)).length;
       const perPhotoDbBudget = Math.max(
         260_000,
-        Math.floor(2_100_000 / Math.max(1, files.length)),
+        Math.floor(2_100_000 / Math.max(1, imageOnlyCount)),
       );
-      const startDim = files.length === 1 ? 1920 : files.length <= 4 ? 1400 : 1200;
+      const startDim = imageOnlyCount === 1 ? 1920 : imageOnlyCount <= 4 ? 1400 : 1200;
 
       const urls: string[] = [];
       for (let i = 0; i < files.length; i++) {
         const file = files[i];
-        const prepared = await prepareOriginalImage(file);
         let url = '';
-        try {
-          const storagePath = `${authUser.id}/gallery-${Date.now()}-${i}.${prepared.ext}`;
-          const { error: upErr } = await supabase.storage
-            .from('ocgb-avatars')
-            .upload(storagePath, prepared.blob, { upsert: false, contentType: prepared.mime });
-          if (!upErr) {
-            const { data: pub } = supabase.storage.from('ocgb-avatars').getPublicUrl(storagePath);
-            if (pub?.publicUrl) url = pub.publicUrl;
+        if (isDirectVideoFile(file)) {
+          url = await api.uploadInlineVideo(file);
+        } else {
+          const prepared = await prepareOriginalImage(file);
+          try {
+            const storagePath = `${authUser.id}/gallery-${Date.now()}-${i}.${prepared.ext}`;
+            const { error: upErr } = await supabase.storage
+              .from('ocgb-avatars')
+              .upload(storagePath, prepared.blob, { upsert: false, contentType: prepared.mime });
+            if (!upErr) {
+              const { data: pub } = supabase.storage.from('ocgb-avatars').getPublicUrl(storagePath);
+              if (pub?.publicUrl) url = pub.publicUrl;
+            }
+          } catch {
+            // fallback below
           }
-        } catch {
-          // fallback below
-        }
-        if (!url) {
-          url =
-            prepared.dataUrl.length <= perPhotoDbBudget
-              ? prepared.dataUrl
-              : await encodeBoundedHdJpeg(file, perPhotoDbBudget, startDim);
+          if (!url) {
+            url =
+              prepared.dataUrl.length <= perPhotoDbBudget
+                ? prepared.dataUrl
+                : await encodeBoundedHdJpeg(file, perPhotoDbBudget, startDim);
+          }
         }
         urls.push(url);
         onProgress?.(i + 1, files.length);
       }
 
-      return await saveCloudGalleryPhotoRow(authUser.id, me, title, caption, album, urls);
+      const allMedia = [...urls, ...extraMediaUrls];
+      return await saveCloudGalleryPhotoRow(authUser.id, me, title, caption, album, allMedia, bandUrl);
     }
 
     const uid = getStaticUserId();
@@ -2145,6 +2234,7 @@ export const api = {
       urls.push(await fileToDataUrl(files[i]));
       onProgress?.(i + 1, files.length);
     }
+    const allMedia = [...urls, ...extraMediaUrls];
     const photo: GalleryPhoto = {
       id: `gal-u-${Date.now().toString(36)}`,
       titleEn: title,
@@ -2153,8 +2243,9 @@ export const api = {
       captionKr: caption,
       album,
       eventDate: new Date().toISOString().slice(0, 10),
-      imageUrl: urls[0],
-      images: urls,
+      imageUrl: allMedia[0],
+      images: allMedia,
+      bandUrl,
       photographer: me?.name ?? 'OCGB Member',
       likesCount: 0,
       likedByMe: false,
@@ -2274,13 +2365,14 @@ export const api = {
       eventDate: string;
       keptImages: string[];
       newFiles?: File[];
+      bandUrl?: string;
     },
     onProgress?: (done: number, total: number) => void,
   ) => {
     const newFiles = payload.newFiles ?? [];
     const totalCount = payload.keptImages.length + newFiles.length;
     if (!payload.title.trim() || totalCount === 0) {
-      throw new Error('제목과 최소 1장 이상의 사진이 필요합니다.');
+      throw new Error('제목과 최소 1개 이상의 사진/동영상이 필요합니다.');
     }
 
     const uploadedNew: string[] = [];
@@ -2290,7 +2382,10 @@ export const api = {
         Math.floor(2_100_000 / Math.max(1, totalCount)),
       );
       for (let i = 0; i < newFiles.length; i++) {
-        const url = await api.uploadInlineImage(newFiles[i], perPhotoDbBudget);
+        const f = newFiles[i];
+        const url = isDirectVideoFile(f)
+          ? await api.uploadInlineVideo(f)
+          : await api.uploadInlineImage(f, perPhotoDbBudget);
         uploadedNew.push(url);
         onProgress?.(i + 1, newFiles.length);
       }
@@ -2298,6 +2393,7 @@ export const api = {
 
     const finalImages = [...payload.keptImages, ...uploadedNew];
     const imageUrl = finalImages[0] || '';
+    const cleanBandUrl = payload.bandUrl?.trim() || undefined;
 
     if (isSupabaseConfigured) {
       const { data: sess } = await supabase.auth.getSession();
@@ -2314,6 +2410,7 @@ export const api = {
             imageUrl,
             images: finalImages,
             eventDate: payload.eventDate,
+            ...(cleanBandUrl ? { bandUrl: cleanBandUrl } : {}),
           }),
         })
         .eq('id', photoId)
@@ -2341,6 +2438,7 @@ export const api = {
         album: payload.album,
         imageUrl,
         images: finalImages,
+        bandUrl: cleanBandUrl,
       });
       saveStaticStore(store);
     }

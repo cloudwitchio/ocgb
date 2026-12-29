@@ -5,6 +5,7 @@ import {
   Calendar,
   Camera,
   ExternalLink,
+  Film,
   Flag,
   Heart,
   Images,
@@ -13,13 +14,16 @@ import {
   MessageSquare,
   Newspaper,
   Pin,
+  PlayCircle,
   Trophy,
   Users,
 } from 'lucide-react';
 import { TRANSLATIONS, type Lang } from '../i18n/translations';
 import {
   countImagesInContent,
+  countVideosInContent,
   formatToPar,
+  isVideoMediaUrl,
   type BoardPost,
   type GalleryPhoto,
   type Member,
@@ -805,6 +809,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   {homeClubRows.map((post) => {
                     const badge = getHomeClubBadge(post.category, lang);
                     const photoCount = countImagesInContent(post.content) || (post.imageUrl ? 1 : 0);
+                    const videoCount = countVideosInContent(post.content);
                     return (
                       <button
                         key={post.id}
@@ -826,6 +831,12 @@ export const HomePage: React.FC<HomePageProps> = ({
                             <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#0e2847]/8 text-[#0e2847] text-[10px] font-extrabold shrink-0">
                               <Images className="w-2.5 h-2.5 text-[#9b1c22]" />
                               <span>{photoCount}</span>
+                            </span>
+                          )}
+                          {videoCount > 0 && (
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#9b1c22]/10 text-[#9b1c22] text-[10px] font-extrabold shrink-0">
+                              <Film className="w-2.5 h-2.5" />
+                              <span>{videoCount}</span>
                             </span>
                           )}
                           {post.comments.length > 0 && (
@@ -961,15 +972,21 @@ export const HomePage: React.FC<HomePageProps> = ({
                       onClick={() => onOpenGalleryPhoto(photo.id)}
                       className={`group relative rounded-[8px] overflow-hidden bg-[#101c2d] border border-[#e3dac9] hover:border-[#9b1c22]/70 shadow-2xs hover:shadow-md transition-all cursor-pointer text-left ${aspectCls}`}
                     >
-                      <img
-                        src={photo.imageUrl}
-                        alt={lang === 'kr' ? photo.titleKr : photo.titleEn}
-                        loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.style.opacity = '0.2';
-                        }}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
+                      {isVideoMediaUrl(photo.imageUrl) ? (
+                        <div className="w-full h-full bg-gradient-to-br from-[#0c2340] to-[#1a3e6b] flex items-center justify-center">
+                          <PlayCircle className="w-10 h-10 text-[#f5dda4]" />
+                        </div>
+                      ) : (
+                        <img
+                          src={photo.imageUrl}
+                          alt={lang === 'kr' ? photo.titleKr : photo.titleEn}
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.style.opacity = '0.2';
+                          }}
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      )}
                       <div className="absolute inset-0 bg-gradient-to-t from-[#071324]/90 via-[#071324]/20 to-transparent" />
 
                       <span className="absolute top-2 left-2 px-1.5 py-0.5 rounded bg-[#0e2847]/80 text-white text-[9px] font-extrabold uppercase tracking-wider backdrop-blur-xs">

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ZoomIn } from 'lucide-react';
+import { ExternalLink, PlayCircle, ZoomIn } from 'lucide-react';
 import type { Lang } from '../i18n/translations';
 import type { PostContentBlock } from '../types/api';
+import { parseEmbeddableVideo } from '../utils/bandShare';
 
 interface RichPostContentProps {
   lang?: Lang;
@@ -69,7 +70,6 @@ const renderFormattedText = (text: string, blockKey: number) => {
       return;
     }
     if (trimmed === '##' || trimmed === '>') {
-      // Ignore bare formatting tokens left empty by user
       return;
     }
     if (trimmed.startsWith('## ')) {
@@ -161,6 +161,64 @@ export const RichPostContent: React.FC<RichPostContentProps> = ({
     );
   };
 
+  const renderVideoBlock = (url: string, caption: string | undefined, key: string) => {
+    const target = parseEmbeddableVideo(url);
+    return (
+      <figure key={key} className="my-4">
+        {target.kind === 'youtube' || target.kind === 'vimeo' ? (
+          <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-[#e5decb] bg-black shadow-xs">
+            <iframe
+              src={target.embedUrl}
+              title={caption || title || 'Embedded video'}
+              className="w-full h-full"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+            />
+          </div>
+        ) : target.kind === 'direct' ? (
+          <div className="w-full rounded-2xl overflow-hidden border border-[#e5decb] bg-black shadow-xs flex items-center justify-center">
+            <video
+              src={target.embedUrl}
+              controls
+              playsInline
+              preload="metadata"
+              className="w-full max-h-[560px]"
+            />
+          </div>
+        ) : (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full rounded-2xl border border-[#b7e4c7] bg-[#eefaf3] hover:bg-[#dff4e7] px-5 py-4 flex items-center justify-between gap-3 transition-colors"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <PlayCircle className="w-8 h-8 text-[#03c75a] shrink-0" />
+              <div className="min-w-0">
+                <div className="text-sm font-extrabold text-[#0c6b37]">
+                  {target.kind === 'band'
+                    ? lang === 'kr'
+                      ? '네이버 BAND 동영상 보기'
+                      : 'Watch Video on Naver BAND'
+                    : lang === 'kr'
+                      ? '동영상 링크 열기'
+                      : 'Open Video Link'}
+                </div>
+                <div className="text-xs text-[#3b7a57] truncate">{url}</div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-[#0c6b37] shrink-0" />
+          </a>
+        )}
+        {caption && (
+          <figcaption className="mt-2.5 text-center text-xs sm:text-[13px] font-medium text-[#5a6d82]">
+            {caption}
+          </figcaption>
+        )}
+      </figure>
+    );
+  };
+
   return (
     <div className="space-y-5">
       {fallbackImageUrl && !hasInlineImages && !failedUrls[fallbackImageUrl] && (
@@ -169,22 +227,56 @@ export const RichPostContent: React.FC<RichPostContentProps> = ({
         </figure>
       )}
 
-      {blocks.map((blk, idx) =>
-        blk.type === 'text' ? (
-          <div key={`tb-${idx}`} className="space-y-4">
-            {renderFormattedText(blk.text, idx)}
-          </div>
-        ) : failedUrls[blk.url] ? null : (
-          <figure key={`ib-${idx}`} className="my-4">
-            {renderImageStage(blk.url, blk.caption || title, 'max-h-[600px]')}
-            {blk.caption && (
-              <figcaption className="mt-2.5 text-center text-xs sm:text-[13px] font-medium text-[#5a6d82]">
-                {blk.caption}
-              </figcaption>
-            )}
-          </figure>
-        ),
-      )}
+      {blocks.map((blk, idx) => {
+        if (blk.type === 'text') {
+          return (
+            <div key={`tb-${idx}`} className="space-y-4">
+              {renderFormattedText(blk.text, idx)}
+            </div>
+          );
+        }
+        if (blk.type === 'image') {
+          if (failedUrls[blk.url]) return null;
+          return (
+            <figure key={`ib-${idx}`} className="my-4">
+              {renderImageStage(blk.url, blk.caption || title, 'max-h-[600px]')}
+              {blk.caption && (
+                <figcaption className="mt-2.5 text-center text-xs sm:text-[13px] font-medium text-[#5a6d82]">
+                  {blk.caption}
+                </figcaption>
+              )}
+            </figure>
+          );
+        }
+        if (blk.type === 'video') {
+          return renderVideoBlock(blk.url, blk.caption, `vb-${idx}`);
+        }
+        if (blk.type === 'band_link') {
+          return (
+            <a
+              key={`bl-${idx}`}
+              href={blk.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="my-3 rounded-2xl border border-[#b7e4c7] bg-[#eefaf3] hover:bg-[#e1f5e9] px-4 py-3.5 flex items-center justify-between gap-3 transition-colors"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <span className="px-2 py-0.5 rounded-md bg-[#03c75a] text-white text-[10.5px] font-extrabold shrink-0">
+                  BAND
+                </span>
+                <span className="text-xs sm:text-sm font-extrabold text-[#0c6b37] truncate">
+                  {blk.label ||
+                    (lang === 'kr'
+                      ? '네이버 BAND 원문 게시글 보기'
+                      : 'View Original Post on Naver BAND')}
+                </span>
+              </div>
+              <ExternalLink className="w-4 h-4 text-[#0c6b37] shrink-0" />
+            </a>
+          );
+        }
+        return null;
+      })}
     </div>
   );
 };

@@ -4,8 +4,10 @@ import {
   Camera,
   ChevronLeft,
   ChevronRight,
+  ClipboardPaste,
   Clock,
   ExternalLink,
+  Film,
   Globe,
   Heart,
   ImagePlus,
@@ -33,6 +35,7 @@ import { TRANSLATIONS, type Lang } from '../i18n/translations';
 import {
   api,
   countImagesInContent,
+  countVideosInContent,
   extractPlainTextFromContent,
   parseRichPostBlocks,
   type BoardPost,
@@ -152,6 +155,7 @@ export const BoardPage: React.FC<BoardPageProps> = ({
   const [scheduleFilter, setScheduleFilter] = useState<'upcoming' | 'majors' | 'all'>('all');
   const [activePostId, setActivePostId] = useState<string | null>(initialPostId);
   const [writeOpen, setWriteOpen] = useState(false);
+  const [startBandImport, setStartBandImport] = useState(false);
   const [composerCategory, setComposerCategory] = useState<ClubPostCategoryKey>('round_review');
   const [editingPost, setEditingPost] = useState<BoardPost | null>(null);
   const [syncing, setSyncing] = useState(false);
@@ -394,18 +398,20 @@ export const BoardPage: React.FC<BoardPageProps> = ({
     setClubVisibleCount(15);
   }, [clubFilter, clubQuery]);
 
-  const openNewPostModal = (cat: ClubPostCategoryKey = 'round_review') => {
+  const openNewPostModal = (cat: ClubPostCategoryKey = 'round_review', withBandImport = false) => {
     if (!currentUser) {
       onRequireLogin();
       return;
     }
     setEditingPost(null);
     setComposerCategory(cat);
+    setStartBandImport(withBandImport);
     setWriteOpen(true);
   };
 
   const openEditPostModal = (post: BoardPost) => {
     setEditingPost(post);
+    setStartBandImport(false);
     setActivePostId(null);
     setWriteOpen(true);
   };
@@ -686,6 +692,16 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                   : lang === 'kr'
                     ? '로그인하고 라운드 후기, 골프 팁, 동호회 소식을 작성해 보세요...'
                     : 'Sign in to share round reviews, golf tips, and club news...'}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openNewPostModal('round_review', true)}
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full bg-[#eefaf3] hover:bg-[#03c75a] text-[#0c6b37] hover:text-white border border-[#b7e4c7] text-xs sm:text-sm font-extrabold transition-colors cursor-pointer shrink-0"
+              >
+                <ClipboardPaste className="w-4 h-4 shrink-0" />
+                <span className="hidden sm:inline">{lang === 'kr' ? 'BAND 가져오기' : 'Import BAND'}</span>
+                <span className="sm:hidden">BAND</span>
               </button>
 
               <button
@@ -1048,6 +1064,7 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                 {pagedClubPosts.map((post, idx) => {
                   const badge = getTagBadge(post);
                   const photoCount = countImagesInContent(post.content) || (post.imageUrl ? 1 : 0);
+                  const videoCount = countVideosInContent(post.content);
                   const rowNo = visibleClubPosts.length - idx;
                   return (
                     <div
@@ -1095,6 +1112,12 @@ export const BoardPage: React.FC<BoardPageProps> = ({
                             <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#0e2847]/8 text-[#0e2847] text-[10px] font-extrabold shrink-0">
                               <Images className="w-3 h-3 text-[#9b1c22]" />
                               <span>{photoCount}</span>
+                            </span>
+                          )}
+                          {videoCount > 0 && (
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#9b1c22]/10 text-[#9b1c22] text-[10px] font-extrabold shrink-0">
+                              <Film className="w-3 h-3" />
+                              <span>{videoCount}</span>
                             </span>
                           )}
                           {post.comments.length > 0 && (
@@ -2208,16 +2231,18 @@ export const BoardPage: React.FC<BoardPageProps> = ({
         </div>
       )}
 
-      {/* FULL-CANVAS EDITORIAL STUDIO COMPOSER (Create & Edit) */}
+      {/* FULL-CANVAS EDITORIAL STUDIO COMPOSER (Create, Edit & BAND Import) */}
       <ClubPostComposer
         lang={lang}
         open={writeOpen}
         currentUser={currentUser}
         editingPost={editingPost}
         initialCategory={composerCategory}
+        startWithBandImport={startBandImport}
         onClose={() => {
           setWriteOpen(false);
           setEditingPost(null);
+          setStartBandImport(false);
         }}
         onSaved={async (mode) => {
           if (mode === 'create') setHubTab('club');
