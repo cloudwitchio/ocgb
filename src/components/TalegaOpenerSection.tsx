@@ -95,13 +95,21 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
       const roster = ids
         .map((id) => memberMap.get(id))
         .filter((m): m is Member => Boolean(m))
-        .sort((a, b) => getEffectiveHcp(a) - getEffectiveHcp(b) || a.name.localeCompare(b.name));
+        .sort((a, b) => {
+          const aCapt = isTeamCaptain(a, team) ? 1 : 0;
+          const bCapt = isTeamCaptain(b, team) ? 1 : 0;
+          if (aCapt !== bCapt) return bCapt - aCapt;
+          return getEffectiveHcp(a) - getEffectiveHcp(b) || a.name.localeCompare(b.name);
+        });
 
       const avgHcp =
         roster.length > 0
           ? roster.reduce((acc, m) => acc + getEffectiveHcp(m), 0) / roster.length
           : 0;
-      const ace = roster[0] ?? null;
+      const ace =
+        roster.length > 0
+          ? [...roster].sort((a, b) => getEffectiveHcp(a) - getEffectiveHcp(b))[0]
+          : null;
 
       return {
         teamId,
