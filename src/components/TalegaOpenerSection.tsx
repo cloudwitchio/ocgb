@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Calendar,
+  CheckCircle2,
   Clock,
   Crown,
   DollarSign,
@@ -19,6 +20,7 @@ import {
 import type { Lang } from '../i18n/translations';
 import type { Member, Team, TeamId } from '../types/api';
 import {
+  TALEGA_OPENER_GREEN_FEE_PAID_IDS,
   TALEGA_OPENER_MEMBER_IDS,
   TALEGA_OPENER_META,
   TALEGA_OPENER_ROSTER_BY_TEAM,
@@ -137,6 +139,10 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
   }, [teamLineups]);
 
   const totalCount = allEntrants.length || TALEGA_OPENER_MEMBER_IDS.length;
+  const paidCount = useMemo(
+    () => allEntrants.filter((e) => TALEGA_OPENER_GREEN_FEE_PAID_IDS.has(e.member.id)).length,
+    [allEntrants],
+  );
   const topSeed = allEntrants[0] ?? null;
   const lowestAvgTeam = useMemo(() => {
     const valid = teamLineups.filter((g) => g.roster.length > 0);
@@ -319,10 +325,15 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
                 </span>
                 <ExternalLink className="w-3 h-3 opacity-80 group-hover:translate-x-0.5 transition-transform" />
               </div>
-              <div className="mt-1 text-xs sm:text-sm font-extrabold text-white">
-                {TALEGA_OPENER_META.greenFee}{' '}
-                <span className="text-[11px] font-bold text-[#d7eeff] underline underline-offset-2">
-                  {lang === 'kr' ? '여기로 보내기' : 'Send via Venmo'}
+              <div className="mt-1 flex items-baseline justify-between gap-2 text-xs sm:text-sm font-extrabold text-white">
+                <span>
+                  {TALEGA_OPENER_META.greenFee}{' '}
+                  <span className="text-[11px] font-bold text-[#d7eeff] underline underline-offset-2">
+                    {lang === 'kr' ? '여기로 보내기' : 'Send via Venmo'}
+                  </span>
+                </span>
+                <span className="text-[10.5px] font-extrabold text-emerald-200 tabular-nums shrink-0">
+                  Paid {paidCount}/{totalCount}
                 </span>
               </div>
             </a>
@@ -651,6 +662,7 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
                         const hcp = getEffectiveHcp(m);
                         const tier = getMemberTier(hcp);
                         const captain = isTeamCaptain(m, team);
+                        const isPaid = TALEGA_OPENER_GREEN_FEE_PAID_IDS.has(m.id);
                         return (
                           <button
                             key={m.id}
@@ -669,7 +681,7 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
                                 className="w-8 h-8 rounded-full object-cover border border-[#dfd5c1] bg-[#f4efe4] shrink-0"
                               />
                               <div className="min-w-0">
-                                <div className="flex items-center gap-1.5">
+                                <div className="flex flex-wrap items-center gap-1.5">
                                   <span className="text-xs sm:text-[13.5px] font-extrabold text-[#0e2847] group-hover:text-[#9b1c22] truncate transition-colors">
                                     {m.name}
                                   </span>
@@ -677,6 +689,12 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
                                     <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#f5dda4] text-[#0c2340] text-[9px] font-black uppercase shrink-0">
                                       <Crown className="w-2.5 h-2.5" />
                                       <span>CAPT</span>
+                                    </span>
+                                  )}
+                                  {isPaid && (
+                                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[9.5px] font-extrabold shrink-0">
+                                      <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
+                                      <span>Green Fee Paid</span>
                                     </span>
                                   )}
                                 </div>
@@ -745,6 +763,12 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
                             <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-[#f5dda4] text-[#0c2340] text-[9px] font-black uppercase">
                               <Crown className="w-2.5 h-2.5" />
                               CAPT
+                            </span>
+                          )}
+                          {TALEGA_OPENER_GREEN_FEE_PAID_IDS.has(row.member.id) && (
+                            <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[9.5px] font-extrabold shrink-0">
+                              <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
+                              <span>Green Fee Paid</span>
                             </span>
                           )}
                         </div>

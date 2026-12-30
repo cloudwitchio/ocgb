@@ -71,3 +71,17 @@ export const TALEGA_OPENER_TEAM_ORDER: TeamId[] = [
 export const TALEGA_OPENER_MEMBER_IDS: string[] = TALEGA_OPENER_TEAM_ORDER.flatMap(
   (tid) => TALEGA_OPENER_ROSTER_BY_TEAM[tid],
 );
+
+/**
+ * Members who have completed the $139 Green Fee payment via Venmo.
+ */
+export const TALEGA_OPENER_GREEN_FEE_PAID_IDS = new Set<string>([
+  'john-chun',
+  'albert-kim',
+  'jonathan-cho',
+  'richard-kuk',
+  'wongu-kim',
+  'chongho-choi',
+  'paul-kim',
+  'ilam-park',
+]);
