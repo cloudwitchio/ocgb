@@ -32,7 +32,7 @@ export const TALEGA_OPENER_ROSTER_BY_TEAM: Record<TeamId, string[]> = {
     'jeeseong-chung',
   ],
   'blue-dragons': [
-    'kiho-choi',
+    'dj-deukjae-oh',
     'jehyung-kim',
     'jimmy-choi',
     'nathan-yun',

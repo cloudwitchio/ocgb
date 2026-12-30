@@ -565,7 +565,7 @@ export function seedDatabase() {
     'michael-tae',
     'jeeseong-chung',
     // Blue Dragons (8)
-    'kiho-choi',
+    'dj-deukjae-oh',
     'jehyung-kim',
     'jimmy-choi',
     'nathan-yun',
