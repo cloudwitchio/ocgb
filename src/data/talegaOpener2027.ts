@@ -79,9 +79,12 @@ export const TALEGA_OPENER_GREEN_FEE_PAID_IDS = new Set<string>([
   'john-chun',
   'albert-kim',
   'jonathan-cho',
+  'jeeseong-chung',
+  'jehyung-kim',
   'richard-kuk',
   'wongu-kim',
   'chongho-choi',
   'paul-kim',
   'ilam-park',
+  'sungjin-lee',
 ]);
