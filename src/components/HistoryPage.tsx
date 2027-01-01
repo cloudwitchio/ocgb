@@ -4,6 +4,7 @@ import {
   Award,
   Crown,
   History as HistoryIcon,
+  Landmark,
   MapPin,
   Quote,
   Trophy,
@@ -13,6 +14,8 @@ import {
 import { TRANSLATIONS, type Lang } from '../i18n/translations';
 import type { HistoryMilestone, LeadershipMember, Member, Team } from '../types/api';
 import { assetUrl } from '../utils/assetUrl';
+import type { HistorySection } from '../utils/router';
+import { ClubAccountSection } from './ClubAccountSection';
 
 interface HistoryPageProps {
   lang: Lang;
@@ -20,9 +23,12 @@ interface HistoryPageProps {
   members: Member[];
   leadership: LeadershipMember[];
   milestones: HistoryMilestone[];
-  section?: 'board' | 'champions';
-  onChangeSection?: (sec: 'board' | 'champions') => void;
+  currentUser: Member | null;
+  section?: HistorySection;
+  onChangeSection?: (sec: HistorySection) => void;
   onSelectMember: (member: Member) => void;
+  onRequireLogin: () => void;
+  onNotify: (msg: string) => void;
 }
 
 interface ClubChampionRecord {
@@ -74,18 +80,21 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
   members,
   leadership,
   milestones,
+  currentUser,
   section = 'board',
   onChangeSection,
   onSelectMember,
+  onRequireLogin,
+  onNotify,
 }) => {
   const tr = TRANSLATIONS[lang];
-  const [activeSection, setActiveSection] = useState<'board' | 'champions'>(section);
+  const [activeSection, setActiveSection] = useState<HistorySection>(section);
 
   useEffect(() => {
     setActiveSection(section);
   }, [section]);
 
-  const selectSection = (next: 'board' | 'champions') => {
+  const selectSection = (next: HistorySection) => {
     setActiveSection(next);
     onChangeSection?.(next);
   };
@@ -142,8 +151,8 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
           </p>
         </div>
 
-        {/* Primary Section Tabs: Board Members vs Club Champions */}
-        <div className="inline-flex rounded-xl bg-[#ebe3d3] p-1.5 border border-[#d6ccb9] self-start md:self-auto shrink-0">
+        {/* Primary Section Tabs: Board Members / Club Champions / Club Account (Members Only) */}
+        <div className="inline-flex flex-wrap rounded-xl bg-[#ebe3d3] p-1.5 border border-[#d6ccb9] self-start md:self-auto shrink-0 gap-1">
           <button
             type="button"
             onClick={() => selectSection('board')}
@@ -168,10 +177,32 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
             <Trophy className={`w-4 h-4 ${activeSection === 'champions' ? 'text-[#f5dda4]' : 'text-[#b48a3e]'}`} />
             <span>{lang === 'kr' ? '클럽 챔피언 (Club Champions)' : 'Club Champions'}</span>
           </button>
+          {currentUser && (
+            <button
+              type="button"
+              onClick={() => selectSection('account')}
+              className={`min-h-[44px] inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+                activeSection === 'account'
+                  ? 'bg-[#0f4c45] text-white shadow-sm'
+                  : 'text-[#28405c] hover:text-[#0e2847]'
+              }`}
+            >
+              <Landmark className={`w-4 h-4 ${activeSection === 'account' ? 'text-[#a7f3d0]' : 'text-emerald-700'}`} />
+              <span>{lang === 'kr' ? '클럽 회계 (Account)' : 'Club Account'}</span>
+            </button>
+          )}
         </div>
       </div>
 
-      {activeSection === 'champions' ? (
+      {activeSection === 'account' ? (
+        <ClubAccountSection
+          lang={lang}
+          members={members}
+          currentUser={currentUser}
+          onRequireLogin={onRequireLogin}
+          onNotify={onNotify}
+        />
+      ) : activeSection === 'champions' ? (
         /* =====================================================================
            SECTION: CLUB CHAMPIONS (HALL OF CHAMPIONS)
            ===================================================================== */

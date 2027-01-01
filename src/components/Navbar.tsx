@@ -69,6 +69,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [hoveredTab, setHoveredTab] = useState<NavTab | null>(null);
   const t = TRANSLATIONS[lang];
 
+  const getVisibleSubItems = (tabId: NavTab): NavSubItem[] | undefined => {
+    const items = NAV_SUBMENUS[tabId];
+    if (!items) return undefined;
+    const visible = items.filter((sub) => !sub.membersOnly || Boolean(currentUser));
+    return visible.length > 0 ? visible : undefined;
+  };
+
   const isSubItemActive = (sub: NavSubItem): boolean => {
     if (currentRoute.tab !== sub.route.tab) return false;
     if (sub.route.historySection && currentRoute.historySection !== sub.route.historySection) {
@@ -156,7 +163,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             {ALL_TABS.map((tabId) => {
               const isActive = activeTab === tabId;
-              const subItems = NAV_SUBMENUS[tabId];
+              const subItems = getVisibleSubItems(tabId);
               const hasSub = Boolean(subItems && subItems.length > 0);
               const isOpen = hasSub && hoveredTab === tabId;
               const alignRight = tabId === 'board' || tabId === 'results';
@@ -357,7 +364,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {ALL_TABS.map((tabId) => {
                 const isActive = activeTab === tabId;
-                const subItems = NAV_SUBMENUS[tabId];
+                const subItems = getVisibleSubItems(tabId);
                 return (
                   <div
                     key={tabId}

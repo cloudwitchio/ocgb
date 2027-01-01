@@ -342,6 +342,82 @@ export interface Donation {
   displayOrder: number;
 }
 
+export type AccountingTxType = 'income' | 'expense';
+
+export type AccountingCategory =
+  | 'dues'
+  | 'donation'
+  | 'green_fee'
+  | 'tournament_course'
+  | 'prizes'
+  | 'dining'
+  | 'operations'
+  | 'carryover'
+  | 'other';
+
+export type AccountingPaymentMethod = 'venmo' | 'zelle' | 'cash' | 'check' | 'card' | 'bank';
+
+export interface AccountingTransaction {
+  id: string;
+  txDate: string; // YYYY-MM-DD
+  txType: AccountingTxType;
+  category: AccountingCategory;
+  amount: number;
+  description: string;
+  memberName: string;
+  eventTag: string;
+  paymentMethod: AccountingPaymentMethod;
+  receiptUrl: string; // Resolved display URL (signed URL, https, or data URL)
+  receiptStorageRef: string; // Raw value stored in DB (storage:ocgb-receipts/... or data URL)
+  notes: string;
+  createdBy: string | null;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AccountingTransactionInput {
+  txDate: string;
+  txType: AccountingTxType;
+  category: AccountingCategory;
+  amount: number;
+  description: string;
+  memberName: string;
+  eventTag: string;
+  paymentMethod: AccountingPaymentMethod;
+  receiptStorageRef?: string;
+  notes: string;
+}
+
+const CLUB_ACCOUNT_ADMIN_IDS = new Set([
+  'jehyung-kim',
+  'paul-kim',
+  'wongu-kim',
+  'john-park',
+]);
+
+const CLUB_ACCOUNT_ADMIN_EMAILS = new Set([
+  'endlessdb1@gmail.com',
+  'pkimtkd@gmail.com',
+  'kwmg7550@gmail.com',
+  'krapnhoj@gmail.com',
+]);
+
+const CLUB_ACCOUNT_ADMIN_NAMES = new Set([
+  'jehyung kim',
+  'paul kim',
+  'wongu kim',
+  'john park',
+]);
+
+export function isClubAccountAdmin(user: Member | null | undefined): boolean {
+  if (!user) return false;
+  if (CLUB_ACCOUNT_ADMIN_IDS.has(user.id.trim().toLowerCase())) return true;
+  if (user.email && CLUB_ACCOUNT_ADMIN_EMAILS.has(user.email.trim().toLowerCase())) return true;
+  if (user.name && CLUB_ACCOUNT_ADMIN_NAMES.has(user.name.trim().toLowerCase())) return true;
+  return false;
+}
+
 export function formatToPar(toPar: number): string {
   if (toPar === 0) return 'E';
   return toPar > 0 ? `+${toPar}` : `${toPar}`;
@@ -3032,6 +3108,283 @@ export const api = {
     const store = await loadStaticStore();
     store.donations = (store.donations ?? []).filter((d) => d.id !== id);
     saveStaticStore(store);
+    return { ok: true };
+  },
+
+  getAccountingTransactions: async (): Promise<{
+    transactions: AccountingTransaction[];
+    setupRequired?: boolean;
+  }> => {
+    if (!isSupabaseConfigured) {
+      return { transactions: [], setupRequired: true };
+    }
+    const { data: sess } = await supabase.auth.getSession();
+    if (!sess.session?.user) {
+      return { transactions: [] };
+    }
+
+    const { data, error } = await supabase
+      .from('ocgb_accounting_transactions')
+      .select('*')
+      .order('tx_date', { ascending: false })
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      const msg = (error.message || '').toLowerCase();
+      if (
+        error.code === '42P01' ||
+        error.code === 'PGRST205' ||
+        msg.includes('does not exist') ||
+        msg.includes('could not find the table') ||
+        msg.includes('schema cache')
+      ) {
+        return { transactions: [], setupRequired: true };
+      }
+      throw new Error(error.message);
+    }
+
+    interface AccountingRow {
+      id: string;
+      tx_date: string;
+      tx_type: string;
+      category: string;
+      amount: number | string;
+      description: string;
+      member_name?: string;
+      event_tag?: string;
+      payment_method?: string;
+      receipt_url?: string;
+      notes?: string;
+      created_by?: string | null;
+      created_by_name?: string;
+      created_at?: string;
+      updated_at?: string;
+    }
+
+    const rows = (data ?? []) as AccountingRow[];
+    const RECEIPT_PREFIX = 'storage:ocgb-receipts/';
+
+    const transactions = await Promise.all(
+      rows.map(async (r): Promise<AccountingTransaction> => {
+        const rawRef = (r.receipt_url ?? '').trim();
+        let displayUrl = rawRef;
+        if (rawRef.startsWith(RECEIPT_PREFIX)) {
+          const storagePath = rawRef.slice(RECEIPT_PREFIX.length);
+          const { data: signed } = await supabase.storage
+            .from('ocgb-receipts')
+            .createSignedUrl(storagePath, 3600);
+          displayUrl = signed?.signedUrl ?? '';
+        }
+        return {
+          id: r.id,
+          txDate: String(r.tx_date).slice(0, 10),
+          txType: r.tx_type === 'expense' ? 'expense' : 'income',
+          category: (r.category as AccountingCategory) || 'other',
+          amount: Number(r.amount) || 0,
+          description: r.description ?? '',
+          memberName: r.member_name ?? '',
+          eventTag: r.event_tag ?? '',
+          paymentMethod: (r.payment_method as AccountingPaymentMethod) || 'venmo',
+          receiptUrl: displayUrl,
+          receiptStorageRef: rawRef,
+          notes: r.notes ?? '',
+          createdBy: r.created_by ?? null,
+          createdByName: r.created_by_name ?? '',
+          createdAt: r.created_at ?? '',
+          updatedAt: r.updated_at ?? '',
+        };
+      }),
+    );
+
+    return { transactions };
+  },
+
+  uploadAccountingReceipt: async (file: File): Promise<{ storageRef: string; previewUrl: string }> => {
+    if (!isSupabaseConfigured) {
+      throw new Error('Supabase is not configured.');
+    }
+    const { data: sess } = await supabase.auth.getSession();
+    const authUser = sess.session?.user;
+    if (!authUser) {
+      throw new Error('Sign in required.');
+    }
+
+    const prepared = await prepareOriginalImage(file);
+    const storagePath = `${authUser.id}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}.${prepared.ext}`;
+
+    const { error: upErr } = await supabase.storage
+      .from('ocgb-receipts')
+      .upload(storagePath, prepared.blob, {
+        contentType: prepared.mime,
+        upsert: false,
+      });
+
+    if (!upErr) {
+      const { data: signed } = await supabase.storage
+        .from('ocgb-receipts')
+        .createSignedUrl(storagePath, 3600);
+      return {
+        storageRef: `storage:ocgb-receipts/${storagePath}`,
+        previewUrl: signed?.signedUrl || prepared.dataUrl,
+      };
+    }
+
+    // Fallback: bounded HD JPEG saved directly in RLS-protected table column
+    const compact = await encodeBoundedHdJpeg(file, 900_000, 1400);
+    return { storageRef: compact, previewUrl: compact };
+  },
+
+  createAccountingTransaction: async (
+    input: AccountingTransactionInput,
+  ): Promise<AccountingTransaction> => {
+    if (!isSupabaseConfigured) {
+      throw new Error('Supabase is not configured.');
+    }
+    const { data: sess } = await supabase.auth.getSession();
+    const authUser = sess.session?.user;
+    if (!authUser) throw new Error('Sign in required.');
+
+    const store = await loadStaticStore();
+    const mergedMembers = await mergeCloudProfiles(store.members);
+    const me = resolveSupabaseMember(authUser, { ...store, members: mergedMembers });
+
+    const id = `acct-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    const nowIso = new Date().toISOString();
+    const storageRef = (input.receiptStorageRef ?? '').trim();
+
+    const { error } = await supabase.from('ocgb_accounting_transactions').insert({
+      id,
+      tx_date: input.txDate,
+      tx_type: input.txType,
+      category: input.category,
+      amount: Number(input.amount.toFixed(2)),
+      description: input.description.trim(),
+      member_name: input.memberName.trim(),
+      event_tag: input.eventTag.trim(),
+      payment_method: input.paymentMethod,
+      receipt_url: storageRef,
+      notes: input.notes.trim(),
+      created_by: authUser.id,
+      created_by_name: me.name,
+      created_at: nowIso,
+      updated_at: nowIso,
+    });
+
+    if (error) {
+      throw new Error(`회계 내역 저장 실패: ${error.message}`);
+    }
+
+    let displayUrl = storageRef;
+    const RECEIPT_PREFIX = 'storage:ocgb-receipts/';
+    if (storageRef.startsWith(RECEIPT_PREFIX)) {
+      const { data: signed } = await supabase.storage
+        .from('ocgb-receipts')
+        .createSignedUrl(storageRef.slice(RECEIPT_PREFIX.length), 3600);
+      displayUrl = signed?.signedUrl ?? '';
+    }
+
+    return {
+      id,
+      txDate: input.txDate,
+      txType: input.txType,
+      category: input.category,
+      amount: Number(input.amount.toFixed(2)),
+      description: input.description.trim(),
+      memberName: input.memberName.trim(),
+      eventTag: input.eventTag.trim(),
+      paymentMethod: input.paymentMethod,
+      receiptUrl: displayUrl,
+      receiptStorageRef: storageRef,
+      notes: input.notes.trim(),
+      createdBy: authUser.id,
+      createdByName: me.name,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+  },
+
+  updateAccountingTransaction: async (
+    id: string,
+    input: AccountingTransactionInput,
+  ): Promise<AccountingTransaction> => {
+    if (!isSupabaseConfigured) {
+      throw new Error('Supabase is not configured.');
+    }
+    const { data: sess } = await supabase.auth.getSession();
+    const authUser = sess.session?.user;
+    if (!authUser) throw new Error('Sign in required.');
+
+    const nowIso = new Date().toISOString();
+    const storageRef = (input.receiptStorageRef ?? '').trim();
+
+    const { data, error } = await supabase
+      .from('ocgb_accounting_transactions')
+      .update({
+        tx_date: input.txDate,
+        tx_type: input.txType,
+        category: input.category,
+        amount: Number(input.amount.toFixed(2)),
+        description: input.description.trim(),
+        member_name: input.memberName.trim(),
+        event_tag: input.eventTag.trim(),
+        payment_method: input.paymentMethod,
+        receipt_url: storageRef,
+        notes: input.notes.trim(),
+        updated_at: nowIso,
+      })
+      .eq('id', id)
+      .select('*')
+      .single();
+
+    if (error) {
+      throw new Error(`회계 내역 수정 실패: ${error.message}`);
+    }
+
+    let displayUrl = storageRef;
+    const RECEIPT_PREFIX = 'storage:ocgb-receipts/';
+    if (storageRef.startsWith(RECEIPT_PREFIX)) {
+      const { data: signed } = await supabase.storage
+        .from('ocgb-receipts')
+        .createSignedUrl(storageRef.slice(RECEIPT_PREFIX.length), 3600);
+      displayUrl = signed?.signedUrl ?? '';
+    }
+
+    const row = data as { created_by?: string | null; created_by_name?: string; created_at?: string };
+    return {
+      id,
+      txDate: input.txDate,
+      txType: input.txType,
+      category: input.category,
+      amount: Number(input.amount.toFixed(2)),
+      description: input.description.trim(),
+      memberName: input.memberName.trim(),
+      eventTag: input.eventTag.trim(),
+      paymentMethod: input.paymentMethod,
+      receiptUrl: displayUrl,
+      receiptStorageRef: storageRef,
+      notes: input.notes.trim(),
+      createdBy: row?.created_by ?? authUser.id,
+      createdByName: row?.created_by_name ?? '',
+      createdAt: row?.created_at ?? nowIso,
+      updatedAt: nowIso,
+    };
+  },
+
+  deleteAccountingTransaction: async (id: string): Promise<{ ok: boolean }> => {
+    if (!isSupabaseConfigured) {
+      throw new Error('Supabase is not configured.');
+    }
+    const { data: sess } = await supabase.auth.getSession();
+    if (!sess.session?.user) throw new Error('Sign in required.');
+
+    const { error } = await supabase
+      .from('ocgb_accounting_transactions')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      throw new Error(`회계 내역 삭제 실패: ${error.message}`);
+    }
     return { ok: true };
   },
 };

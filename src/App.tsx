@@ -365,6 +365,9 @@ export const App: React.FC = () => {
   const handleLogout = async () => {
     await api.logout();
     setCurrentUser(null);
+    if (activeTab === 'history' && historySection === 'account') {
+      navigateRoute({ tab: 'history', historySection: 'board' }, { replace: true });
+    }
     await loadAll();
     notify(lang === 'kr' ? '로그아웃 되었습니다.' : 'Signed out.');
   };
@@ -514,11 +517,14 @@ export const App: React.FC = () => {
               members={members}
               leadership={leadership}
               milestones={milestones}
+              currentUser={currentUser}
               section={historySection}
               onChangeSection={(sec) =>
                 navigateRoute({ tab: 'history', historySection: sec }, { scroll: false })
               }
               onSelectMember={handleSelectMember}
+              onRequireLogin={() => setLoginOpen(true)}
+              onNotify={notify}
             />
           )}
           {activeTab === 'board' && (

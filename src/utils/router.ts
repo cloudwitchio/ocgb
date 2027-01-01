@@ -1,7 +1,7 @@
 import type { BoardHubSection } from '../components/BoardPage';
 import type { NavTab, TeamId } from '../types/api';
 
-export type HistorySection = 'board' | 'champions';
+export type HistorySection = 'board' | 'champions' | 'account';
 export type StandingsDivision = 'both' | 'gross' | 'net';
 export type ResultsSeason = '2026' | '2027';
 
@@ -23,6 +23,7 @@ export interface NavSubItem {
   descKr?: string;
   path: string;
   route: Partial<RouteState> & { tab: NavTab };
+  membersOnly?: boolean;
 }
 
 const VALID_TEAMS: TeamId[] = [
@@ -55,10 +56,9 @@ export function buildRoutePath(state: Partial<RouteState> & { tab: NavTab }): st
       sub = '/';
       break;
     case 'history':
-      sub =
-        state.historySection === 'champions'
-          ? '/history/club-champions'
-          : '/history/board-members';
+      if (state.historySection === 'champions') sub = '/history/club-champions';
+      else if (state.historySection === 'account') sub = '/history/account';
+      else sub = '/history/board-members';
       break;
     case 'players':
       sub = '/members';
@@ -115,7 +115,11 @@ export function parseLocationToRoute(pathname: string): RouteState {
 
   if (first === 'history') {
     const historySection: HistorySection =
-      second === 'club-champions' || second === 'champions' ? 'champions' : 'board';
+      second === 'club-champions' || second === 'champions'
+        ? 'champions'
+        : second === 'account' || second === 'accounting'
+          ? 'account'
+          : 'board';
     return { ...DEFAULT_ROUTE, tab: 'history', historySection };
   }
 
@@ -181,6 +185,16 @@ export const NAV_SUBMENUS: Partial<Record<NavTab, NavSubItem[]>> = {
       descKr: '2025 · 2026 역대 챔피언 명예의 전당',
       path: '/history/club-champions',
       route: { tab: 'history', historySection: 'champions' },
+    },
+    {
+      id: 'history-account',
+      labelEn: 'Club Account',
+      labelKr: '클럽 회계 (Account)',
+      descEn: 'Members-Only Ledger & Receipts',
+      descKr: '회원 전용 회비 · 후원 · 그린피 출납부',
+      path: '/history/account',
+      route: { tab: 'history', historySection: 'account' },
+      membersOnly: true,
     },
   ],
   teams: [
