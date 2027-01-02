@@ -9,7 +9,6 @@ import {
   FileSpreadsheet,
   Flag,
   Pencil,
-  Plus,
   RefreshCw,
   Search,
   Sparkles,
@@ -365,23 +364,19 @@ export const TournamentFeesPanel: React.FC<TournamentFeesPanelProps> = ({
     };
   }, [fees]);
 
-  // Match existing ledger rows for this tournament (P&L view + sync detection)
+  // Match existing ledger rows for this tournament (course payment + sync detection)
   const ledgerPnL = useMemo(() => {
     const syncId = `acct-gf-${selectedTournament.id}`;
     const syncedRow = transactions.find((tx) => tx.id === syncId) ?? null;
 
     const tagKey = selectedTournament.eventTag.trim().toLowerCase();
     let courseExpense = 0;
-    let otherExpense = 0;
     for (const tx of transactions) {
       if (tx.txType !== 'expense') continue;
       if (tx.eventTag.trim().toLowerCase() !== tagKey) continue;
       if (tx.category === 'tournament_course') courseExpense += tx.amount;
-      else otherExpense += tx.amount;
     }
 
-    const totalExpense = courseExpense + otherExpense;
-    const netSubsidy = feeSummary.totalCollected - totalExpense;
     const isSynced =
       (feeSummary.totalCollected === 0 && !syncedRow) ||
       (Boolean(syncedRow) &&
@@ -390,9 +385,6 @@ export const TournamentFeesPanel: React.FC<TournamentFeesPanelProps> = ({
     return {
       syncedRow,
       courseExpense,
-      otherExpense,
-      totalExpense,
-      netSubsidy,
       isSynced,
     };
   }, [transactions, selectedTournament, feeSummary.totalCollected]);
@@ -649,9 +641,9 @@ export const TournamentFeesPanel: React.FC<TournamentFeesPanelProps> = ({
           </div>
         </div>
 
-        {/* 4 Settlement KPI Boxes */}
+        {/* 2 Settlement KPI Boxes */}
         <div className="p-4 sm:p-5 bg-[#fbf8f1] space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Collected */}
             <div className="rounded-xl bg-white border border-emerald-200 p-4">
               <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">
@@ -695,51 +687,9 @@ export const TournamentFeesPanel: React.FC<TournamentFeesPanelProps> = ({
                   : 'Auto-summed from Ledger'}
               </div>
             </div>
-
-            {/* Prizes / Dining / Other */}
-            <div className="rounded-xl bg-white border border-[#e3dac8] p-4">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#55677d]">
-                {lang === 'kr' ? '시상 · 간식 · 기타' : 'Prizes / Dining / Other'}
-              </div>
-              <div className="mt-1.5 text-2xl font-black text-[#0e2847] tabular-nums">
-                {ledgerPnL.otherExpense > 0
-                  ? `-${formatUsd(ledgerPnL.otherExpense)}`
-                  : '$0.00'}
-              </div>
-              <div className="mt-1 text-[11px] font-semibold text-[#5a6f86]">
-                {lang === 'kr'
-                  ? '동일 대회 태그 지출 자동 합산'
-                  : 'Expenses with same event tag'}
-              </div>
-            </div>
-
-            {/* Net Club Subsidy / Surplus */}
-            <div className="rounded-xl bg-white border-2 border-[#0e2847]/20 p-4">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#0e2847]">
-                {ledgerPnL.netSubsidy < 0
-                  ? lang === 'kr'
-                    ? '클럽 기금 지원액'
-                    : 'Club Fund Subsidy'
-                  : lang === 'kr'
-                    ? '대회 순수지 (잔여)'
-                    : 'Tournament Net'}
-              </div>
-              <div
-                className={`mt-1.5 text-2xl font-black tabular-nums ${
-                  ledgerPnL.netSubsidy < 0 ? 'text-[#9b1c22]' : 'text-[#0e2847]'
-                }`}
-              >
-                {formatUsd(ledgerPnL.netSubsidy, true)}
-              </div>
-              <div className="mt-1 text-[11px] font-semibold text-[#5a6f86]">
-                {lang === 'kr'
-                  ? '수금 − (골프장 + 시상·기타)'
-                  : 'Collected − (Course + Prizes)'}
-              </div>
-            </div>
           </div>
 
-          {/* Officer Action Strip: Sync to Ledger + Quick Course/Prize Expense */}
+          {/* Officer Action Strip: Sync to Ledger + Quick Course Expense */}
           {canManage && !setupRequired && (
             <div className="pt-3 border-t border-[#e5decb] flex flex-wrap items-center justify-between gap-2.5">
               <div className="text-xs font-semibold text-[#475d75]">
@@ -784,22 +734,6 @@ export const TournamentFeesPanel: React.FC<TournamentFeesPanelProps> = ({
                 >
                   <ArrowUpRight className="w-3.5 h-3.5" />
                   <span>{lang === 'kr' ? '골프장 결제 등록' : 'Record Course Paid'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onOpenPrefilledExpense({
-                      category: 'prizes',
-                      txDate: selectedTournament.dateIso,
-                      eventTag: selectedTournament.eventTag,
-                      description: `${selectedTournament.eventTag} 시상금 및 상품`,
-                      memberName: 'Tournament Awards',
-                    })
-                  }
-                  className="min-h-[40px] inline-flex items-center gap-1 px-3 py-2 rounded-lg border border-[#d6ccb9] bg-white hover:border-[#0e2847] text-[#0e2847] text-xs font-extrabold transition-colors cursor-pointer"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                  <span>{lang === 'kr' ? '시상/경비 등록' : 'Add Prize / Exp'}</span>
                 </button>
               </div>
             </div>

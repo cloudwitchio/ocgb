@@ -284,13 +284,11 @@ export const ClubAccountSection: React.FC<ClubAccountSectionProps> = ({
     let expense = 0;
     let duesIncome = 0;
     let donationIncome = 0;
-    let greenFeeIncome = 0;
     for (const tx of transactions) {
       if (tx.txType === 'income') {
         income += tx.amount;
         if (tx.category === 'dues') duesIncome += tx.amount;
         else if (tx.category === 'donation') donationIncome += tx.amount;
-        else if (tx.category === 'green_fee') greenFeeIncome += tx.amount;
       } else {
         expense += tx.amount;
       }
@@ -301,7 +299,6 @@ export const ClubAccountSection: React.FC<ClubAccountSectionProps> = ({
       expense,
       duesIncome,
       donationIncome,
-      greenFeeIncome,
       count: transactions.length,
     };
   }, [transactions]);
@@ -732,8 +729,8 @@ export const ClubAccountSection: React.FC<ClubAccountSectionProps> = ({
         </div>
       )}
 
-      {/* 4 KPI Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 3 KPI Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* 1. Current Balance */}
         <div className="ocgb-card rounded-xl p-5 border-2 border-[#0e2847]/20 bg-gradient-to-br from-white to-[#f6f1e6]">
           <div className="flex items-center justify-between gap-2">
@@ -795,26 +792,6 @@ export const ClubAccountSection: React.FC<ClubAccountSectionProps> = ({
             {lang === 'kr'
               ? '골프장 · 시상 · 식사 · 운영비'
               : 'Course · Prizes · Dining · Ops'}
-          </div>
-        </div>
-
-        {/* 4. Green Fee Collected / Net */}
-        <div className="ocgb-card rounded-xl p-5 border border-[#e3dac8] bg-white">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#55677d]">
-              {lang === 'kr' ? '그린피 수금 합계' : 'Green Fees Collected'}
-            </span>
-            <span className="w-8 h-8 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center">
-              <Receipt className="w-4 h-4" />
-            </span>
-          </div>
-          <div className="mt-2 text-2xl sm:text-3xl font-black text-[#0e2847] tabular-nums">
-            {formatUsd(overallStats.greenFeeIncome)}
-          </div>
-          <div className="mt-1.5 text-[11px] font-semibold text-[#55677d]">
-            {lang === 'kr'
-              ? '운영진 4인 관리 · 정회원 열람'
-              : 'Managed by 4 Board Officers'}
           </div>
         </div>
       </div>
