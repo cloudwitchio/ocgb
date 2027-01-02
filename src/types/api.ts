@@ -389,6 +389,33 @@ export interface AccountingTransactionInput {
   notes: string;
 }
 
+export interface TournamentFeeRecord {
+  tournamentId: string;
+  memberId: string;
+  memberName: string;
+  teamId: string;
+  isPaid: boolean;
+  amount: number;
+  paymentMethod: AccountingPaymentMethod;
+  paidDate: string | null;
+  notes: string;
+  updatedBy: string | null;
+  updatedByName: string;
+  updatedAt: string;
+}
+
+export interface TournamentFeeUpsertInput {
+  tournamentId: string;
+  memberId: string;
+  memberName: string;
+  teamId: string;
+  isPaid: boolean;
+  amount: number;
+  paymentMethod: AccountingPaymentMethod;
+  paidDate: string | null;
+  notes: string;
+}
+
 const CLUB_ACCOUNT_ADMIN_IDS = new Set([
   'jehyung-kim',
   'paul-kim',
@@ -3386,5 +3413,205 @@ export const api = {
       throw new Error(`회계 내역 삭제 실패: ${error.message}`);
     }
     return { ok: true };
+  },
+
+  /**
+   * Public badge-only lookup (returns ONLY member_ids with is_paid=true, zero amounts/notes).
+   * Returns null if Supabase RPC hasn't been installed yet so callers can fall back gracefully.
+   */
+  getTournamentPaidMemberIds: async (tournamentId: string): Promise<string[] | null> => {
+    if (!isSupabaseConfigured) return null;
+    try {
+      const { data, error } = await supabase.rpc('get_tournament_paid_member_ids', {
+        p_tournament_id: tournamentId,
+      });
+      if (error || !Array.isArray(data)) return null;
+      return (data as { member_id?: string }[])
+        .map((r) => (r.member_id ?? '').trim())
+        .filter(Boolean);
+    } catch {
+      return null;
+    }
+  },
+
+  getTournamentFees: async (
+    tournamentId: string,
+  ): Promise<{ fees: TournamentFeeRecord[]; setupRequired?: boolean }> => {
+    if (!isSupabaseConfigured) {
+      return { fees: [], setupRequired: true };
+    }
+    const { data: sess } = await supabase.auth.getSession();
+    if (!sess.session?.user) {
+      return { fees: [] };
+    }
+
+    const { data, error } = await supabase
+      .from('ocgb_tournament_fees')
+      .select('*')
+      .eq('tournament_id', tournamentId);
+
+    if (error) {
+      const msg = (error.message || '').toLowerCase();
+      if (
+        error.code === '42P01' ||
+        error.code === 'PGRST205' ||
+        msg.includes('does not exist') ||
+        msg.includes('could not find the table') ||
+        msg.includes('schema cache')
+      ) {
+        return { fees: [], setupRequired: true };
+      }
+      throw new Error(error.message);
+    }
+
+    interface FeeRow {
+      tournament_id: string;
+      member_id: string;
+      member_name: string;
+      team_id?: string;
+      is_paid: boolean;
+      amount: number | string;
+      payment_method?: string;
+      paid_date?: string | null;
+      notes?: string;
+      updated_by?: string | null;
+      updated_by_name?: string;
+      updated_at?: string;
+    }
+
+    const fees = ((data ?? []) as FeeRow[]).map(
+      (r): TournamentFeeRecord => ({
+        tournamentId: r.tournament_id,
+        memberId: r.member_id,
+        memberName: r.member_name,
+        teamId: r.team_id ?? '',
+        isPaid: Boolean(r.is_paid),
+        amount: Number(r.amount) || 0,
+        paymentMethod: (r.payment_method as AccountingPaymentMethod) || 'venmo',
+        paidDate: r.paid_date ? String(r.paid_date).slice(0, 10) : null,
+        notes: r.notes ?? '',
+        updatedBy: r.updated_by ?? null,
+        updatedByName: r.updated_by_name ?? '',
+        updatedAt: r.updated_at ?? '',
+      }),
+    );
+
+    return { fees };
+  },
+
+  upsertTournamentFee: async (
+    input: TournamentFeeUpsertInput,
+  ): Promise<TournamentFeeRecord> => {
+    if (!isSupabaseConfigured) {
+      throw new Error('Supabase is not configured.');
+    }
+    const { data: sess } = await supabase.auth.getSession();
+    const authUser = sess.session?.user;
+    if (!authUser) throw new Error('Sign in required.');
+
+    const store = await loadStaticStore();
+    const mergedMembers = await mergeCloudProfiles(store.members);
+    const me = resolveSupabaseMember(authUser, { ...store, members: mergedMembers });
+    const nowIso = new Date().toISOString();
+
+    const payload = {
+      tournament_id: input.tournamentId,
+      member_id: input.memberId,
+      member_name: input.memberName.trim(),
+      team_id: input.teamId,
+      is_paid: input.isPaid,
+      amount: Number(Math.max(0, input.amount).toFixed(2)),
+      payment_method: input.paymentMethod,
+      paid_date: input.isPaid ? input.paidDate || nowIso.slice(0, 10) : null,
+      notes: input.notes.trim(),
+      updated_by: authUser.id,
+      updated_by_name: me.name,
+      updated_at: nowIso,
+    };
+
+    const { error } = await supabase
+      .from('ocgb_tournament_fees')
+      .upsert(payload, { onConflict: 'tournament_id,member_id' });
+
+    if (error) {
+      throw new Error(`그린피 납부 상태 저장 실패: ${error.message}`);
+    }
+
+    return {
+      tournamentId: payload.tournament_id,
+      memberId: payload.member_id,
+      memberName: payload.member_name,
+      teamId: payload.team_id,
+      isPaid: payload.is_paid,
+      amount: payload.amount,
+      paymentMethod: input.paymentMethod,
+      paidDate: payload.paid_date,
+      notes: payload.notes,
+      updatedBy: authUser.id,
+      updatedByName: me.name,
+      updatedAt: nowIso,
+    };
+  },
+
+  /**
+   * Upserts a single deterministic summary row (`acct-gf-<tournamentId>`) in the main Club Account
+   * ledger for all collected green fees in that tournament so the main ledger stays clean.
+   */
+  syncTournamentGreenFeeToLedger: async (params: {
+    tournamentId: string;
+    txDate: string;
+    amount: number;
+    description: string;
+    memberName: string;
+    eventTag: string;
+    notes: string;
+  }): Promise<{ deleted?: boolean; id: string }> => {
+    if (!isSupabaseConfigured) {
+      throw new Error('Supabase is not configured.');
+    }
+    const { data: sess } = await supabase.auth.getSession();
+    const authUser = sess.session?.user;
+    if (!authUser) throw new Error('Sign in required.');
+
+    const id = `acct-gf-${params.tournamentId}`;
+    if (params.amount <= 0) {
+      const { error: delErr } = await supabase
+        .from('ocgb_accounting_transactions')
+        .delete()
+        .eq('id', id);
+      if (delErr) throw new Error(`출납부 동기화 실패: ${delErr.message}`);
+      return { deleted: true, id };
+    }
+
+    const store = await loadStaticStore();
+    const mergedMembers = await mergeCloudProfiles(store.members);
+    const me = resolveSupabaseMember(authUser, { ...store, members: mergedMembers });
+    const nowIso = new Date().toISOString();
+
+    const { error } = await supabase
+      .from('ocgb_accounting_transactions')
+      .upsert(
+        {
+          id,
+          tx_date: params.txDate,
+          tx_type: 'income',
+          category: 'green_fee',
+          amount: Number(params.amount.toFixed(2)),
+          description: params.description.trim(),
+          member_name: params.memberName.trim(),
+          event_tag: params.eventTag.trim(),
+          payment_method: 'venmo',
+          notes: params.notes.trim(),
+          created_by: authUser.id,
+          created_by_name: me.name,
+          updated_at: nowIso,
+        },
+        { onConflict: 'id' },
+      );
+
+    if (error) {
+      throw new Error(`출납부 합계 반영 실패: ${error.message}`);
+    }
+    return { id };
   },
 };

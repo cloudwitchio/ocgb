@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Calendar,
   CheckCircle2,
@@ -18,7 +18,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { Lang } from '../i18n/translations';
-import type { Member, Team, TeamId } from '../types/api';
+import { api, type Member, type Team, type TeamId } from '../types/api';
 import {
   TALEGA_OPENER_GREEN_FEE_PAID_IDS,
   TALEGA_OPENER_MEMBER_IDS,
@@ -85,6 +85,21 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
   const [viewMode, setViewMode] = useState<'teams' | 'field'>('teams');
   const [teamFilter, setTeamFilter] = useState<TeamId | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [livePaidIds, setLivePaidIds] = useState<Set<string> | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void api.getTournamentPaidMemberIds(TALEGA_OPENER_META.tournamentId).then((ids) => {
+      if (active && ids !== null) {
+        setLivePaidIds(new Set(ids));
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const paidIdsSet = livePaidIds ?? TALEGA_OPENER_GREEN_FEE_PAID_IDS;
 
   const teamMap = useMemo(() => new Map(teams.map((t) => [t.id, t])), [teams]);
   const memberMap = useMemo(() => new Map(members.map((m) => [m.id, m])), [members]);
@@ -140,8 +155,8 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
 
   const totalCount = allEntrants.length || TALEGA_OPENER_MEMBER_IDS.length;
   const paidCount = useMemo(
-    () => allEntrants.filter((e) => TALEGA_OPENER_GREEN_FEE_PAID_IDS.has(e.member.id)).length,
-    [allEntrants],
+    () => allEntrants.filter((e) => paidIdsSet.has(e.member.id)).length,
+    [allEntrants, paidIdsSet],
   );
   const topSeed = allEntrants[0] ?? null;
   const lowestAvgTeam = useMemo(() => {
@@ -662,7 +677,7 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
                         const hcp = getEffectiveHcp(m);
                         const tier = getMemberTier(hcp);
                         const captain = isTeamCaptain(m, team);
-                        const isPaid = TALEGA_OPENER_GREEN_FEE_PAID_IDS.has(m.id);
+                        const isPaid = paidIdsSet.has(m.id);
                         return (
                           <button
                             key={m.id}
@@ -765,7 +780,7 @@ export const TalegaOpenerSection: React.FC<TalegaOpenerSectionProps> = ({
                               CAPT
                             </span>
                           )}
-                          {TALEGA_OPENER_GREEN_FEE_PAID_IDS.has(row.member.id) && (
+                          {paidIdsSet.has(row.member.id) && (
                             <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[9.5px] font-extrabold shrink-0">
                               <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
                               <span>Green Fee Paid</span>

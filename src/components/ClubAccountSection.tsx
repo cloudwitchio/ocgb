@@ -7,8 +7,10 @@ import {
   Download,
   FileSpreadsheet,
   Filter,
+  Flag,
   ImagePlus,
   Landmark,
+  ListOrdered,
   Lock,
   Pencil,
   Plus,
@@ -30,10 +32,13 @@ import {
   type AccountingTransactionInput,
   type AccountingTxType,
   type Member,
+  type Team,
 } from '../types/api';
+import { TournamentFeesPanel } from './TournamentFeesPanel';
 
 interface ClubAccountSectionProps {
   lang: Lang;
+  teams: Team[];
   members: Member[];
   currentUser: Member | null;
   onRequireLogin: () => void;
@@ -183,12 +188,14 @@ interface TransactionWithBalance extends AccountingTransaction {
 
 export const ClubAccountSection: React.FC<ClubAccountSectionProps> = ({
   lang,
+  teams,
   members,
   currentUser,
   onRequireLogin,
   onNotify,
 }) => {
   const canManage = isClubAccountAdmin(currentUser);
+  const [accountTab, setAccountTab] = useState<'ledger' | 'fees'>('ledger');
 
   const [transactions, setTransactions] = useState<AccountingTransaction[]>([]);
   const [loading, setLoading] = useState(true);
@@ -384,6 +391,29 @@ export const ClubAccountSection: React.FC<ClubAccountSectionProps> = ({
     setFormMemberName('');
     setFormEventTag(presetType === 'income' ? '2027 Annual Dues' : '2027-01 Talega Opener');
     setFormPaymentMethod('venmo');
+    setFormNotes('');
+    setFormReceiptRef('');
+    setFormReceiptPreview('');
+    setFormError('');
+    setEditorOpen(true);
+  };
+
+  const openPrefilledExpenseModal = (preset: {
+    category: AccountingCategory;
+    txDate: string;
+    eventTag: string;
+    description: string;
+    memberName: string;
+  }) => {
+    setEditingTx(null);
+    setFormType('expense');
+    setFormDate(preset.txDate);
+    setFormCategory(preset.category);
+    setFormAmount('');
+    setFormDescription(preset.description);
+    setFormMemberName(preset.memberName);
+    setFormEventTag(preset.eventTag);
+    setFormPaymentMethod('card');
     setFormNotes('');
     setFormReceiptRef('');
     setFormReceiptPreview('');
@@ -634,6 +664,47 @@ export const ClubAccountSection: React.FC<ClubAccountSectionProps> = ({
         </div>
       </div>
 
+      {/* Sub-Tabs: Full Ledger vs Monthly Tournament Green Fees */}
+      <div className="inline-flex flex-wrap rounded-xl bg-[#ebe3d3] p-1.5 border border-[#d6ccb9] gap-1">
+        <button
+          type="button"
+          onClick={() => setAccountTab('ledger')}
+          className={`min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+            accountTab === 'ledger'
+              ? 'bg-[#0e2847] text-white shadow-sm'
+              : 'text-[#28405c] hover:text-[#0e2847]'
+          }`}
+        >
+          <ListOrdered className={`w-4 h-4 ${accountTab === 'ledger' ? 'text-[#e6c98a]' : 'text-[#0e2847]'}`} />
+          <span>{lang === 'kr' ? '전체 출납부 (Ledger)' : 'Full Ledger'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setAccountTab('fees')}
+          className={`min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+            accountTab === 'fees'
+              ? 'bg-[#0f4c45] text-white shadow-sm'
+              : 'text-[#28405c] hover:text-[#0e2847]'
+          }`}
+        >
+          <Flag className={`w-4 h-4 ${accountTab === 'fees' ? 'text-[#a7f3d0]' : 'text-emerald-700'}`} />
+          <span>{lang === 'kr' ? '대회 그린피 정산 (Green Fees)' : 'Tournament Green Fees'}</span>
+        </button>
+      </div>
+
+      {accountTab === 'fees' ? (
+        <TournamentFeesPanel
+          lang={lang}
+          teams={teams}
+          members={members}
+          canManage={canManage}
+          transactions={transactions}
+          onReloadLedger={loadLedger}
+          onOpenPrefilledExpense={openPrefilledExpenseModal}
+          onNotify={onNotify}
+        />
+      ) : (
+        <>
       {/* First-Time Supabase SQL Setup Notice (Only shown if table not yet created) */}
       {setupRequired && (
         <div className="rounded-xl border-2 border-amber-400/70 bg-amber-50 p-5 text-[#0e2847]">
@@ -1215,6 +1286,8 @@ export const ClubAccountSection: React.FC<ClubAccountSectionProps> = ({
             : 'Managed by 4 Board Officers (Jehyung Kim · Paul Kim · Wongu Kim · John Park) · Read-only for all OCGB members'}
         </span>
       </div>
+        </>
+      )}
 
       {/* =====================================================================
           OFFICER ADD / EDIT TRANSACTION MODAL

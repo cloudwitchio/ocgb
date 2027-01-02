@@ -401,3 +401,68 @@ create policy "Account admins delete receipts"
   on storage.objects for delete
   to authenticated
   using (bucket_id = 'ocgb-receipts' and public.is_ocgb_account_admin());
+
+-- 10. Monthly Tournament Green Fee Tracker & Live Sync (see also supabase/tournament_fees.sql)
+create table if not exists public.ocgb_tournament_fees (
+  tournament_id text not null,
+  member_id text not null,
+  member_name text not null,
+  team_id text not null default '',
+  is_paid boolean not null default false,
+  amount numeric(10, 2) not null default 139.00 check (amount >= 0),
+  payment_method text not null default 'venmo',
+  paid_date date,
+  notes text not null default '',
+  updated_by uuid references auth.users(id) on delete set null,
+  updated_by_name text not null default '',
+  updated_at timestamptz not null default now(),
+  primary key (tournament_id, member_id)
+);
+
+create index if not exists idx_ocgb_tournament_fees_tid
+  on public.ocgb_tournament_fees (tournament_id, is_paid);
+
+alter table public.ocgb_tournament_fees enable row level security;
+
+drop policy if exists "Authenticated members read tournament fees" on public.ocgb_tournament_fees;
+create policy "Authenticated members read tournament fees"
+  on public.ocgb_tournament_fees for select
+  to authenticated
+  using (true);
+
+drop policy if exists "Account admins insert tournament fees" on public.ocgb_tournament_fees;
+create policy "Account admins insert tournament fees"
+  on public.ocgb_tournament_fees for insert
+  to authenticated
+  with check (public.is_ocgb_account_admin());
+
+drop policy if exists "Account admins update tournament fees" on public.ocgb_tournament_fees;
+create policy "Account admins update tournament fees"
+  on public.ocgb_tournament_fees for update
+  to authenticated
+  using (public.is_ocgb_account_admin())
+  with check (public.is_ocgb_account_admin());
+
+drop policy if exists "Account admins delete tournament fees" on public.ocgb_tournament_fees;
+create policy "Account admins delete tournament fees"
+  on public.ocgb_tournament_fees for delete
+  to authenticated
+  using (public.is_ocgb_account_admin());
+
+revoke all on public.ocgb_tournament_fees from anon;
+grant select, insert, update, delete on public.ocgb_tournament_fees to authenticated;
+
+create or replace function public.get_tournament_paid_member_ids(p_tournament_id text)
+returns table (member_id text)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select f.member_id
+  from public.ocgb_tournament_fees f
+  where f.tournament_id = p_tournament_id
+    and f.is_paid = true;
+$$;
+
+grant execute on function public.get_tournament_paid_member_ids(text) to anon, authenticated;

@@ -197,6 +197,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({
       {activeSection === 'account' ? (
         <ClubAccountSection
           lang={lang}
+          teams={teams}
           members={members}
           currentUser={currentUser}
           onRequireLogin={onRequireLogin}
