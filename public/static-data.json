@@ -6638,38 +6638,6 @@
       "noteKr": "2027 시즌 후원 감사",
       "donatedAt": "2027-01",
       "displayOrder": 1
-    },
-    {
-      "id": "don-2",
-      "donorName": "Kiho Choi",
-      "noteEn": "2027 Season Supporter",
-      "noteKr": "2027 시즌 후원 감사",
-      "donatedAt": "2027-01",
-      "displayOrder": 2
-    },
-    {
-      "id": "don-3",
-      "donorName": "Steve Yang",
-      "noteEn": "2027 Season Supporter",
-      "noteKr": "2027 시즌 후원 감사",
-      "donatedAt": "2027-01",
-      "displayOrder": 3
-    },
-    {
-      "id": "don-4",
-      "donorName": "Heeyoung Na",
-      "noteEn": "2027 Season Supporter",
-      "noteKr": "2027 시즌 후원 감사",
-      "donatedAt": "2027-01",
-      "displayOrder": 4
-    },
-    {
-      "id": "don-5",
-      "donorName": "Jimmy Choi (Jinho Choi)",
-      "noteEn": "2027 Season Supporter",
-      "noteKr": "2027 시즌 후원 감사",
-      "donatedAt": "2027-01",
-      "displayOrder": 5
     }
   ]
 }

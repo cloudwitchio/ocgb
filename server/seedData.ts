@@ -953,10 +953,6 @@ export function seedDatabase() {
   `);
   const donorsSeed = [
     ['don-1', 'Jay Kim', '2027 Season Supporter', '2027 시즌 후원 감사', '2027-01', 1],
-    ['don-2', 'Kiho Choi', '2027 Season Supporter', '2027 시즌 후원 감사', '2027-01', 2],
-    ['don-3', 'Steve Yang', '2027 Season Supporter', '2027 시즌 후원 감사', '2027-01', 3],
-    ['don-4', 'Heeyoung Na', '2027 Season Supporter', '2027 시즌 후원 감사', '2027-01', 4],
-    ['don-5', 'Jimmy Choi (Jinho Choi)', '2027 Season Supporter', '2027 시즌 후원 감사', '2027-01', 5],
   ];
   for (const row of donorsSeed) {
     insertDonation.run(...row);
